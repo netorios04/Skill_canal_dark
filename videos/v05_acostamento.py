@@ -342,7 +342,7 @@ if __name__ == "__main__":
         trilha_sfx(ts, estados, SFX)
         if os.environ.get("SO_AUDIO"):
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", AUDIO, "-i", SFX, "-filter_complex",
-                            "[0:a]loudnorm=I=-12.5:TP=-1.5[n];[1:a]volume=0.6[s];[n][s]amix=inputs=2:normalize=0,alimiter=limit=0.84:level=false",
+                            "[0:a]loudnorm=I=-12.5:TP=-1.5,aresample=48000,asetpts=N/SR/TB[n];[1:a]volume=0.6,aresample=48000,asetpts=N/SR/TB[s];[n][s]amix=inputs=2:normalize=0:duration=longest,alimiter=limit=0.84:level=false",
                             os.path.join(TMP, "mix_teste.wav")], check=True)
             print("audio ok"); sys.exit()
     subprocess.run(["node", os.path.join(MOTOR3D, "render3d.js"), est, frames], check=True)
@@ -357,7 +357,7 @@ if __name__ == "__main__":
         sys.exit()
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
            "-i", "-", "-i", AUDIO, "-i", SFX, "-filter_complex",
-           f"[1:a]loudnorm=I=-12.5:TP=-1.5[n];[2:a]volume=0.6[s];[n][s]amix=inputs=2:normalize=0,alimiter=limit=0.84:level=false,apad=whole_dur={DUR}[a]",
+           f"[1:a]loudnorm=I=-12.5:TP=-1.5,aresample=48000,asetpts=N/SR/TB[n];[2:a]volume=0.6,aresample=48000,asetpts=N/SR/TB[s];[n][s]amix=inputs=2:normalize=0:duration=longest,alimiter=limit=0.84:level=false,apad=whole_dur={DUR}[a]",
            "-map", "0:v", "-map", "[a]",
            "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "192k", "-t", f"{DUR:.2f}", "-movflags", "+faststart", SAIDA]
