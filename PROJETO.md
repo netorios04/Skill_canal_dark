@@ -15,6 +15,7 @@ Diário do projeto (atualizado em 07/12/2026). Se abrir numa conversa nova, cole
 - **Descartados:** "e se o crime fosse liberado" e "e se o mar subisse 100 m" (muita oferta e views baixas no BR: exemplo de tutorial copiado em massa).
 - **Visual:** 3D low-poly por código (Three.js), aprovado ("1 milhão de vezes melhor" que o 2D).
 - **Voz:** trocar por uma melhor (ElevenLabs). A atual é Piper/Faber (grátis). A voz da Microsoft é bloqueada na rede do ambiente.
+- **Nome do canal:** Segundo Errado (escolhido em 07/12). Marca em `marca/` (avatar, banner, descrição).
 - **Copiar tema/formato:** OK (modelar). Não copiar título nem thumbnail ao pé da letra; entregar algo a mais (ex.: o CTB).
 
 ## Referência principal (validação lá fora)
