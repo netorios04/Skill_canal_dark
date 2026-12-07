@@ -35,7 +35,19 @@ O que flopa lá: tudo fora do trânsito (casas pequenas, "e se a pimenta...").
 Outros sinais no BR: "3 sinais de luz secretos dos caminhoneiros" 9,4 mi; "códigos de luz" 791 mil.
 **Conclusão:** demanda > oferta; ninguém domina; a vaga é foco + ≤60 s + fórmulas do Te Fuiste + 3D + CTB.
 
-## Pauta
+## Decisão (07/12): **NICHO = TRÂNSITO.** Martelo batido.
+
+## Pauta dos 5 primeiros (07/12)
+Regra: tema **já validado no BR** (hit de concorrente) + **fórmula do Te Fuiste** + ângulo próprio + base no CTB.
+1. ✅ Idioma secreto dos caminhoneiros (pronto). Postar primeiro, porque "códigos de luz" tende a saturar logo.
+2. "O idioma secreto do apito do guarda: X sinais que quase ninguém entende". Família validada: "policial nunca fala 'bê' no rádio" fez 1,29 mi (Vista Explodida); "idioma secreto do agente de trânsito" fez 538 mil (Te Fuiste). Base: CTB, Anexo II (sinais sonoros e gestos). **Conferir o texto oficial.**
+3. "O caminhão abriu pra esquerda: o pior que você pode fazer é passar pela direita". BR: 812 mil (Rota Esperta), mas com outro título e outro formato.
+4. "Se você está aqui, o caminhão não te vê: o ponto cego que mata motociclista". BR: 339 mil (Rota Esperta).
+5. (aposta) "Você foi pelo acostamento e a carreta te pegou: quem paga?" Te Fuiste: 4,1 mi; no BR a busca não achou nada (pouca oferta, demanda no BR não provada).
+Reserva: "pneu estourou: o pior é pisar no freio" (BR 158 mil); "lento na esquerda, passar pela direita: quem leva multa?" (BR 1,07 mi); "dirigir à noite na estrada" (BR 173 mil).
+Fora da pauta: radar (flopa em todos os canais), ambulância, códigos de luz parte 2.
+
+## Pauta (antiga)
 - [x] V1: O idioma secreto dos caminhoneiros (4 sinais), com a virada "nenhum desses códigos está na lei". Pronto em 2D e 3D.
 - [ ] V2: "Ele te fechou e freou do nada: quem paga?" (checar concorrência: `fechou e freou quem paga`)
 - [ ] V3: "Se uma moto com garupa te seguir, o pior que você pode fazer é ir pra casa" (checar: `moto te seguindo o que fazer`)
@@ -55,7 +67,7 @@ Outros sinais no BR: "3 sinais de luz secretos dos caminhoneiros" 9,4 mi; "códi
 
 ## Próximos passos
 1. Guardar o projeto de forma permanente (GitHub privado ou download).
-2. Voz ElevenLabs.
+2. Voz ElevenLabs: o usuário ainda vai criar a conta (Starter, por ter licença comercial). Depois, cadastrar a chave no ambiente `skill_canal_dark` (host `api.elevenlabs.io`, header `xi-api-key`) e também a do YouTube.
 3. Música e efeitos sonoros.
 4. Roteiros V2/V3 e os temas validados.
 5. Nome do canal, ritmo de postagem (meta: 1 a 3 por dia).
@@ -89,3 +101,6 @@ Objetivo: **não bater o martelo às pressas**. Achar um modelo com espaço real
 | Mapas "e se" | 4 | 4 | 2 | 4 | 3 | 2 | 4 | 23 |
 
 **Conclusão:** trânsito continua em 1º. Golpes no formato "o pior que você pode fazer" é um **segundo canal** promissor (lacuna real no BR, mas a demanda no BR nesse formato ainda não está provada).
+
+## Ambiente
+- Criado o ambiente pessoal **`skill_canal_dark`** (ligado ao repositório; rede: YouTube e Hugging Face). Use nas próximas sessões. Cadastre lá as chaves do YouTube e da ElevenLabs (ainda estão/estarão no Default).
