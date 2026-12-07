@@ -104,3 +104,8 @@ Objetivo: **não bater o martelo às pressas**. Achar um modelo com espaço real
 
 ## Ambiente
 - Criado o ambiente pessoal **`skill_canal_dark`** (ligado ao repositório; rede: YouTube e Hugging Face). Use nas próximas sessões. Cadastre lá as chaves do YouTube e da ElevenLabs (ainda estão/estarão no Default).
+
+## Nome do canal (07/12): @ livres no YouTube
+Livres: @pontocego (mas @pontocegobr/@opontocego/@pontocegooficial estão ocupados), @segundoerrado, @antesdefrear, @eagoramotorista, @reacaocerta, @oerroquemata, @naonahorah, @seuinstintoerra.
+Ocupados: setaligada, olhonapista, pistalivre, leidaestrada, naofacaisso, saidessa, instintoerrado, quempaga, contraoinstinto...
+**Aprendizado no caminho:** "Instinto Errado" (BR, desde 30/11) copia o Te Fuiste em **emergências genéricas** (cobra, abelha, kit da Defesa Civil) e está **flopando** (9 a 1,7 mil views). "Contra o Instinto" (sobrevivência "e se") fez um hit de 392 mil (tornado) e o resto ficou entre 200 e 6 mil. Confirma: **o que pega é trânsito**, e emergência genérica não pega.
