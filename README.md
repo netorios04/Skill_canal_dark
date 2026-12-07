@@ -4,7 +4,7 @@ Leia **[PROJETO.md](PROJETO.md)** primeiro: tem o método, as decisões, os dado
 
 ## Preparar o ambiente
 ```bash
-pip install requests pillow numpy piper-tts
+pip install requests pillow numpy piper-tts faster-whisper
 ./vozes/baixar_vozes.sh
 (cd motor3d && npm install)
 ```

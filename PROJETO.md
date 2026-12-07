@@ -110,3 +110,10 @@ Objetivo: **não bater o martelo às pressas**. Achar um modelo com espaço real
 Livres: @pontocego (mas @pontocegobr/@opontocego/@pontocegooficial estão ocupados), @segundoerrado, @antesdefrear, @eagoramotorista, @reacaocerta, @oerroquemata, @naonahorah, @seuinstintoerra.
 Ocupados: setaligada, olhonapista, pistalivre, leidaestrada, naofacaisso, saidessa, instintoerrado, quempaga, contraoinstinto...
 **Aprendizado no caminho:** "Instinto Errado" (BR, desde 30/11) copia o Te Fuiste em **emergências genéricas** (cobra, abelha, kit da Defesa Civil) e está **flopando** (9 a 1,7 mil views). "Contra o Instinto" (sobrevivência "e se") fez um hit de 392 mil (tornado) e o resto ficou entre 200 e 6 mil. Confirma: **o que pega é trânsito**, e emergência genérica não pega.
+
+## Vídeo 3 (07/12): "O caminhão abriu pra esquerda: o pior que você pode fazer é passar pela direita"
+- Narração: ElevenLabs, voz **Davi Andrei** (gerada pelo usuário no plano grátis) -> `audios/v03_narracao.mp3` (40,7 s).
+- Legendas: `audios/transcrever.py` (Whisper `small`, tempos por palavra) -> `audios/v03_palavras.json`, revisado à mão.
+- Cena: `videos/v03_caminhao_direita.py`. Motor 3D ganhou o mundo "cruz" (cruzamento urbano), a carreta articulada (cavalo + semirreboque com cinemática real de arrasto), um tubo de trajeto livre e a zona de ponto cego.
+- Lei citada: CTB art. 29, IX (ultrapassar pela direita só se o da frente sinalizar que vai à esquerda) e art. 199 (multa, infração média). **Conferir antes de postar.**
+- Fluxo novo: o usuário manda o MP3 -> transcrever -> corrigir palavras -> coreografar a cena pelos tempos.
