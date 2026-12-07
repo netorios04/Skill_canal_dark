@@ -95,6 +95,7 @@ def main():
     ap.add_argument("--min-views", type=int, default=50000, help="views totais mínimas do canal")
     ap.add_argument("--max-videos", type=int, default=150, help="ignora canais com mais vídeos que isso")
     ap.add_argument("--saida", default="resultados")
+    ap.add_argument("--lista", help="JSON com [[idioma, categoria, termo], ...] (substitui --idiomas/--termos)")
     a = ap.parse_args()
 
     agora = dt.datetime.now(dt.timezone.utc)
@@ -105,9 +106,13 @@ def main():
     # 1) Busca
     canais_lang = {}           # channelId -> idioma da busca
     canais_termos = {}         # channelId -> termos que acharam o canal
-    for lang in a.idiomas.split(","):
+    if a.lista:
+        buscas = [(l, c, t) for l, c, t in json.load(open(a.lista, encoding="utf-8"))]
+    else:
+        buscas = [(l, "", t) for l in a.idiomas.split(",") for t in IDIOMAS[l]["termos"][:a.termos]]
+    for lang, cat, termo in buscas:
         cfg = IDIOMAS[lang]
-        for termo in cfg["termos"][:a.termos]:
+        if True:
             params = dict(part="snippet", type="video", maxResults=50, order="viewCount",
                           q=termo, publishedAfter=publicado_depois,
                           relevanceLanguage=lang, regionCode=cfg["region"])
@@ -117,7 +122,7 @@ def main():
             for it in res.get("items", []):
                 cid = it["snippet"]["channelId"]
                 canais_lang.setdefault(cid, lang)
-                canais_termos.setdefault(cid, set()).add(termo)
+                canais_termos.setdefault(cid, set()).add(f"{cat}:{termo}" if cat else termo)
             print(f"  busca [{lang}] '{termo}': {len(res.get('items', []))} vídeos | canais únicos: {len(canais_lang)}", flush=True)
 
     # 2) Dados dos canais

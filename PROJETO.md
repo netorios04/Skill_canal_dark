@@ -72,3 +72,19 @@ Objetivo: **não bater o martelo às pressas**. Achar um modelo com espaço real
 ### Avaliação honesta do nicho de trânsito (07/12)
 - A favor: demanda provada no BR (vários vídeos com 0,8–9 mi de views); nenhum canal domina (medianas de 5–8 mil); o formato encaixa perfeitamente no motor 3D; dá para adaptar de verdade (CTB, situações brasileiras).
 - Contra: **a concorrência está crescendo rápido** (3–4 canais começaram entre out e nov/2026), então a janela fecha; Shorts no BR pagam pouco por view; exige checar a lei em todo roteiro (risco de informação errada); a mediana alta do Te Fuiste veio de foco absoluto e postagem de 2–3 vídeos por dia, o que exige ritmo.
+
+## Mineração ampla (07/12, ~11h30)
+- 60 buscas (22 categorias × EN/ES + 8 DE + 8 FR, só Shorts, 1º vídeo ≤ 21 dias, ≥ 50 mil views): 2.173 canais → **138 validados**. Arquivo: `resultados/canais_validados_2026-12-07_1138.*`. Lista de termos: `nichos_amplos.json` (`python3 minerar.py --lista nichos_amplos.json --so-shorts`).
+- Concorrência no BR dos finalistas: `resultados/validacao_br_finalistas_2026-12-07.json`.
+
+### Tabela de pontuação (1 = ruim, 5 = ótimo)
+| Nicho | Demanda lá fora | Demanda BR | Concorrência BR (5 = fraca) | Adaptável | Encaixa no motor 3D | RPM | Risco (5 = baixo) | Total |
+|---|---|---|---|---|---|---|---|---|
+| **Trânsito + emergência (Te Fuiste)** | 5 (2 mi/dia; JJFLIMSS-FR "drivers talk with lights" 2,5 mi) | 5 | 3 (3–4 canais novos, nenhum dominante) | 5 | 5 (pronto) | 3 | 3 (lei) | **29** |
+| Golpes no formato "o pior que você pode fazer" | 4 (Numeronauta-ES "tarjeta atorada en el cajero" 2,8 mi em 2 dias) | 3 (golpe do Pix até 640 mil; fragmentado, só jornal/especialista) | 5 (ninguém faz no formato) | 5 | 3 (precisa de pessoas, celular, caixa) | 4 | 3 | **27** |
+| Como funciona por dentro | 4 | 5 | 1 (**Desmontando o Mundo**: criado jul/2026, 596 mil inscritos, domina) | 2 (tema universal = tradução) | 2 (cada objeto é um modelo novo) | 3 | 4 | 21 |
+| Comida "você faz errado" | 5 (Platopedia 1,4 mi/dia) | 2 | 4 | 4 | 1 | 3 | 5 | 24 |
+| Corpo/saúde "o que acontece com seu corpo" | 3 (saturado lá fora) | 2 (Corpo em 3D flopou) | 2 | 2 | 2 | 3 | 1 (saúde) | 15 |
+| Mapas "e se" | 4 | 4 | 2 | 4 | 3 | 2 | 4 | 23 |
+
+**Conclusão:** trânsito continua em 1º. Golpes no formato "o pior que você pode fazer" é um **segundo canal** promissor (lacuna real no BR, mas a demanda no BR nesse formato ainda não está provada).
