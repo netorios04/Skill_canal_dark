@@ -106,6 +106,8 @@ def estado(t):
                    "pisca": "dir", "on": (t * 1.7) % 1 < 0.55}
         cid = {"x": 5, "y": 12, "z": 38, "lx": 0.8, "ly": 0, "lz": 12}
         cb = {"x": 6.5, "y": 15, "z": 11, "lx": 1.6, "ly": 0, "lz": lerp(-20, -12, ease((t - (IMPACTO_ANCORA - 1.5)) / 1.2))}
+        cb["z"] = max(11, car["z"] + 12)                 # acompanha o carro enquanto ele sai pro acostamento
+        cb["lz"] = max(cb["lz"], car["z"] - 8)
         k = ease((t - M["ai"]) / 1.6)
         cam = {kk: lerp(cid[kk], cb[kk], k) for kk in cid}
     elif t < M["carretas2"]:                            # DECIDE + resposta: cena congelada
@@ -147,7 +149,8 @@ def estado(t):
     # pontos para os rótulos (projetados para a tela pelo motor 3D)
     st["proj"] = [[car["x"], 2.6, car["z"] + zw] if car else [0, -50, 0],
                   [LE, 4.9, az_z - 4 + zw], [LD, 4.9, am_z - 4 + zw],
-                  [pick["x"], 3.0, pick["z"] + zw] if pick else [0, -50, 0]]
+                  [pick["x"], 3.0, pick["z"] + zw] if pick else [0, -50, 0],
+                  [LE, 4.6, az_z + 6 + zw], [LD, 4.6, am_z + 6 + zw]]
     return st
 
 
@@ -171,7 +174,7 @@ def cor_da_palavra(p):
 
 
 def sobrepor(img, t, proj):
-    pc, paz, pam, ppk = [(p[0], p[1]) if p[2] else (-999, -999) for p in proj]
+    pc, paz, pam, ppk, paz2, pam2 = [(p[0], p[1]) if p[2] else (-999, -999) for p in proj]
     if M["pega"] <= t < M["pega"] + 0.35 or IMPACTO_ANCORA <= t < IMPACTO_ANCORA + 0.35:
         t0 = M["pega"] if t < M["faz"] else IMPACTO_ANCORA
         img = Image.blend(img, Image.new("RGB", img.size, (255, 255, 255)), 0.55 * (1 - (t - t0) / 0.35))
@@ -223,9 +226,9 @@ def sobrepor(img, t, proj):
         if t >= T("dupla,"):
             colar_animado(img, CARDS["lim"], W / 2, 110, t - T("dupla,"))
         if t >= M["noventa"]:
-            rotulo(img, "90 KM/H", paz[0], paz[1] - 40, AZUL_VIVO, t - M["noventa"])
+            rotulo(img, "90 KM/H", paz2[0], paz2[1] - 40, AZUL_VIVO, t - M["noventa"])
         if t >= M["oitenta"]:
-            rotulo(img, "89 KM/H", pam[0], pam[1] - 40, AMARELO_VIVO, t - M["oitenta"])
+            rotulo(img, "89 KM/H", pam2[0], pam2[1] - 40, AMARELO_VIVO, t - M["oitenta"])
         if t >= M["vinte"]:
             colar_animado(img, CARDS["cms"], W / 2, 330, t - M["vinte"])
         if t >= M["tres1"] - 0.3:
