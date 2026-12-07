@@ -30,6 +30,7 @@ O que flopa lá: tudo fora do trânsito (casas pequenas, "e se a pimenta...").
 |---|---|---|---|---|---|
 | Rota Esperta (@rotaespertaguia) | 06/11 | 26,8 mil | 7,9 mil | "5 sinais da estrada (parte 2)" 1,1 mi; "Caminhão abriu pra esquerda? NÃO passe pela direita" 812 mil; "Seta do caminhão: 5 sinais" 390 mil; "Ponto cego do caminhão (moto)" 339 mil | Vídeos longos (1–7 min); atira em tudo (elétrico, revenda...); não usa as fórmulas do Te Fuiste |
 | Vista Explodida (@Vista_Explodida) | 15/10 | 10,5 mil | 8 mil | "Sirene atrás no vermelho" 1,39 mi; "Policial não fala 'bê' no rádio" 1,29 mi; "Passar o lento pela direita dá multa?" 1,07 mi | Sem foco (micro-ondas, pombo, Pix...) |
+| Modo do Saber (@mododosaber) | 26/11 | 11,7 mil | 7 mil | "6 códigos de luz que todo motorista devia saber" 834 mil (05/12); "O pneu estourou: você ia pisar no freio?" 158 mil; "códigos de luz parte 2" 84 mil | Canal de "como funciona"/ar-condicionado que **migrou para trânsito** porque é o que pega; vídeos de 1:40–3:00 |
 | Trânsitô (@Trânsitôctb) | 06/11 | 1,7 mil | 5 mil | "Tolerância do radar" 88 mil; "Ambulância na cola" 82 mil | Vídeos de 2–2,5 min; títulos sem gancho |
 Outros sinais no BR: "3 sinais de luz secretos dos caminhoneiros" 9,4 mi; "códigos de luz" 791 mil.
 **Conclusão:** demanda > oferta; ninguém domina; a vaga é foco + ≤60 s + fórmulas do Te Fuiste + 3D + CTB.
