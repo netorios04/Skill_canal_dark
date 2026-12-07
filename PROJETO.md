@@ -124,3 +124,12 @@ Ocupados: setaligada, olhonapista, pistalivre, leidaestrada, naofacaisso, saides
 - **Motor atualizado:** pista dupla com acostamento, carretas coloridas, conversível com motorista ("VOCÊ"), caminhonete quebrada, triângulo, fumaça, projeção 3D→tela para rótulos; `palavra_grande`, `rotulo`, `titulo`, `alinhar_roteiro` (roteiro exato + tempos do Whisper).
 - **Vídeo 5 (acostamento, quem paga?)**: novo carro-chefe, no modelo completo. Roteiro: `roteiros/v05_acostamento.txt`. Leis citadas (conferir): CTB art. 202 (ultrapassar pelo acostamento, gravíssima, multa x5), art. 61 (caminhão na pista dupla: 90 km/h), art. 30 (quem é ultrapassado não acelera).
 - **Vídeos 1 e 3**: roteiros revisados (`roteiros/`), com número surpresa (pisca-alerta andando = infração média, art. 251; passar pela direita = média, 4 pontos, art. 199) e loop. O código remapeia a narração nova na animação existente: basta salvar `audios/v01_narracao_v2.mp3` / `v03_narracao_v2.mp3`, transcrever e renderizar.
+
+## Checklist de postagem (LEMBRAR O USUÁRIO ANTES DE CADA VÍDEO)
+Vídeo do acostamento postado em 07/12/2026: https://www.youtube.com/shorts/CE1PDl7HmFI
+(saiu na categoria "Pessoas e blogs" e sem comentário fixado; o usuário preferiu não mexer).
+Antes do próximo:
+1. Configurar a categoria padrão uma vez: Studio > Configurações > Envio padrão > Configurações avançadas > Categoria = Autos e veículos.
+2. Ao subir: título, descrição (com "Voz: elevenlabs.io" + artigos do CTB), "não é para crianças", conteúdo alterado = Não, miniatura 1080x1920.
+3. Logo depois de publicar: comentar a pergunta do vídeo (ex.: "Vermelho, azul ou amarelo? 👇") e fixar.
+4. 24 h depois: print do Analytics (retenção + "Visualizado x Deslizado").
