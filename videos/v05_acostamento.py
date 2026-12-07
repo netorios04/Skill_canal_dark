@@ -38,7 +38,7 @@ def T(palavra, n=1, fim=False):
 # ------------------------------------------------------------------ marcos (da narração)
 M = {
     "pega": T("pega", fim=True) - 0.05,
-    "faz": T("Faz"), "pisca": T("pisca"), "buzina": T("buzina"), "avanca": T("avança"),
+    "faz": T("Faz"), "pisca": T("farol,"), "buzina": T("buzina"), "avanca": T("ganha"),
     "ai": T("Aí"), "caminhonete": T("caminhonete"), "pista_fim": T("pista", 1, fim=True),
     "decide": T("Decide"), "quem2": T("Quem", 2), "verm3": T("vermelho", 3), "acost3": T("Acostamento", 3),
     "gravissima": T("gravíssima"), "carretas2": next(PAL[i][1] for i in range(len(PAL) - 1) if _n(PAL[i][0]) == "e" and PAL[i + 1][0] == "as"), "noventa": T("noventa"), "oitenta": T("oitenta"),
