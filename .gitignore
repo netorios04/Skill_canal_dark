@@ -5,3 +5,5 @@ vozes/*.onnx
 vozes/*.onnx.json
 vozes/*.wav
 videos/_tmp_*/
+marca/_av/
+marca/_bn/

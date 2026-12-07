@@ -1,0 +1,1 @@
+[{"car": {"x": 1.8, "z": 0, "pisca": "alerta", "on": true, "yaw": 0}, "truck": {"x": 1.8, "z": -40, "pisca": null, "on": false, "farol": false}, "onc": null, "arrow": null, "xis": null, "cam": {"x": 6.5, "y": 5.2, "z": 6.5, "lx": 1.6, "ly": 0.6, "lz": -0.6}}]

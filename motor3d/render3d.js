@@ -3,7 +3,7 @@
 const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 
-const [, , arqEstados, saida] = process.argv;
+const [, , arqEstados, saida, LARG = '1080', ALT = '1920'] = process.argv;
 const estados = JSON.parse(fs.readFileSync(arqEstados, 'utf8'));
 fs.mkdirSync(saida, { recursive: true });
 
@@ -17,10 +17,10 @@ const srv = http.createServer((req, res) => {
 }).listen(0, async () => {
   const port = srv.address().port;
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+  const page = await browser.newPage({ viewport: { width: +LARG, height: +ALT } });
   page.on('console', m => { if (m.type() === 'error') console.error('PAGE:', m.text()); });
   page.on('pageerror', e => console.error('PAGEERR:', e.message));
-  await page.goto(`http://127.0.0.1:${port}/cena.html`);
+  await page.goto(`http://127.0.0.1:${port}/cena.html?w=${LARG}&h=${ALT}`);
   await page.waitForFunction(() => window.pronto === true, null, { timeout: 60000 });
   const t0 = Date.now();
   for (let i = 0; i < estados.length; i++) {
