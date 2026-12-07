@@ -4,7 +4,7 @@ import os, sys, json, math, subprocess, importlib.util
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(AQUI, "..", "motor"))
 import motor
-from motor import ease, lerp, cartao, colar_animado, legenda, escurecer, AMARELO, PRETO, BRANCO, VERDE, VERMELHO, AZUL, F_XBOLD, W, H, FPS
+from motor import ease, lerp, cartao, colar_animado, legenda, escurecer, palavra_grande, rotulo, palavra_em, alinhar_roteiro, AMARELO_VIVO, AMARELO, PRETO, BRANCO, VERDE, VERMELHO, AZUL, F_XBOLD, W, H, FPS
 from PIL import Image
 
 NARRACAO = os.path.join(AQUI, "..", "audios", "v01_narracao.mp3")
@@ -108,13 +108,14 @@ def estado(t):
     fz = carz + foco
     cam = {"x": 8 * zoom + car_x * 0.15, "y": 13 * zoom, "z": fz + 20 * zoom, "lx": car_x * 0.15, "ly": 0, "lz": fz - 13}
     return {
-        "car": {"x": car_x, "z": carz, "pisca": car_p, "on": pisca_on(tl), "yaw": yaw},
+        "car": {"x": car_x, "z": carz, "pisca": car_p, "on": pisca_on(tl), "yaw": yaw, "conv": True},
         "truck": {"x": LD, "z": carz + rel, "pisca": tr_p, "on": pisca_on(tl), "farol": farol},
         "onc": onc, "arrow": arrow, "xis": xis, "cam": cam,
+        "proj": [[car_x, 2.4, carz], [LD, 4.6, carz + rel]],
     }
 
 
-def sobrepor(img, t):
+def sobrepor(img, t, legendas=True):
     c, tl = v01.cena_em(t)
     n = c["nome"]
     if n in ("lei", "cta"):
@@ -132,33 +133,85 @@ def sobrepor(img, t):
             colar_animado(img, SUB_ABRE, W / 2, 390, tl - 0.5)
         elif len(cards) > 1:
             colar_animado(img, cards[1], W / 2, 280, tl - 1.0)
-    pals, ativa = v01.bloco_em(t)
-    if pals:
-        legenda(img, pals, ativa, y=1660)
+    if legendas:
+        pals, ativa = v01.bloco_em(t)
+        if pals:
+            legenda(img, pals, ativa, y=1660)
+    return img
+
+
+# ------------------------------------------------------------------ roteiro revisado: narração nova remapeada na animação
+import re as _re
+_nn = lambda w: _re.sub(r"[^\wà-úç]", "", w.lower())
+ROTEIRO = open(os.path.join(AQUI, "..", "roteiros", "v01_caminhoneiros.txt")).read()
+_v2 = os.path.join(AQUI, "..", "audios", "v01_narracao_v2.mp3")
+if os.path.exists(_v2):
+    AUDIO_N, _PJ = _v2, os.path.join(AQUI, "..", "audios", "v01_v2_palavras.json")
+else:
+    AUDIO_N, _PJ = os.path.join(AQUI, "..", "audios", "v01_rascunho_piper.mp3"), os.path.join(AQUI, "..", "audios", "v01_rascunho_palavras.json")
+PALN = alinhar_roteiro(ROTEIRO, json.load(open(_PJ)))
+DUR_N = PALN[-1][2] + 0.3
+
+
+def TN(palavra, n=1):
+    return [p for p in PALN if _nn(p[0]) == _nn(palavra)][n - 1][1]
+
+
+_ini = {c["nome"]: c["ini"] for c in cenas}
+T_MAS, T_ATENCAO, T_QUAL = TN("Mas"), TN("atenção:"), TN("Qual")
+PARES = [(0.0, 0.0), (TN("Um:"), _ini["dir"]), (TN("Dois:"), _ini["esq"]), (TN("Três:"), _ini["farol"]),
+         (TN("Quatro:"), _ini["alerta"]), (T_MAS, _ini["alerta"] + 2.2), (T_ATENCAO - 0.3, _ini["lei"] - 0.1),
+         (T_ATENCAO - 0.25, _ini["lei"]), (T_QUAL, _ini["cta"] - 0.2), (T_QUAL + 0.01, _ini["cta"]), (DUR_N, DUR)]
+CARD_PA = cartao(["PISCA-ALERTA ANDANDO"], fundo=PRETO, cor_txt=AMARELO, tam=60)
+CARD_PA2 = cartao(["INFRAÇÃO MÉDIA", "4 PONTOS · CTB, ART. 251"], fundo=VERMELHO, cor_txt=BRANCO, tam=54)
+
+
+def warp(tn):
+    for (a0, b0), (a1, b1) in zip(PARES, PARES[1:]):
+        if tn < a1:
+            return b0 + (b1 - b0) * (tn - a0) / (a1 - a0)
+    return PARES[-1][1]
+
+
+def sobrepor_novo(img, tn, proj):
+    to = warp(tn)
+    img = sobrepor(img, to, legendas=False)
+    if T_MAS <= tn < T_ATENCAO - 0.3:
+        img = escurecer(img, min(0.45, (tn - T_MAS) / 0.3 * 0.45))
+        colar_animado(img, CARD_PA, W / 2, 560, tn - TN("andar"))
+        colar_animado(img, CARD_PA2, W / 2, 720, tn - TN("infração"))
+    (cx, cy, cv), (kx, ky, kv) = proj
+    if tn < TN("Um:"):
+        if cv: rotulo(img, "VOCÊ", cx, cy - 40, VERMELHO, tn - TN("quase"))
+        if kv: rotulo(img, "CAMINHONEIRO", kx, ky - 40, AMARELO_VIVO, tn - TN("Caminhoneiro"), tam=72)
+    p, ini = palavra_em(PALN, tn)
+    if p:
+        palavra_grande(img, p.upper().strip(",.?!:"), tn - ini, y=1560)
     return img
 
 
 if __name__ == "__main__":
-    n = int(math.ceil(DUR * FPS))
+    n = int(math.ceil(DUR_N * FPS))
     so = sys.argv[1:] and sys.argv[1] == "preview"
-    ts = [c["ini"] + dt for c in cenas for dt in (0.4, 2.6)] if so else [i / FPS for i in range(n)]
+    ts = [DUR_N * k / 14 for k in range(14)] if so else [i / FPS for i in range(n)]
     est = os.path.join(TMP, "estados.json")
-    json.dump([estado(t) for t in ts], open(est, "w"))
+    json.dump([estado(warp(t)) for t in ts], open(est, "w"))
     frames = os.path.join(TMP, "frames_prev" if so else "frames")
     subprocess.run(["node", os.path.join(MOTOR3D, "render3d.js"), est, frames], check=True)
+    projs = json.load(open(os.path.join(frames, "proj.json")))
     if so:
-        ims = [sobrepor(Image.open(os.path.join(frames, f"{i+1:06d}.jpg")).convert("RGB"), t).resize((270, 480)) for i, t in enumerate(ts)]
+        ims = [sobrepor_novo(Image.open(os.path.join(frames, f"{i+1:06d}.jpg")).convert("RGB"), t, projs[i]).resize((270, 480)) for i, t in enumerate(ts)]
         sheet = Image.new("RGB", (270 * 7, 480 * 2))
         for i, im in enumerate(ims):
             sheet.paste(im, ((i // 2) * 270, (i % 2) * 480))
         sheet.save(os.path.join(TMP, "contato.png")); print("preview ok")
         sys.exit()
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-           "-i", "-", "-i", AUDIO, "-filter:a", f"loudnorm=I=-14:TP=-1.5,apad=whole_dur={DUR}", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
-           "-c:a", "aac", "-b:a", "192k", "-t", f"{DUR:.2f}", "-movflags", "+faststart", SAIDA]
+           "-i", "-", "-i", AUDIO_N, "-filter:a", f"loudnorm=I=-14:TP=-1.5,apad=whole_dur={DUR_N}", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+           "-c:a", "aac", "-b:a", "192k", "-t", f"{DUR_N:.2f}", "-movflags", "+faststart", SAIDA]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for i, t in enumerate(ts):
         img = Image.open(os.path.join(frames, f"{i+1:06d}.jpg")).convert("RGB")
-        p.stdin.write(sobrepor(img, t).tobytes())
+        p.stdin.write(sobrepor_novo(img, t, projs[i]).tobytes())
     p.stdin.close(); p.wait()
     print("OK", SAIDA)

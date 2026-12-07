@@ -382,3 +382,110 @@ def render(frame_fn, duracao, audio, saida):
             print(f"  frame {i}/{n}", flush=True)
     p.stdin.close()
     p.wait()
+
+
+# ---------------------------------------------------------------- estilo "palavra gigante" (modelo dos hits)
+ROXO = (168, 85, 247)
+AMARELO_VIVO = (250, 204, 21)
+AZUL_VIVO = (59, 130, 246)
+
+
+def _texto_contorno(base, xy, txt, f, cor, contorno=PRETO, borda_clara=None, larg=12):
+    d = ImageDraw.Draw(base)
+    if borda_clara:
+        d.text(xy, txt, font=f, fill=borda_clara, stroke_width=larg + 8, stroke_fill=contorno)
+        d.text(xy, txt, font=f, fill=cor, stroke_width=larg // 2 + 2, stroke_fill=borda_clara)
+    else:
+        d.text(xy, txt, font=f, fill=cor, stroke_width=larg, stroke_fill=contorno)
+
+
+def _pop(dt, dur=0.13):
+    if dt < 0:
+        return 0
+    k = min(1, dt / dur)
+    return 1.22 - 0.22 * ease(k)
+
+
+def palavra_grande(base, palavra, dt, y=1250, cor=BRANCO, tam=150, larg_max=1000):
+    """Uma palavra por vez, gigante, com contorno preto e 'pop' ao entrar (y = centro vertical)."""
+    if dt < 0 or not palavra:
+        return
+    esc = _pop(dt)
+    px = int(tam * esc)
+    f = _font(F_BLACK, px)
+    w, h, off = texto_tam(palavra, f)
+    if w > larg_max:
+        px = int(px * larg_max / w); f = _font(F_BLACK, px); w, h, off = texto_tam(palavra, f)
+    sombra = Image.new("RGBA", base.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sombra).text((W / 2 - w / 2 - off[0] + 8, y - h / 2 - off[1] + 12), palavra, font=f, fill=(0, 0, 0, 150),
+                                stroke_width=14, stroke_fill=(0, 0, 0, 150))
+    base.paste(sombra.filter(ImageFilter.GaussianBlur(8)), (0, 0), sombra.filter(ImageFilter.GaussianBlur(8)))
+    _texto_contorno(base, (W / 2 - w / 2 - off[0], y - h / 2 - off[1]), palavra, f, cor, larg=max(8, px // 11))
+
+
+def rotulo(base, txt, x, y, cor, dt=1.0, tam=80):
+    """Rótulo colorido preso a um objeto 3D (x, y = ponto projetado na tela)."""
+    if dt < 0:
+        return
+    px = int(tam * _pop(dt))
+    f = _font(F_BLACK, px)
+    w, h, off = texto_tam(txt, f)
+    x = min(max(x, w / 2 + 20), W - w / 2 - 20)
+    y = min(max(y, 170), H - 200)
+    _texto_contorno(base, (x - w / 2 - off[0], y - h / 2 - off[1]), txt, f, cor, contorno=PRETO, borda_clara=BRANCO, larg=8)
+
+
+def titulo(base, linhas, y, dt, tam=128, esp=1.12):
+    """Título sem caixa: linhas = [[(texto, cor), ...], ...]. y = topo."""
+    if dt < 0:
+        return
+    esc = _pop(dt, 0.18)
+    for li, partes in enumerate(linhas):
+        px = int(tam * esc * (1 if li == 0 else 0.8))
+        f = _font(F_BLACK, px)
+        larg = [texto_tam(p, f)[0] for p, _ in partes]
+        espaco = texto_tam(" ", f)[0]
+        total = sum(larg) + espaco * (len(partes) - 1)
+        if total > W - 60:
+            px = int(px * (W - 60) / total); f = _font(F_BLACK, px)
+            larg = [texto_tam(p, f)[0] for p, _ in partes]; espaco = texto_tam(" ", f)[0]; total = sum(larg) + espaco * (len(partes) - 1)
+        x = W / 2 - total / 2
+        for (p, cor), lw in zip(partes, larg):
+            _, h, off = texto_tam(p, f)
+            _texto_contorno(base, (x - off[0], y - off[1]), p, f, cor, larg=max(8, px // 12))
+            x += lw + espaco
+        y += int(tam * esc * (1 if li == 0 else 0.8) * esp)
+
+
+def palavra_em(palavras, t, segura=0.35):
+    """palavras = [[texto, ini, fim], ...] -> (texto, ini) da palavra que deve estar na tela em t."""
+    for i, (p, a, b) in enumerate(palavras):
+        prox = palavras[i + 1][1] if i + 1 < len(palavras) else b + segura
+        if a <= t < min(prox, b + segura):
+            return p, a
+    return None, None
+
+
+def alinhar_roteiro(texto, palavras):
+    """Troca as palavras do Whisper pelas do roteiro (que é o certo), mantendo os tempos.
+    texto: roteiro; palavras: [[w, ini, fim], ...] do Whisper -> [[palavra_do_roteiro, ini, fim], ...]"""
+    import re, difflib
+    norm = lambda w: re.sub(r"[^\wà-úç]", "", w.lower())
+    sw = texto.split()
+    sm = difflib.SequenceMatcher(None, [norm(w) for w in sw], [norm(p[0]) for p in palavras], autojunk=False)
+    out = [None] * len(sw)
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == "equal":
+            for k in range(i2 - i1):
+                out[i1 + k] = [sw[i1 + k], palavras[j1 + k][1], palavras[j1 + k][2]]
+        elif j2 > j1 and i2 > i1:
+            a, b = palavras[j1][1], palavras[j2 - 1][2]
+            n = i2 - i1
+            for k in range(n):
+                out[i1 + k] = [sw[i1 + k], a + (b - a) * k / n, a + (b - a) * (k + 1) / n]
+    for i in range(len(out)):          # palavras que o Whisper engoliu: interpola
+        if out[i] is None:
+            prev = next((out[j][2] for j in range(i - 1, -1, -1) if out[j]), 0.0)
+            nxt = next((out[j][1] for j in range(i + 1, len(out)) if out[j]), prev + 0.3)
+            out[i] = [sw[i], prev, max(prev + 0.05, (prev + nxt) / 2)]
+    return out

@@ -117,3 +117,10 @@ Ocupados: setaligada, olhonapista, pistalivre, leidaestrada, naofacaisso, saides
 - Cena: `videos/v03_caminhao_direita.py`. Motor 3D ganhou o mundo "cruz" (cruzamento urbano), a carreta articulada (cavalo + semirreboque com cinemática real de arrasto), um tubo de trajeto livre e a zona de ponto cego.
 - Lei citada: CTB art. 29, IX (ultrapassar pela direita só se o da frente sinalizar que vai à esquerda) e art. 199 (multa, infração média). **Conferir antes de postar.**
 - Fluxo novo: o usuário manda o MP3 -> transcrever -> corrigir palavras -> coreografar a cena pelos tempos.
+
+## 07/12 (tarde): qualidade acima de volume
+- **Diretriz do usuário:** prefere 1 vídeo por semana que faça 1 milhão a 10 vídeos de 20-30 mil. Nada vai ao ar sem estar bom; pedir mais referências sempre que houver dúvida.
+- **Análise hits x flops:** `analise_roteiros/ANALISE.md` (modelo de roteiro em 6 partes, legenda de 1 palavra, rótulos coloridos, loop).
+- **Motor atualizado:** pista dupla com acostamento, carretas coloridas, conversível com motorista ("VOCÊ"), caminhonete quebrada, triângulo, fumaça, projeção 3D→tela para rótulos; `palavra_grande`, `rotulo`, `titulo`, `alinhar_roteiro` (roteiro exato + tempos do Whisper).
+- **Vídeo 5 (acostamento, quem paga?)**: novo carro-chefe, no modelo completo. Roteiro: `roteiros/v05_acostamento.txt`. Leis citadas (conferir): CTB art. 202 (ultrapassar pelo acostamento, gravíssima, multa x5), art. 61 (caminhão na pista dupla: 90 km/h), art. 30 (quem é ultrapassado não acelera).
+- **Vídeos 1 e 3**: roteiros revisados (`roteiros/`), com número surpresa (pisca-alerta andando = infração média, art. 251; passar pela direita = média, 4 pontos, art. 199) e loop. O código remapeia a narração nova na animação existente: basta salvar `audios/v01_narracao_v2.mp3` / `v03_narracao_v2.mp3`, transcrever e renderizar.

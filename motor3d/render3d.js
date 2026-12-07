@@ -22,12 +22,14 @@ const srv = http.createServer((req, res) => {
   page.on('pageerror', e => console.error('PAGEERR:', e.message));
   await page.goto(`http://127.0.0.1:${port}/cena.html?w=${LARG}&h=${ALT}`);
   await page.waitForFunction(() => window.pronto === true, null, { timeout: 60000 });
-  const t0 = Date.now();
+  const t0 = Date.now(); const projs = [];
   for (let i = 0; i < estados.length; i++) {
-    const url = await page.evaluate(s => window.draw(s), estados[i]);
+    const { url, proj } = await page.evaluate(s => ({ url: window.draw(s), proj: window.ultimaProj }), estados[i]);
+    projs.push(proj);
     fs.writeFileSync(path.join(saida, String(i + 1).padStart(6, '0') + '.jpg'), Buffer.from(url.split(',')[1], 'base64'));
     if (i % 60 === 0) console.log(`  3D frame ${i}/${estados.length} (${((Date.now() - t0) / (i + 1)).toFixed(0)} ms/frame)`);
   }
+  fs.writeFileSync(path.join(saida, 'proj.json'), JSON.stringify(projs));
   await browser.close();
   srv.close();
 });

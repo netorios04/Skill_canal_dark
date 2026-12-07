@@ -45,7 +45,7 @@ const box = (w, h, d, m, r = 0.12) => {
 // ---------------------------------------------------------------- mundo (pedaço repetível)
 const COMPR = 240;                      // comprimento de um bloco de estrada
 const LANE = 3.6;
-function bloco() {
+function bloco(dupla = false) {
   const g = new THREE.Group();
   const grama = new THREE.Mesh(new THREE.PlaneGeometry(220, COMPR), mat('#86c86a'));
   grama.rotation.x = -Math.PI / 2; grama.receiveShadow = true; g.add(grama);
@@ -65,8 +65,16 @@ function bloco() {
     l.rotation.x = -Math.PI / 2; l.position.set(s * (LANE - 0.25), 0.04, 0); g.add(l);
   }
   for (let z = -COMPR / 2; z < COMPR / 2; z += 9) {
-    const d = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 4.5), mat('#ffc61a', { emissive: '#3a2a00' }));
+    const d = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 4.5), dupla ? mat('#f2f2ee') : mat('#ffc61a', { emissive: '#3a2a00' }));
     d.rotation.x = -Math.PI / 2; d.position.set(0, 0.045, z); g.add(d);
+  }
+  if (dupla) {
+    // acostamento largo à direita (asfalto mais claro) e mureta de concreto à esquerda
+    const ac = new THREE.Mesh(new THREE.PlaneGeometry(3.6, COMPR), mat('#6b6e75', { roughness: 0.95 }));
+    ac.rotation.x = -Math.PI / 2; ac.position.set(LANE + 1.8, 0.032, 0); ac.receiveShadow = true; g.add(ac);
+    const borda = new THREE.Mesh(new THREE.PlaneGeometry(0.22, COMPR), mat('#f2f2ee'));
+    borda.rotation.x = -Math.PI / 2; borda.position.set(LANE + 3.5, 0.04, 0); g.add(borda);
+    const mur = box(0.6, 0.9, COMPR, mat('#cfcbc2'), 0.05); mur.position.set(-LANE - 1.3, 0.45, 0); g.add(mur);
   }
   // árvores low-poly e pedras
   let seed = 11;
@@ -98,6 +106,8 @@ function bloco() {
 }
 const blocos = [bloco(), bloco(), bloco()];
 blocos.forEach(b => scene.add(b));
+const blocosD = [bloco(true), bloco(true), bloco(true)];
+blocosD.forEach(b => { b.visible = false; scene.add(b); });
 
 
 // ---------------------------------------------------------------- mundo 2: cruzamento urbano (estático)
@@ -188,35 +198,51 @@ function roda(r = 0.38, w = 0.3) {
 }
 const VIDRO = mat('#9fd3f0', { roughness: 0.15, metalness: 0.3, emissive: '#1d3d55', emissiveIntensity: 0.25 });
 
-function fazCarro(cor) {
+function fazCarro(cor, conv = false) {
   const g = new THREE.Group();
   const corpo = box(1.85, 0.75, 4.3, mat(cor, { roughness: 0.45, metalness: 0.1 }), 0.3); corpo.position.y = 0.72; g.add(corpo);
-  const cab = box(1.6, 0.62, 2.2, mat(cor, { roughness: 0.45 }), 0.25); cab.position.set(0, 1.32, 0.25); g.add(cab);
+  if (!conv) {
+    const cab = box(1.6, 0.62, 2.2, mat(cor, { roughness: 0.45 }), 0.25); cab.position.set(0, 1.32, 0.25); g.add(cab);
+    const tr = box(1.5, 0.45, 0.08, VIDRO, 0.03); tr.position.set(0, 1.32, 1.34); tr.rotation.x = 0.45; g.add(tr);
+    for (const s of [-1, 1]) { const j = box(0.06, 0.42, 1.7, VIDRO, 0.02); j.position.set(s * 0.81, 1.34, 0.25); g.add(j); }
+  } else {
+    const interior = box(1.55, 0.1, 2.3, mat('#3b2a22'), 0.04); interior.position.set(0, 1.08, 0.35); g.add(interior);
+    for (const [x, z] of [[-0.4, 0.1], [0.4, 0.1], [-0.4, 1.2], [0.4, 1.2]]) {
+      const enc = box(0.6, 0.55, 0.16, mat('#8a4b2b'), 0.06); enc.position.set(x, 1.4, z + 0.35); g.add(enc);
+      const ass = box(0.6, 0.14, 0.55, mat('#8a4b2b'), 0.05); ass.position.set(x, 1.16, z); g.add(ass);
+    }
+    // motorista (lado esquerdo)
+    const tronco = box(0.5, 0.55, 0.32, mat('#f4f4f4'), 0.12); tronco.position.set(-0.4, 1.5, 0.15); g.add(tronco);
+    const cabeca = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), mat('#d9a066')); cabeca.position.set(-0.4, 1.95, 0.12); cabeca.castShadow = true; g.add(cabeca);
+    const cabelo = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat('#2b1d14')); cabelo.position.set(-0.4, 1.99, 0.15); g.add(cabelo);
+    const volante = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 6, 16), mat('#222')); volante.position.set(-0.4, 1.45, -0.35); volante.rotation.x = -1.1; g.add(volante);
+  }
   const pb = box(1.5, 0.5, 0.08, VIDRO, 0.03); pb.position.set(0, 1.32, -0.84); pb.rotation.x = -0.45; g.add(pb);
-  const tr = box(1.5, 0.45, 0.08, VIDRO, 0.03); tr.position.set(0, 1.32, 1.34); tr.rotation.x = 0.45; g.add(tr);
-  for (const s of [-1, 1]) { const j = box(0.06, 0.42, 1.7, VIDRO, 0.02); j.position.set(s * 0.81, 1.34, 0.25); g.add(j); }
   for (const [x, z] of [[-0.85, -1.35], [0.85, -1.35], [-0.85, 1.35], [0.85, 1.35]]) { const r = roda(); r.position.set(x, 0.38, z); g.add(r); }
   for (const s of [-1, 1]) {
     const f = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.16, 0.06), mat('#fff', { emissive: '#fff6d5', emissiveIntensity: 1.2 })); f.position.set(s * 0.6, 0.85, -2.16); g.add(f);
+    const fsp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('#fff3c0'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+    fsp.scale.set(3.2, 3.2, 1); f.add(fsp); (g.userData.farolSp = g.userData.farolSp || []).push(fsp);
     const l = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.06), mat('#c11', { emissive: '#f11', emissiveIntensity: 0.8 })); l.position.set(s * 0.62, 0.9, 2.16); g.add(l);
   }
   g.userData.pisca = {};
+  g.userData.farolSp = g.userData.farolSp || [];
   for (const [nome, x, z] of [['FE', -0.88, -2.1], ['FD', 0.88, -2.1], ['TE', -0.88, 2.1], ['TD', 0.88, 2.1]]) {
     const p = luzPisca(); p.position.set(x, 0.85, z); g.add(p); g.userData.pisca[nome] = p;
   }
   return g;
 }
 
-function fazCaminhao() {
+function fazCaminhao(corCab = '#2563eb', corBau = '#f4f4ef', corFaixa = '#ffc61a') {
   const g = new THREE.Group();
-  const cabM = mat('#2563eb', { roughness: 0.4, metalness: 0.15 });
+  const cabM = mat(corCab, { roughness: 0.4, metalness: 0.15 });
   const cab = box(2.5, 2.4, 2.6, cabM, 0.3); cab.position.set(0, 2.0, -6.7); g.add(cab);
   const cap = box(2.5, 1.0, 1.0, cabM, 0.25); cap.position.set(0, 1.25, -8.3); g.add(cap);
   const pb = box(2.2, 1.0, 0.08, VIDRO, 0.04); pb.position.set(0, 2.55, -8.02); g.add(pb);
   const grade = box(1.6, 0.5, 0.06, mat('#c9ccd2', { metalness: 0.6, roughness: 0.3 }), 0.02); grade.position.set(0, 1.2, -8.82); g.add(grade);
   const chassi = box(2.0, 0.4, 14.5, mat('#2b2d31'), 0.05); chassi.position.set(0, 0.75, -0.6); g.add(chassi);
-  const car = box(2.6, 3.0, 12.2, mat('#f4f4ef', { roughness: 0.6 }), 0.12); car.position.set(0, 2.55, 0.9); g.add(car);
-  const faixa = box(2.64, 0.35, 12.24, mat('#ffc61a'), 0.05); faixa.position.set(0, 1.4, 0.9); g.add(faixa);
+  const car = box(2.6, 3.0, 12.2, mat(corBau, { roughness: 0.6 }), 0.12); car.position.set(0, 2.55, 0.9); g.add(car);
+  const faixa = box(2.64, 0.35, 12.24, mat(corFaixa), 0.05); faixa.position.set(0, 1.4, 0.9); g.add(faixa);
   for (const z of [-7.0, -3.5, 4.2, 5.4, 6.6]) for (const s of [-1, 1]) { const r = roda(0.55, 0.45); r.position.set(s * 1.05, 0.55, z); g.add(r); }
   g.userData.farois = [];
   for (const s of [-1, 1]) {
@@ -234,9 +260,45 @@ function fazCaminhao() {
   return g;
 }
 
+
+function fazPickup(cor) {
+  const g = new THREE.Group();
+  const corpo = box(1.95, 0.8, 5.0, mat(cor, { roughness: 0.5 }), 0.25); corpo.position.y = 0.8; g.add(corpo);
+  const cab = box(1.8, 0.75, 1.8, mat(cor, { roughness: 0.5 }), 0.22); cab.position.set(0, 1.55, -0.6); g.add(cab);
+  const pb = box(1.65, 0.6, 0.08, VIDRO, 0.03); pb.position.set(0, 1.55, -1.52); pb.rotation.x = -0.35; g.add(pb);
+  const cac = box(1.7, 0.1, 2.2, mat('#55585e'), 0.02); cac.position.set(0, 1.22, 1.3); g.add(cac);
+  for (const [x, z] of [[-0.9, -1.6], [0.9, -1.6], [-0.9, 1.6], [0.9, 1.6]]) { const r = roda(0.42, 0.32); r.position.set(x, 0.42, z); g.add(r); }
+  g.userData.pisca = {};
+  for (const [nome, x, z] of [['FE', -0.92, -2.45], ['FD', 0.92, -2.45], ['TE', -0.92, 2.45], ['TD', 0.92, 2.45]]) {
+    const p = luzPisca(); p.position.set(x, 0.95, z); g.add(p); g.userData.pisca[nome] = p;
+  }
+  const capo = box(1.7, 0.08, 1.3, mat(cor), 0.03); capo.position.set(0, 1.45, -1.9); capo.rotation.x = 0.9; g.add(capo);   // capô aberto
+  return g;
+}
+function fazTriangulo() {
+  const sh = new THREE.Shape(); sh.moveTo(-0.45, 0); sh.lineTo(0.45, 0); sh.lineTo(0, 0.78); sh.lineTo(-0.45, 0);
+  const furo = new THREE.Path(); furo.moveTo(-0.27, 0.1); furo.lineTo(0.27, 0.1); furo.lineTo(0, 0.57); furo.lineTo(-0.27, 0.1); sh.holes.push(furo);
+  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: false }), mat('#ff2a1a', { emissive: '#ff2a1a', emissiveIntensity: 0.6 }));
+  m.scale.setScalar(1.3); m.castShadow = true;
+  const g = new THREE.Group(); g.add(m); return g;
+}
+function fazFumaca() {
+  const g = new THREE.Group(); const fm = new THREE.MeshStandardMaterial({ color: '#f2f2ee', transparent: true, opacity: 0.9, flatShading: true, roughness: 1 });
+  for (let i = 0; i < 9; i++) {
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.9 + (i % 3) * 0.3, 0), fm);
+    const a = i / 9 * Math.PI * 2; b.position.set(Math.cos(a) * 1.2, 0.6 + (i % 2) * 0.6, Math.sin(a) * 1.2); g.add(b);
+  }
+  g.userData.mat = fm; return g;
+}
 const cruz = mundoCruz(); scene.add(cruz);
 const carro = fazCarro('#e23a3a'); scene.add(carro);
 const caminhao = fazCaminhao(); scene.add(caminhao);
+const carroConv = fazCarro('#e23a3a', true); carroConv.visible = false; scene.add(carroConv);
+const caminhoes = { azul: fazCaminhao('#1d4ed8', '#3b82f6', '#1e3a8a'), amarelo: fazCaminhao('#ca8a04', '#facc15', '#a16207') };
+Object.values(caminhoes).forEach(c => { c.visible = false; scene.add(c); });
+const pickup = fazPickup('#e7e5df'); pickup.visible = false; scene.add(pickup);
+const triangulo = fazTriangulo(); triangulo.visible = false; scene.add(triangulo);
+const fumaca = fazFumaca(); fumaca.visible = false; scene.add(fumaca);
 
 // carreta articulada: cavalo (origem no eixo traseiro) + semirreboque (origem no pino-rei)
 function fazCarreta() {
@@ -299,8 +361,27 @@ const zona = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), zonaMat); scene.add(
 // ---------------------------------------------------------------- API: desenha um estado
 window.draw = (s) => {
   // s: {car:{x,z,pisca,on}, truck:{x,z,pisca,on,farol}, onc:{x,z}|null, cam:{x,y,z,lx,ly,lz}}
-  carro.visible = !!s.car;
-  if (s.car) { carro.position.set(s.car.x, 0, s.car.z); carro.rotation.y = s.car.yaw || 0; setPisca(carro, s.car.pisca, s.car.on); }
+  carro.visible = !!s.car && !s.car.conv; carroConv.visible = !!s.car && !!s.car.conv;
+  if (s.car) {
+    const c = s.car.conv ? carroConv : carro;
+    c.position.set(s.car.x, 0, s.car.z); c.rotation.y = s.car.yaw || 0; setPisca(c, s.car.pisca, s.car.on);
+    for (const sp of c.userData.farolSp) sp.material.opacity = s.car.farol ? 1 : 0;
+  }
+  for (const k in caminhoes) {
+    const st = (s.trucks || {})[k], c = caminhoes[k];
+    c.visible = !!st;
+    if (st) {
+      c.position.set(st.x, 0, st.z); c.rotation.y = st.yaw || 0; setPisca(c, st.pisca, st.on);
+      for (const f of c.userData.farois) { f.sp.material.opacity = st.farol ? 1 : 0; f.luz.intensity = 0; f.f.material.emissiveIntensity = st.farol ? 4 : 1; }
+    }
+  }
+  pickup.visible = !!s.pick;
+  if (s.pick) { pickup.position.set(s.pick.x, 0, s.pick.z); pickup.rotation.y = s.pick.yaw || 0; setPisca(pickup, s.pick.pisca, s.pick.on); }
+  triangulo.visible = !!s.tri;
+  if (s.tri) { triangulo.position.set(s.tri.x, 0, s.tri.z); triangulo.rotation.y = s.tri.yaw || 0; }
+  fumaca.visible = !!s.fum;
+  if (s.fum) { const k = s.fum.k; fumaca.position.set(s.fum.x, 0, s.fum.z); fumaca.scale.setScalar(0.4 + 1.4 * k); fumaca.userData.mat.opacity = Math.max(0, 0.95 * (1 - k)); fumaca.rotation.y = k * 0.8; }
+  const dupla = s.mundo === 'dupla';
   caminhao.visible = !!s.truck;
   carreta.visible = !!s.rig;
   if (s.rig) {
@@ -310,7 +391,7 @@ window.draw = (s) => {
     setPisca(carreta, r.pisca, r.on);
   }
   const mundo2 = s.mundo === 'cruz';
-  cruz.visible = mundo2; blocos.forEach(b => b.visible = !mundo2);
+  cruz.visible = mundo2; blocos.forEach(b => b.visible = !mundo2 && !dupla); blocosD.forEach(b => b.visible = dupla);
   tuboL.visible = !!s.tubo;
   if (s.tubo) {
     const key = JSON.stringify(s.tubo.pts) + (s.tubo.r || 0.32);
@@ -355,11 +436,16 @@ window.draw = (s) => {
   // estrada "infinita": reposiciona blocos em volta da câmera
   const base = Math.round(s.cam.z / COMPR) * COMPR;
   blocos.forEach((b, i) => b.position.z = base + (i - 1) * COMPR);
+  blocosD.forEach((b, i) => b.position.z = base + (i - 1) * COMPR);
   camera.position.set(s.cam.x, s.cam.y, s.cam.z);
   camera.lookAt(s.cam.lx, s.cam.ly, s.cam.lz);
   sol.position.set(s.cam.x + 25, 45, s.cam.z - 10);
   sol.target.position.set(s.cam.x, 0, s.cam.z - 22);
   renderer.render(scene, camera);
+  window.ultimaProj = (s.proj || []).map(p => {
+    const v = new THREE.Vector3(p[0], p[1], p[2]).project(camera);
+    return [Math.round((v.x + 1) / 2 * W), Math.round((1 - v.y) / 2 * H), v.z < 1 ? 1 : 0];
+  });
   return renderer.domElement.toDataURL('image/jpeg', 0.93);
 };
 window.pronto = true;

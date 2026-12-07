@@ -7,17 +7,26 @@ import numpy as np
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(AQUI, "..", "motor"))
 import motor
-from motor import ease, lerp, cartao, colar_animado, legenda, escurecer, AMARELO, PRETO, BRANCO, VERDE, VERMELHO, AZUL, F_XBOLD, W, H, FPS
+from motor import ease, lerp, cartao, colar_animado, legenda, escurecer, palavra_grande, rotulo, palavra_em, alinhar_roteiro, AMARELO_VIVO, AMARELO, PRETO, BRANCO, VERDE, VERMELHO, AZUL, F_XBOLD, W, H, FPS
 from PIL import Image
 
 motor.S = 1
 RAIZ = os.path.join(AQUI, "..")
-AUDIO = os.path.join(RAIZ, "audios", "v03_narracao.mp3")
+AUDIO_V1 = os.path.join(RAIZ, "audios", "v03_narracao.mp3")          # 1ª narração (a animação foi coreografada nela)
 PALAVRAS = json.load(open(os.path.join(RAIZ, "audios", "v03_palavras.json")))
+# roteiro revisado (modelo dos hits): narração nova; os tempos são remapeados para a animação original
+ROTEIRO = open(os.path.join(RAIZ, "roteiros", "v03_caminhao_direita.txt")).read()
+_v2 = os.path.join(RAIZ, "audios", "v03_narracao_v2.mp3")
+if os.path.exists(_v2):
+    AUDIO, _PJ = _v2, os.path.join(RAIZ, "audios", "v03_v2_palavras.json")
+else:
+    AUDIO, _PJ = os.path.join(RAIZ, "audios", "v03_rascunho_piper.mp3"), os.path.join(RAIZ, "audios", "v03_rascunho_palavras.json")
+PALN = alinhar_roteiro(ROTEIRO, json.load(open(_PJ)))
 TMP = os.path.join(AQUI, "_tmp_v03"); os.makedirs(TMP, exist_ok=True)
 SAIDA = os.path.join(AQUI, "03_caminhao_abriu_esquerda.mp4")
 MOTOR3D = os.path.join(RAIZ, "motor3d")
-DUR = 41.4
+DUR = 41.4                       # duração da animação original
+DUR_N = PALN[-1][2] + 0.3        # duração nova (termina cortado: loop)
 
 # ------------------------------------------------------------------ cinemática da carreta
 ZC, RR, XL, LD = -100.0, 11.0, -0.6, 1.8
@@ -173,8 +182,40 @@ def estado(t):
         st["rig"] = {**p, "pisca": "dir", "on": pisca_on(t)}
         cam = {"x": 9, "y": 34, "z": -22 + seg(t, 37.4, DUR, 0, -22), "lx": 2, "ly": 0, "lz": -76 + seg(t, 37.4, DUR, 0, -14)}
     st["cam"] = cam
+    rg = st["rig"]; meio = local((rg["kx"], rg["kz"]), rg["ty"], 0, 6)
+    st["proj"] = [[st["car"]["x"], 2.4, st["car"]["z"]], [meio[0], 4.6, meio[1]]]
     return st
 
+
+
+
+# ------------------------------------------------------------------ remapeamento: tempo novo -> tempo da animação original
+import re as _re
+_nn = lambda w: _re.sub(r"[^\wà-úç]", "", w.lower())
+
+
+def TN(palavra, n=1, desloc=0):
+    idx = [i for i, p in enumerate(PALN) if _nn(p[0]) == _nn(palavra)][n - 1] + desloc
+    return PALN[idx][1]
+
+
+PARES = [(0.0, 0.0), (TN("Parece"), 5.28), (TN("Carreta"), 9.4), (TN("Se"), 16.08), (TN("fecha"), 18.98),
+         (TN("cima", desloc=2), 19.88), (TN("motorista,"), 20.7), (TN("Pela", 2), 24.32), (TN("Aqui,"), 29.72),
+         (TN("infração"), 31.78), (TN("Já"), 33.45)]
+T_JA, T_REGRA, T_ESPERA = TN("Já"), TN("Regra"), TN("espera")
+
+
+def warp(tn):
+    """-> (tempo na animação original, modo)"""
+    if tn >= T_REGRA:
+        if tn < T_ESPERA: return lerp(33.6, 36.88, (tn - T_REGRA) / (T_ESPERA - T_REGRA)), "ouro"
+        return min(38.45, 36.88 + (tn - T_ESPERA) * (38.45 - 36.88) / max(0.1, DUR_N - T_ESPERA)), "ouro"
+    if tn >= T_JA:
+        return 33.4, "cta"
+    for (a0, b0), (a1, b1) in zip(PARES, PARES[1:]):
+        if tn < a1:
+            return b0 + (b1 - b0) * (tn - a0) / (a1 - a0), None
+    return PARES[-1][1], None
 
 # ------------------------------------------------------------------ cartões, legendas
 CENAS = [  # (nome, início, fim visual)
@@ -202,7 +243,7 @@ CART = {
     "lei1": C(["CTB, ART. 29, IX"], tam=88),
     "lei2": C(["PELA DIREITA, SÓ SE", "O DA FRENTE SINALIZAR", "QUE VAI À ESQUERDA"], fundo=BRANCO, cor_txt=PRETO, tam=54, pad=26, fonte=F_XBOLD),
     "lei3": C(["AQUI A SETA DIZ", "O CONTRÁRIO"], fundo=PRETO, cor_txt=AMARELO, tam=58),
-    "lei4": C(["É MULTA", "(CTB, ART. 199)"], fundo=VERMELHO, cor_txt=BRANCO, tam=64),
+    "lei4": C(["INFRAÇÃO MÉDIA", "4 PONTOS · CTB, ART. 199"], fundo=VERMELHO, cor_txt=BRANCO, tam=56),
     "our1": C(["REGRA DE OURO"], tam=88),
     "our2": C(["OLHA A SETA"], fundo=PRETO, cor_txt=AMARELO, tam=62),
     "our3": C(["ESPERA ELE", "TERMINAR A CURVA"], fundo=VERDE, cor_txt=BRANCO, tam=58),
@@ -234,7 +275,7 @@ def vermelho(img, a):
     return Image.blend(img, Image.new("RGB", img.size, (220, 20, 20)), a)
 
 
-def sobrepor(img, t):
+def sobrepor(img, t, legendas=True):
     n, tl = cena_em(t)
     if n == "lei":
         img = escurecer(img, min(0.62, tl / 0.4 * 0.62))
@@ -266,9 +307,29 @@ def sobrepor(img, t):
         if t >= 36.8: top("our3", 460, t - 36.8)
     elif n == "cta":
         top("cta1", 600, tl); top("cta2", 940, tl - 1.3)
-    pals, ativa = bloco_em(t)
-    if pals:
-        legenda(img, pals, ativa, y=1660)
+    if legendas:
+        pals, ativa = bloco_em(t)
+        if pals:
+            legenda(img, pals, ativa, y=1660)
+    return img
+
+
+def sobrepor_novo(img, tn, proj):
+    to, modo = warp(tn)
+    if modo == "cta":
+        lt = tn - T_JA
+        img = escurecer(img, min(0.55, lt / 0.4 * 0.55))
+        colar_animado(img, CART["cta1"], W / 2, 600, lt)
+        colar_animado(img, CART["cta2"], W / 2, 940, tn - TN("Comenta"))
+    else:
+        img = sobrepor(img, to, legendas=False)
+    (cx, cy, cv), (rx, ry, rv) = proj
+    if tn < TN("Parece"):
+        if cv: rotulo(img, "VOCÊ", cx, cy - 40, VERMELHO, tn)
+        if rv and tn >= TN("caminhão"): rotulo(img, "CARRETA", rx, ry - 40, AMARELO_VIVO, tn - TN("caminhão"))
+    p, ini = palavra_em(PALN, tn)
+    if p:
+        palavra_grande(img, p.upper().strip(",.?!:"), tn - ini, y=1560)
     return img
 
 
@@ -276,27 +337,28 @@ if __name__ == "__main__":
     print(f"S_HIT={S_HIT:.2f}")
     so = sys.argv[1:] and sys.argv[1] == "preview"
     if so:
-        ts = [float(x) for x in os.environ.get("TS", "0.3 2.5 4.8 6.2 8.3 10.6 13.5 15.5 17.3 19.2 20.0 22.0 28.0 32.5 34.5 36.5 38.0 40.0").split()]
+        ts = [float(x) for x in os.environ.get("TS", " ".join(str(round(DUR_N * k / 18, 2)) for k in range(18))).split()]
     else:
-        ts = [i / FPS for i in range(int(math.ceil(DUR * FPS)))]
+        ts = [i / FPS for i in range(int(math.ceil(DUR_N * FPS)))]
     est = os.path.join(TMP, "estados.json")
-    json.dump([estado(t) for t in ts], open(est, "w"))
+    json.dump([estado(warp(t)[0]) for t in ts], open(est, "w"))
     frames = os.path.join(TMP, "frames_prev" if so else "frames")
     subprocess.run(["node", os.path.join(MOTOR3D, "render3d.js"), est, frames], check=True)
+    projs = json.load(open(os.path.join(frames, "proj.json")))
     if so:
-        ims = [sobrepor(Image.open(os.path.join(frames, f"{i+1:06d}.jpg")).convert("RGB"), t).resize((270, 480)) for i, t in enumerate(ts)]
+        ims = [sobrepor_novo(Image.open(os.path.join(frames, f"{i+1:06d}.jpg")).convert("RGB"), t, projs[i]).resize((270, 480)) for i, t in enumerate(ts)]
         sheet = Image.new("RGB", (270 * 6, 480 * 3))
         for i, im in enumerate(ims):
             sheet.paste(im, ((i % 6) * 270, (i // 6) * 480))
         sheet.save(os.path.join(TMP, "contato.png")); print("preview ok")
         sys.exit()
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-           "-i", "-", "-i", AUDIO, "-filter:a", f"loudnorm=I=-14:TP=-1.5,apad=whole_dur={DUR}",
+           "-i", "-", "-i", AUDIO, "-filter:a", f"loudnorm=I=-14:TP=-1.5,apad=whole_dur={DUR_N}",
            "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
-           "-c:a", "aac", "-b:a", "192k", "-t", str(DUR), "-movflags", "+faststart", SAIDA]
+           "-c:a", "aac", "-b:a", "192k", "-t", f"{DUR_N:.2f}", "-movflags", "+faststart", SAIDA]
     pp = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for i, t in enumerate(ts):
         img = Image.open(os.path.join(frames, f"{i+1:06d}.jpg")).convert("RGB")
-        pp.stdin.write(sobrepor(img, t).tobytes())
+        pp.stdin.write(sobrepor_novo(img, t, projs[i]).tobytes())
     pp.stdin.close(); pp.wait()
     print("OK", SAIDA)
