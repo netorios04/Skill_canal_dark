@@ -7,10 +7,44 @@ import motor
 from motor import ease, lerp, cartao, colar_animado, legenda, escurecer, AMARELO, PRETO, BRANCO, VERDE, VERMELHO, AZUL, F_XBOLD, W, H, FPS
 from PIL import Image
 
-# reaproveita roteiro, timeline, narração e legendas do v01
-spec = importlib.util.spec_from_file_location("v01", os.path.join(AQUI, "v01_caminhoneiros.py"))
-v01 = importlib.util.module_from_spec(spec); spec.loader.exec_module(v01)
-cenas, DUR, AUDIO = v01.cenas, v01.DUR, v01.audio
+NARRACAO = os.path.join(AQUI, "..", "audios", "v01_narracao.mp3")
+if os.path.exists(NARRACAO):
+    # narração do ElevenLabs: cenas e legendas pelos tempos de palavra (audios/transcrever.py)
+    import types
+    PAL = json.load(open(os.path.join(AQUI, "..", "audios", "v01_palavras.json")))
+    INICIOS = {"abre": "Caminhoneiro", "dir": "Um:", "esq": "Dois:", "farol": "Três:", "alerta": "Quatro:", "lei": "Mas"}
+    cenas = [{"nome": n, "ini": next(b for a, b, c in PAL if a == w)} for n, w in INICIOS.items()]
+    FIM_FALA = PAL[-1][2]
+    cenas.append({"nome": "cta", "ini": FIM_FALA + 0.25})          # CTA só visual (sem fala)
+    DUR = FIM_FALA + 2.4
+    for i, c in enumerate(cenas):
+        c["fim_visual"] = cenas[i + 1]["ini"] if i + 1 < len(cenas) else DUR
+    BLOCOS, cur = [], []
+    for w in PAL:
+        cur.append(w)
+        if len(cur) == 3 or w[0][-1] in ".,?!:":
+            BLOCOS.append(cur); cur = []
+    if cur: BLOCOS.append(cur)
+
+    def _cena_em(t):
+        for c in cenas:
+            if t < c["fim_visual"]: return c, t - c["ini"]
+        return cenas[-1], t - cenas[-1]["ini"]
+
+    def _bloco_em(t):
+        for i, b in enumerate(BLOCOS):
+            fim = min(BLOCOS[i + 1][0][1] if i + 1 < len(BLOCOS) else b[-1][2] + 0.3, b[-1][2] + 0.45)
+            if b[0][1] - 0.05 <= t < fim:
+                ativa = max([k for k, w in enumerate(b) if w[1] <= t] or [0])
+                return [w[0].upper().rstrip(",.:!?") for w in b], ativa
+        return None, None
+    v01 = types.SimpleNamespace(cena_em=_cena_em, bloco_em=_bloco_em)
+    AUDIO = NARRACAO
+else:
+    # reaproveita roteiro, timeline, narração (Piper) e legendas do v01
+    spec = importlib.util.spec_from_file_location("v01", os.path.join(AQUI, "v01_caminhoneiros.py"))
+    v01 = importlib.util.module_from_spec(spec); spec.loader.exec_module(v01)
+    cenas, DUR, AUDIO = v01.cenas, v01.DUR, v01.audio
 
 motor.S = 1  # sobreposições em 1x por cima do frame 3D
 TMP = os.path.join(AQUI, "_tmp_v01_3d"); os.makedirs(TMP, exist_ok=True)
@@ -120,8 +154,8 @@ if __name__ == "__main__":
         sheet.save(os.path.join(TMP, "contato.png")); print("preview ok")
         sys.exit()
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-           "-i", "-", "-i", AUDIO, "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
-           "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", SAIDA]
+           "-i", "-", "-i", AUDIO, "-filter:a", f"loudnorm=I=-14:TP=-1.5,apad=whole_dur={DUR}", "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+           "-c:a", "aac", "-b:a", "192k", "-t", f"{DUR:.2f}", "-movflags", "+faststart", SAIDA]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
     for i, t in enumerate(ts):
         img = Image.open(os.path.join(frames, f"{i+1:06d}.jpg")).convert("RGB")
