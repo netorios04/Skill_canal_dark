@@ -73,6 +73,41 @@ def seq_batida(u):
     return st, uu
 
 
+# cortes de câmera (algo novo na tela a cada ~2-3 s): (início, câmera relativa às carretas)
+CORTES_CAM = [
+    (T("preso"),   {"x": 2.6, "y": 3.4, "z": 30, "lx": 0.4, "ly": 2.6, "lz": 0}),       # baixo, atrás do carro: o paredão
+    (T("nenhuma"), {"x": 13, "y": 9, "z": -24, "lx": 0, "ly": 1, "lz": 6}),             # pela frente: lado a lado
+    (M["pisca"],   {"x": 4.2, "y": 5, "z": 31, "lx": 1.2, "ly": 1.5, "lz": 12}),        # farol / buzina
+    (M["avanca"],  {"x": 0.5, "y": 15, "z": -22, "lx": 0, "ly": 0, "lz": -7}),         # o azul ganha um palmo
+    (M["quem2"],   {"x": 9, "y": 6, "z": -5, "lx": 3.2, "ly": 1, "lz": -14}),           # close no vermelho
+    (M["acost3"],  {"x": 12, "y": 13, "z": 15, "lx": 4, "ly": 0, "lz": -6}),            # o acostamento com o X
+    (M["gravissima"], {"x": 10, "y": 10, "z": 2, "lx": 3, "ly": 0.5, "lz": -14}),    # por trás, à direita
+    (T("dupla,"),  {"x": 2.5, "y": 30, "z": 9, "lx": 0, "ly": 0, "lz": -1}),            # de cima: as duas faixas
+    (M["noventa"], {"x": 11, "y": 17, "z": 20, "lx": 0, "ly": 1, "lz": -4}),           # de lado: 90 x 89
+    (M["vinte"],   {"x": 6, "y": 5, "z": -27, "lx": 0, "ly": 2, "lz": -8}),             # de frente: o azul se arrastando
+    (M["tres1"] - 0.3, {"x": 10, "y": 22, "z": 30, "lx": 0, "ly": 0, "lz": -5}),        # aberto: três minutos
+    (M["mas"],     {"x": 10, "y": 12, "z": 20, "lx": 4, "ly": 0, "lz": -4}),            # o acostamento com o X
+    (T("nem"),     {"x": 3, "y": 3.2, "z": 46, "lx": 1.2, "ly": 2, "lz": 14}),          # atrás do carro, com distância
+]
+# trocas de cena "naturais" também contam como corte (som de whoosh + punch-in)
+CORTES = sorted([c for c, _ in CORTES_CAM] + [M["faz"], M["decide"], M["carretas2"], M["amarelo3"], M["entao"]])
+# cada corte vale até a próxima troca de cena
+_FIM_CENA = sorted([M["faz"], M["ai"], M["decide"], M["carretas2"], M["amarelo3"], M["entao"], 999])
+
+
+def cam_corte(t, cam):
+    ativo = None
+    for c, cc in CORTES_CAM:
+        if t >= c and t < next(f for f in _FIM_CENA if f > c):
+            ativo = (c, cc)
+    if not ativo:
+        return cam
+    lt = t - ativo[0]
+    cc = dict(ativo[1])
+    cc["z"] -= 0.35 * lt                               # leve movimento pra câmera não ficar morta
+    return cc
+
+
 def estado(t):
     """estado da cena em coordenadas relativas -> mundo"""
     az_z, am_z = -1.5, 0.0
@@ -138,6 +173,7 @@ def estado(t):
         if t > M["distancia"] - 0.2:
             tubo = {"pts": [[LD, 31.5], [LD, 21], [LD, 10]], "cor": "#16a34a", "prog": ease((t - M["distancia"] + 0.2) / 0.7), "r": 0.3}
 
+    cam = cam_corte(t, cam)
     zw = -VT * tw                                       # deslocamento do mundo (estrada passando)
     W_ = lambda o: None if o is None else {**o, "z": o["z"] + zw}
     st = {"mundo": "dupla", "truck": None, "rig": None, "onc": None, "arrow": None, "zona": None,
@@ -173,8 +209,20 @@ def cor_da_palavra(p):
     return CORES.get(_n(p), BRANCO)
 
 
+def punch(img, t):
+    c = max([c for c in CORTES if c <= t], default=-9)
+    k = (t - c) / 0.3
+    if k >= 1:
+        return img, 1.0
+    z = 1 + 0.07 * (1 - ease(k))
+    w, h = img.size
+    cw, ch = int(w / z), int(h / z)
+    return img.crop(((w - cw) // 2, (h - ch) // 2, (w - cw) // 2 + cw, (h - ch) // 2 + ch)).resize((w, h), Image.BILINEAR), z
+
+
 def sobrepor(img, t, proj):
-    pc, paz, pam, ppk, paz2, pam2 = [(p[0], p[1]) if p[2] else (-999, -999) for p in proj]
+    img, z = punch(img, t)
+    pc, paz, pam, ppk, paz2, pam2 = [(W / 2 + (p[0] - W / 2) * z, H / 2 + (p[1] - H / 2) * z) if p[2] else (-999, -999) for p in proj]
     if M["pega"] <= t < M["pega"] + 0.35 or IMPACTO_ANCORA <= t < IMPACTO_ANCORA + 0.35:
         t0 = M["pega"] if t < M["faz"] else IMPACTO_ANCORA
         img = Image.blend(img, Image.new("RGB", img.size, (255, 255, 255)), 0.55 * (1 - (t - t0) / 0.35))
@@ -203,7 +251,7 @@ def sobrepor(img, t, proj):
             tit_cores("QUEM PAGA?", T("Quem"), q)
             rotulos_cores(q)
     elif t < M["ai"]:
-        if t >= M["buzina"]:
+        if M["buzina"] <= t < M["avanca"]:
             rotulo(img, "BIII!", pc[0] + 150, pc[1] - 90, BRANCO, t - M["buzina"], tam=96)
         if t >= M["avanca"]:
             rotulo(img, "+1 PALMO", paz[0], paz[1] - 40, AZUL_VIVO, t - M["avanca"], tam=66)
@@ -240,12 +288,40 @@ def sobrepor(img, t, proj):
     else:
         colar_animado(img, CARDS["fica"], W / 2, 110, t - M["entao"])
         if t >= M["distancia"]:
-            rotulo(img, "DISTÂNCIA", W / 2, 1000, VERDE, t - M["distancia"], tam=76)
+            rotulo(img, "DISTÂNCIA", W / 2, 1000 if t < T("nem") else 800, VERDE, t - M["distancia"], tam=76)
 
     p, ini = palavra_em(PAL, t)
     if p:
         palavra_grande(img, p.upper().strip(",.?!:…").replace("...", ""), t - ini, y=1560, cor=cor_da_palavra(p.strip(",.?!:")))
     return img
+
+
+def trilha_sfx(ts, estados, caminho):
+    import sfx
+    tr = sfx.Trilha(DUR)
+    tr.add(0, sfx.estrada(DUR + 1), 0.045)
+    for tb in (M["pega"] + 0.05, IMPACTO_ANCORA):
+        tr.add(tb - 0.95, sfx.freada(0.95), 0.8)
+        tr.add(tb, sfx.batida(), 1.5)
+    for c in CORTES:
+        tr.add(c - 0.18, sfx.whoosh(), 0.4)
+    tr.add(M["buzina"], sfx.buzina_carro(0.75), 0.3)
+    pops = [T("Você"), T("carreta"), T("Quem"), T("vermelho"), T("azul"), T("amarelo"),
+            M["avanca"], T("quebrada,"), M["decide"], T("vermelho", 2), T("azul", 3), T("amarelo", 2),
+            M["acost3"], M["gravissima"], M["gravissima"] + 0.5, T("dupla,"), M["noventa"], M["oitenta"],
+            M["vinte"], M["tres1"] - 0.3, M["amarelo3"] + 0.3, M["amarelo3"] + 0.8, M["mas"], M["distancia"]]
+    for i, p in enumerate(pops):
+        tr.add(p, sfx.pop(760 + 120 * (i % 3)), 0.4)
+    tr.add(M["verm3"], sfx.errado(), 0.45)
+    tr.add(M["entao"], sfx.certo(), 0.4)
+    ant = False                                         # tique-taque do pisca do carro
+    for t, e in zip(ts, estados):
+        c = e["car"]
+        on = bool(c and c.get("pisca") and c.get("on"))
+        if on != ant:
+            tr.add(t, sfx.pisca_tic(), 0.5)
+        ant = on
+    tr.salvar(caminho, DUR)
 
 
 if __name__ == "__main__":
@@ -256,8 +332,19 @@ if __name__ == "__main__":
     else:
         ts = [i / FPS for i in range(int(math.ceil(DUR * FPS)))]
     est = os.path.join(TMP, "estados.json")
-    json.dump([estado(t) for t in ts], open(est, "w"))
+    estados = [estado(t) for t in ts]
+    json.dump(estados, open(est, "w"))
+    if os.environ.get("SO_AUDIO"):
+        so = False
     frames = os.path.join(TMP, "frames_prev" if so else "frames")
+    SFX = os.path.join(TMP, "sfx.wav")
+    if not so:
+        trilha_sfx(ts, estados, SFX)
+        if os.environ.get("SO_AUDIO"):
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", AUDIO, "-i", SFX, "-filter_complex",
+                            "[0:a]loudnorm=I=-12.5:TP=-1.5[n];[1:a]volume=0.6[s];[n][s]amix=inputs=2:normalize=0,alimiter=limit=0.84:level=false",
+                            os.path.join(TMP, "mix_teste.wav")], check=True)
+            print("audio ok"); sys.exit()
     subprocess.run(["node", os.path.join(MOTOR3D, "render3d.js"), est, frames], check=True)
     projs = json.load(open(os.path.join(frames, "proj.json")))
     if so:
@@ -269,7 +356,9 @@ if __name__ == "__main__":
         sheet.save(os.path.join(TMP, "contato.png")); print("preview ok")
         sys.exit()
     cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-           "-i", "-", "-i", AUDIO, "-filter:a", f"loudnorm=I=-14:TP=-1.5,apad=whole_dur={DUR}",
+           "-i", "-", "-i", AUDIO, "-i", SFX, "-filter_complex",
+           f"[1:a]loudnorm=I=-12.5:TP=-1.5[n];[2:a]volume=0.6[s];[n][s]amix=inputs=2:normalize=0,alimiter=limit=0.84:level=false,apad=whole_dur={DUR}[a]",
+           "-map", "0:v", "-map", "[a]",
            "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
            "-c:a", "aac", "-b:a", "192k", "-t", f"{DUR:.2f}", "-movflags", "+faststart", SAIDA]
     pp = subprocess.Popen(cmd, stdin=subprocess.PIPE)
