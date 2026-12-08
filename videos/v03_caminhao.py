@@ -180,7 +180,7 @@ TOPO = {"x": 4.5, "y": 50, "z": -76, "lx": 4.5, "ly": 0, "lz": -93}
 ALTO = {"x": 10, "y": 21, "z": -68, "lx": 2.5, "ly": 0, "lz": -93}
 
 # cortes de câmera: (início, nome) — a câmera é calculada em cam_de()
-CORTES_CAM = [(0, "chase"), (M["voce2"], "chase_longe"), (M["joga"], "alto_tras"), (M["abre"], "pov"),
+CORTES_CAM = [(0, "baixo"), (T("Você"), "chase"), (M["voce2"], "chase_longe"), (M["joga"], "alto_tras"), (M["abre"], "pov"),
               (M["parece"], "canto"), (M["decide"], "chase"), (M["se"], "segue"), (M["olha"], "canto"),
               (M["carreta2"], "topo"), (M["entrar"], "topo_perto"), (M["e_quando"], "alto"),
               (M["motorista"], "cabine"), (M["pela2"], "chao"), (T("quando", 2), "frente"), (M["aqui"], "canto"), (M["media"], "alto2"),
@@ -192,6 +192,8 @@ def cam_de(nome, t, s, car, p):
     lt = t - max(c for c, _ in CORTES_CAM if c <= t)
     fz = (car["z"] + p["pz"]) / 2
     td = local((p["kx"], p["kz"]), p["ty"], 1.32, 12.55)            # canto traseiro direito (pisca)
+    if nome == "baixo":                                 # gancho: atrás do carro, na altura da rua
+        return {"x": car["x"] + 1.2, "y": 5.0, "z": car["z"] + 11.5 - 0.6 * lt, "lx": 1.4, "ly": 1.6, "lz": car["z"] - 25}
     if nome == "chase":
         return {"x": 6.5, "y": 21, "z": car["z"] + 19 - 0.4 * lt, "lx": 1.2, "ly": 0, "lz": car["z"] - 5}
     if nome == "chase_longe":
@@ -294,8 +296,11 @@ def sobrepor(img, t, proj):
         titulo(img, linhas, 130, t - t0)
 
     if t < M["voce2"]:
-        if t < T("passa"):
-            rotulo(img, "CARRETA", ptr[0], ptr[1] - 40, AMARELO_VIVO, t - 0.2)
+        if t < T("Você"):                               # 1º quadro já com contexto
+            titulo(img, [[("ABRIU PRA", AMARELO_VIVO)], [("ESQUERDA ←", AMARELO_VIVO)]], 150, 1.0, tam=150)
+            rotulo(img, "SETA PRA DIREITA →", W / 2, 600, BRANCO, 1.0, tam=86)
+        elif t < T("passa"):
+            rotulo(img, "CARRETA", ptr[0], ptr[1] - 40, AMARELO_VIVO, t - T("Você"))
         if t >= T("Você"):
             rotulo(img, "VOCÊ", pc[0], pc[1] - 40, VERMELHO, t - T("Você"))
         if t >= T("passa"):
@@ -338,7 +343,7 @@ def sobrepor(img, t, proj):
 
     p, ini = palavra_em(PAL, t)
     if p:
-        palavra_grande(img, p.upper().strip(",.?!:…").replace("...", ""), t - ini, y=1560, cor=CORES.get(_n(p), BRANCO))
+        palavra_grande(img, p.upper().strip(",.?!:…").replace("...", ""), t - ini, y=1440, cor=CORES.get(_n(p), BRANCO))
     return img
 
 

@@ -133,3 +133,10 @@ Antes do próximo:
 2. Ao subir: título, descrição (com "Voz: elevenlabs.io" + artigos do CTB), "não é para crianças", conteúdo alterado = Não, miniatura 1080x1920.
 3. Logo depois de publicar: comentar a pergunta do vídeo (ex.: "Vermelho, azul ou amarelo? 👇") e fixar.
 4. 24 h depois: print do Analytics (retenção + "Visualizado x Deslizado").
+
+## Aprendizados do concorrente Rota Esperta (07/12)
+- Canal BR no mesmo nicho (3D low-poly parecido com o nosso). "O caminhão abriu pra esquerda? NÃO passe pela direita" = 848 mil views.
+- Gancho deles: câmera BAIXA atrás do carro (imersiva), contexto escrito desde o 1º quadro ("SETA PRA DIREITA →" / "← ABRIU PRA ESQUERDA?").
+- Legenda deles fica no meio da tela (~65%). A nossa estava a 81% (y=1560), onde no celular a interface (título/canal) cobre.
+  -> A partir do vídeo do caminhão: legenda em y≈1440. Usar isso nos próximos.
+- Antes de produzir um tema: pesquisar se já foi feito no BR (API: search regionCode=BR) e ver o canal Rota Esperta.
