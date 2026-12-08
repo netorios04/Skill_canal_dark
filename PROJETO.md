@@ -151,3 +151,9 @@ Antes do próximo:
   Caminhão 1ª versão = pisca da carreta ~165 tic-tics e luz piscando 49 s (isso era o excesso). Versão final: 18 cortes c/ zoom, 7 whoosh, 4 pops, pisca ~5 s.
   => Referência de equilíbrio: nível do acostamento. Nada repetindo sem parar no fundo (som ou luz).
 - Comentários do acostamento: gente respondendo a cor e discutindo culpa. Pauta tirada dos comentários: "caminhão na faixa da esquerda: pode?" (conferir CTB).
+
+## Desempenho (08/12/2026, ~20h)
+- Acostamento (CE1PDl7HmFI): 31,2 mil views em ~31h, 858 likes, ainda subindo.
+- Caminhão "passa ou espera" (9Tr5xINPhdg): 2,2 mil em ~8h. Hipótese: a resposta é óbvia (pouca discordância) e o tema já tinha sido feito (Rota Esperta, 848 mil).
+- Lição: temas de "um contra o outro" em que cada lado acha uma coisa engajam mais que perguntas com resposta óbvia.
+- Carreta na esquerda (v06) postado às ~20h20. O tema existe no BR (vídeo real com 5,8 mi views), mas o ângulo "os dois erraram" é nosso.
