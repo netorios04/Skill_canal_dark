@@ -180,12 +180,12 @@ TOPO = {"x": 4.5, "y": 50, "z": -76, "lx": 4.5, "ly": 0, "lz": -93}
 ALTO = {"x": 10, "y": 21, "z": -68, "lx": 2.5, "ly": 0, "lz": -93}
 
 # cortes de câmera: (início, nome) — a câmera é calculada em cam_de()
-CORTES_CAM = [(0, "baixo"), (T("Você"), "chase"), (M["voce2"], "chase_longe"), (M["joga"], "alto_tras"), (M["abre"], "pov"),
+CORTES_CAM = [(0, "baixo"), (T("Você"), "chase"), (M["voce2"], "chase_longe"), (M["abre"], "pov"),
               (M["parece"], "canto"), (M["decide"], "chase"), (M["se"], "segue"), (M["olha"], "canto"),
-              (M["carreta2"], "topo"), (M["entrar"], "topo_perto"), (M["e_quando"], "alto"),
-              (M["motorista"], "cabine"), (M["pela2"], "chao"), (T("quando", 2), "frente"), (M["aqui"], "canto"), (M["media"], "alto2"),
-              (M["entao"], "final_alto"), (M["dez"], "final_tras")]
-CORTES = [c for c, _ in CORTES_CAM[1:]]
+              (M["carreta2"], "topo"), (M["e_quando"], "alto"),
+              (M["motorista"], "cabine"), (M["pela2"], "chao"),  (M["aqui"], "canto"), 
+              (M["entao"], "final_alto"), ]
+CORTES = [M["voce2"], M["decide"], M["se"], M["carreta2"], M["e_quando"], M["pela2"], M["entao"]]
 
 
 def cam_de(nome, t, s, car, p):
@@ -281,12 +281,10 @@ def punch(img, t):
 
 
 def sobrepor(img, t, proj):
-    img, z = punch(img, t)
+    z = 1.0                                             # sem zoom nos cortes (versão mais calma)
     pc, ptr, ptd, pgap, pzona, pcab = [(W / 2 + (p[0] - W / 2) * z, H / 2 + (p[1] - H / 2) * z) if p[2] else (-999, -999) for p in proj]
     if M["impacto"] <= t < M["impacto"] + 0.35:
         img = Image.blend(img, Image.new("RGB", img.size, (255, 255, 255)), 0.55 * (1 - (t - M["impacto"]) / 0.35))
-    if M["voce2"] <= t < M["voce2"] + 0.18:
-        img = Image.blend(img, Image.new("RGB", img.size, (255, 255, 255)), 0.6 * (1 - (t - M["voce2"]) / 0.18))
 
     def pergunta(prefixo, t0, tp, te):
         l2 = []
@@ -356,18 +354,14 @@ def trilha_sfx(ts, estados, caminho):
     tr.add(M["impacto"] - 0.9, sfx.freada(0.9), 0.7)
     tr.add(M["impacto"], sfx.batida(), 1.5)
     for c in CORTES:
-        tr.add(c - 0.18, sfx.whoosh(), 0.4)
-    pops = [0.2, T("Você"), T("passa"), T("ou"), M["espaco"], M["decide"], M["passa2"], M["espera2"], M["seta"],
-            M["carreta2"], M["traseira"], M["motorista"] + 0.3, M["pela2"], M["pela2"] + 0.5, M["aqui"],
-            M["media"] + 0.5, M["dez"]]
-    for i, p in enumerate(pops):
-        tr.add(p, sfx.pop(760 + 120 * (i % 3)), 0.4)
+        tr.add(c - 0.18, sfx.whoosh(), 0.28)
+    for i, p in enumerate([M["espaco"], M["seta"], M["motorista"] + 0.3, M["media"]]):
+        tr.add(p, sfx.pop(760 + 120 * (i % 3)), 0.28)
     tr.add(M["armadilha"], sfx.errado(), 0.45)
-    tr.add(M["media"], sfx.errado(), 0.35)
     tr.add(M["entao"], sfx.certo(), 0.4)
     ant = False
     for t, e in zip(ts, estados):                       # tique-taque do pisca da carreta
-        on = bool(e["rig"]["on"])
+        on = bool(e["rig"]["on"]) and M["olha"] <= t < M["carreta2"]   # só no close do pisca
         if on != ant:
             tr.add(t, sfx.pisca_tic(), 0.28)
         ant = on
