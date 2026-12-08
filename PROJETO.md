@@ -136,7 +136,7 @@ Antes do próximo:
 
 ## Aprendizados do concorrente Rota Esperta (07/12)
 - Canal BR no mesmo nicho (3D low-poly parecido com o nosso). "O caminhão abriu pra esquerda? NÃO passe pela direita" = 848 mil views.
-- Gancho deles: câmera BAIXA atrás do carro (imersiva), contexto escrito desde o 1º quadro ("SETA PRA DIREITA →" / "← ABRIU PRA ESQUERDA?").
+- Gancho deles: câmera BAIXA atrás do carro e contexto escrito desde o 1º quadro. Nós: câmera baixa ok, mas o texto do 1º quadro é a NOSSA pergunta (ex.: "PASSA OU ESPERA?") + rótulos VOCÊ/CARRETA; não repetir frases/setas deles.
 - Legenda deles fica no meio da tela (~65%). A nossa estava a 81% (y=1560), onde no celular a interface (título/canal) cobre.
   -> A partir do vídeo do caminhão: legenda em y≈1440. Usar isso nos próximos.
 - Antes de produzir um tema: pesquisar se já foi feito no BR (API: search regionCode=BR) e ver o canal Rota Esperta.

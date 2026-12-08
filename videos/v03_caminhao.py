@@ -296,17 +296,18 @@ def sobrepor(img, t, proj):
         titulo(img, linhas, 130, t - t0)
 
     if t < M["voce2"]:
-        if t < T("Você"):                               # 1º quadro já com contexto
-            titulo(img, [[("ABRIU PRA", AMARELO_VIVO)], [("ESQUERDA ←", AMARELO_VIVO)]], 150, 1.0, tam=150)
-            rotulo(img, "SETA PRA DIREITA →", W / 2, 600, BRANCO, 1.0, tam=86)
+        if t < T("Você"):                               # 1º quadro já com o dilema (identidade do canal)
+            titulo(img, [[("PASSA", VERMELHO), ("OU", BRANCO)], [("ESPERA?", VERDE)]], 130, 1.0, tam=150)
+            rotulo(img, "VOCÊ", pc[0], pc[1] - 60, VERMELHO, 1.0, tam=88)
+            rotulo(img, "CARRETA", ptr[0], ptr[1] - 40, AMARELO_VIVO, 1.0, tam=80)
         elif t < T("passa"):
             rotulo(img, "CARRETA", ptr[0], ptr[1] - 40, AMARELO_VIVO, t - T("Você"))
         if t >= T("Você"):
             rotulo(img, "VOCÊ", pc[0], pc[1] - 40, VERMELHO, t - T("Você"))
-        if t >= T("passa"):
-            l1 = [("PASSA", VERMELHO)] + ([("OU", BRANCO)] if t >= T("ou") else [])
-            l2 = [("ESPERA?", VERDE)] if t >= T("espera") else [(" ", BRANCO)]
-            titulo(img, [l1, l2], 130, t - T("passa"), tam=150)
+        if t >= T("Você"):
+            l1 = [("PASSA", VERMELHO), ("OU", BRANCO)]
+            l2 = [("ESPERA?", VERDE)]
+            titulo(img, [l1, l2], 130, 1.0, tam=150)
     elif t < M["decide"]:
         if t >= M["espaco"] and pgap[1] > 330:
             rotulo(img, "ESPAÇO?", pgap[0], pgap[1], AMARELO_VIVO, t - M["espaco"], tam=84)
