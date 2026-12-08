@@ -185,7 +185,8 @@ CORTES_CAM = [(0, "baixo"), (T("Você"), "chase"), (M["voce2"], "chase_longe"), 
               (M["carreta2"], "topo"), (M["entrar"], "topo_perto"), (M["e_quando"], "alto"),
               (M["motorista"], "cabine"), (M["pela2"], "chao"), (T("quando", 2), "frente"),  (M["aqui"], "canto"), (M["media"], "alto2"), 
               (M["entao"], "final_alto"), (M["dez"], "final_tras")]
-CORTES = [M["voce2"], M["decide"], M["se"], M["carreta2"], M["e_quando"], M["pela2"], M["entao"]]
+CORTES = [c for c, _ in CORTES_CAM[1:]]                         # zoom rápido em todo corte
+CENAS = [M["voce2"], M["decide"], M["se"], M["carreta2"], M["e_quando"], M["pela2"], M["entao"]]   # whoosh só aqui
 
 
 def cam_de(nome, t, s, car, p):
@@ -286,8 +287,10 @@ def punch(img, t):
 
 
 def sobrepor(img, t, proj):
-    z = 1.0                                             # sem zoom nos cortes (versão mais calma)
+    img, z = punch(img, t)
     pc, ptr, ptd, pgap, pzona, pcab = [(W / 2 + (p[0] - W / 2) * z, H / 2 + (p[1] - H / 2) * z) if p[2] else (-999, -999) for p in proj]
+    if M["voce2"] <= t < M["voce2"] + 0.18:
+        img = Image.blend(img, Image.new("RGB", img.size, (255, 255, 255)), 0.6 * (1 - (t - M["voce2"]) / 0.18))
     if M["impacto"] <= t < M["impacto"] + 0.35:
         img = Image.blend(img, Image.new("RGB", img.size, (255, 255, 255)), 0.55 * (1 - (t - M["impacto"]) / 0.35))
 
@@ -358,7 +361,7 @@ def trilha_sfx(ts, estados, caminho):
     tr.add(0, sfx.estrada(DUR + 1), 0.04)
     tr.add(M["impacto"] - 0.9, sfx.freada(0.9), 0.7)
     tr.add(M["impacto"], sfx.batida(), 1.5)
-    for c in CORTES:
+    for c in CENAS:
         tr.add(c - 0.18, sfx.whoosh(), 0.28)
     for i, p in enumerate([M["espaco"], M["seta"], M["motorista"] + 0.3, M["media"]]):
         tr.add(p, sfx.pop(760 + 120 * (i % 3)), 0.28)
