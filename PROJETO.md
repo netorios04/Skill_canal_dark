@@ -147,3 +147,7 @@ Antes do próximo:
   whoosh só nas trocas grandes de cena; pisca só quando a narração fala dele.
 - Cortes de câmera (2-3 s) + zoom rápido em cada corte + flash na troca de cena: o usuário GOSTA, manter (Shorts precisa de dinamismo).
   O incômodo era só o excesso de SOM e de coisa piscando sem motivo. "Excesso faz parte, só não pode ser exagerado."
+- Comparação (contagem pelo código): acostamento = 18 cortes c/ zoom, 18 whoosh, 24 pops, pisca ~19 s -> deu certo (17 mil views em ~1 dia).
+  Caminhão 1ª versão = pisca da carreta ~165 tic-tics e luz piscando 49 s (isso era o excesso). Versão final: 18 cortes c/ zoom, 7 whoosh, 4 pops, pisca ~5 s.
+  => Referência de equilíbrio: nível do acostamento. Nada repetindo sem parar no fundo (som ou luz).
+- Comentários do acostamento: gente respondendo a cor e discutindo culpa. Pauta tirada dos comentários: "caminhão na faixa da esquerda: pode?" (conferir CTB).
