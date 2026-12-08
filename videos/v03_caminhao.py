@@ -180,11 +180,11 @@ TOPO = {"x": 4.5, "y": 50, "z": -76, "lx": 4.5, "ly": 0, "lz": -93}
 ALTO = {"x": 10, "y": 21, "z": -68, "lx": 2.5, "ly": 0, "lz": -93}
 
 # cortes de câmera: (início, nome) — a câmera é calculada em cam_de()
-CORTES_CAM = [(0, "baixo"), (T("Você"), "chase"), (M["voce2"], "chase_longe"), (M["abre"], "pov"),
+CORTES_CAM = [(0, "baixo"), (T("Você"), "chase"), (M["voce2"], "chase_longe"), (M["joga"], "alto_tras"), (M["abre"], "pov"),
               (M["parece"], "canto"), (M["decide"], "chase"), (M["se"], "segue"), (M["olha"], "canto"),
-              (M["carreta2"], "topo"), (M["e_quando"], "alto"),
-              (M["motorista"], "cabine"), (M["pela2"], "chao"),  (M["aqui"], "canto"), 
-              (M["entao"], "final_alto"), ]
+              (M["carreta2"], "topo"), (M["entrar"], "topo_perto"), (M["e_quando"], "alto"),
+              (M["motorista"], "cabine"), (M["pela2"], "chao"), (T("quando", 2), "frente"),  (M["aqui"], "canto"), (M["media"], "alto2"), 
+              (M["entao"], "final_alto"), (M["dez"], "final_tras")]
 CORTES = [M["voce2"], M["decide"], M["se"], M["carreta2"], M["e_quando"], M["pela2"], M["entao"]]
 
 
@@ -228,6 +228,11 @@ def cam_de(nome, t, s, car, p):
     raise ValueError(nome)
 
 
+def pisca_visivel(t):
+    """o pisca só aparece quando a narração fala dele (antes piscava o vídeo todo e cansava)"""
+    return t < M["voce2"] or M["olha"] <= t < M["carreta2"] or M["aqui"] <= t < M["media"]
+
+
 def estado(t):
     s = s_carreta(t)
     p = pose(s)
@@ -235,7 +240,7 @@ def estado(t):
     nome = [n for c, n in CORTES_CAM if c <= t][-1]
     st = {"mundo": "cruz", "truck": None, "onc": None, "arrow": None, "xis": None, "tubo": None, "zona": None,
           "car": {**car, "conv": True, "pisca": None, "on": False},
-          "rig": {**p, "pisca": "dir", "on": (t * 1.7) % 1 < 0.55}}
+          "rig": {**p, "pisca": "dir", "on": pisca_visivel(t) and (t * 1.7) % 1 < 0.55}}
     if t < M["voce2"]:                                  # o caminho "tentador" pelo espaço
         st["tubo"] = {"pts": [[car["x"], car["z"] - 2.5], [CX, car["z"] - 9], [CX, CZ - 2]], "cor": "#facc15",
                       "prog": ease(t / 1.2), "r": 0.35}

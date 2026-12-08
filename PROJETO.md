@@ -144,4 +144,5 @@ Antes do próximo:
 ## Feedback do usuário (07/12, noite): vídeo do caminhão "informação demais"
 - Tic-tic do pisca tocando o vídeo todo, whoosh em todo corte, pop em todo rótulo, zoom+flash em todo corte = cansativo.
 - Regra nova: efeito sonoro só onde conta a história (batida, freada, buzina, errado/certo); pisca só em close;
-  whoosh só nas trocas grandes de cena; corte a cada 3-4 s sem zoom/flash. A legenda e os rótulos já dão o "algo novo".
+  whoosh só nas trocas grandes de cena; SEM zoom/flash nos cortes; pisca só quando a narração fala dele.
+- Cortes de câmera (2-3 s) o usuário GOSTA: manter. O incômodo era o excesso de som e de coisa piscando.
