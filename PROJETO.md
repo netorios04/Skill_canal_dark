@@ -157,3 +157,10 @@ Antes do próximo:
 - Caminhão "passa ou espera" (9Tr5xINPhdg): 2,2 mil em ~8h. Hipótese: a resposta é óbvia (pouca discordância) e o tema já tinha sido feito (Rota Esperta, 848 mil).
 - Lição: temas de "um contra o outro" em que cada lado acha uma coisa engajam mais que perguntas com resposta óbvia.
 - Carreta na esquerda (v06) postado às ~20h20. O tema existe no BR (vídeo real com 5,8 mi views), mas o ângulo "os dois erraram" é nosso.
+
+## Correção (09/12/2026, 13h40)
+- Caminhão (9Tr5xINPhdg) saiu de 2,2 mil (8 h) para 42,1 mil (26 h), 801 likes, e passou o acostamento (33,8 mil).
+- O diagnóstico de 08/12 ("resposta óbvia, tema já feito") estava errado. Short pode demorar 1 dia pra decolar.
+- Regra: não julgar vídeo antes de 48 h.
+- Carreta (g9lSKRa3gBA): 1,5 mil em 17 h, ritmo parecido com o do caminhão no início.
+- Canal: 88 inscritos.
