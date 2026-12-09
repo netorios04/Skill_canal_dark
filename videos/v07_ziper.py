@@ -188,7 +188,8 @@ def estado(t):
 CORTES_CAM = [(0, "baixo"), (M["furando"], "frente_baixa"), (M["placa"], "placa"), (M["acaba"], "placa_perto"),
               (M["direita"], "topo"), (M["esquerda2"], "vazia"), (M["voce"], "chase"), (M["ou"], "chase_alto"),
               (M["decide"], "orbita"), (M["quem2"], "tras_alto"), (M["direito"], "lado_alto"), (M["isso"], "topo_junta"),
-              (M["usa"], "junta_lado"), (M["entra_um"], "topo_junta2"), (M["parece"], "longe"), (M["quem3"], "zona"),
+              (M["usa"], "junta_lado"), (M["entra_um"], "topo_junta2"), (M["parece"], "rente"), (M["depto"], "longe"), (T("Estados"), "longe_lado"),
+              (M["afila"], "longe"), (M["quarenta"] + 0.6, "topo_cauda"), (M["quem3"], "zona"),
               (M["so"], "seta"), (M["sem"], "seta_perto"), (M["deixa"], "topo_junta2"), (M["fura"], "fura"),
               (M["acost"], "fura_lado"), (M["gravissima"], "fura_alto"), (M["E"], "baixo")]
 CORTES = [c for c, _ in CORTES_CAM[1:]]
@@ -229,7 +230,13 @@ def camera(t, car, fura):
     if nome == "topo_junta2":
         return {"x": 1.5, "y": 30 - 1.2 * lt, "z": 20, "lx": 0, "ly": 0, "lz": -4}
     if nome == "longe":
-        return {"x": 13, "y": 30, "z": 168 - 0.8 * lt, "lx": 0, "ly": 0, "lz": 55}
+        return {"x": 13, "y": 30 - 1.2 * lt, "z": 168 - 3 * lt, "lx": 0, "ly": 0, "lz": 55}
+    if nome == "rente":
+        return {"x": LE + 0.3, "y": 1.8, "z": 150 - 6 * lt, "lx": LE + 1.2, "ly": 1.3, "lz": 60}
+    if nome == "longe_lado":
+        return {"x": 24 - 2 * lt, "y": 16, "z": 120 - 4 * lt, "lx": 0, "ly": 0, "lz": 50}
+    if nome == "topo_cauda":
+        return {"x": 3, "y": 34 - 2 * lt, "z": CAUDA_ZIP + 22, "lx": 0, "ly": 0, "lz": CAUDA_ZIP - 8}
     if nome == "zona":
         return {"x": 7, "y": 20 - 0.8 * lt, "z": 175, "lx": 0, "ly": 0, "lz": 95}
     if nome == "seta":
@@ -313,7 +320,7 @@ def sobrepor(img, t, proj):
     elif t < M["quem3"]:
         if M["depto"] <= t < M["afila"]:
             colar_animado(img, CARDS["depto"], W / 2, 120, t - M["depto"])
-        if t >= M["mas"] + 0.6 and t < M["afila"]:
+        if t >= M["mas"] + 0.6 and t < M["afila"] and pcauda[1] > 380:
             rotulo(img, "ENTRANDO CEDO", pcauda[0], pcauda[1] - 70, VERMELHO, t - M["mas"] - 0.6, tam=72)
         if t >= M["afila"]:
             colar_animado(img, CARDS["curta"], W / 2, 120, t - M["afila"])
