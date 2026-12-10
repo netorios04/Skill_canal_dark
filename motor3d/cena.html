@@ -224,6 +224,7 @@ function fazCarro(cor, conv = false) {
     const fsp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('#fff3c0'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
     fsp.scale.set(3.2, 3.2, 1); f.add(fsp); (g.userData.farolSp = g.userData.farolSp || []).push(fsp);
     const l = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.06), mat('#c11', { emissive: '#f11', emissiveIntensity: 0.8 })); l.position.set(s * 0.62, 0.9, 2.16); g.add(l);
+    { const fr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('#ff2a2a'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); fr.scale.set(2.4, 2.4, 1); l.add(fr); (g.userData.freioSp = g.userData.freioSp || []).push({ fr, m: l.material }); }
   }
   g.userData.pisca = {};
   g.userData.farolSp = g.userData.farolSp || [];
@@ -422,6 +423,7 @@ window.draw = (s) => {
     const c = s.car.conv ? carroConv : carro;
     c.position.set(s.car.x, 0, s.car.z); c.rotation.y = s.car.yaw || 0; setPisca(c, s.car.pisca, s.car.on);
     for (const sp of c.userData.farolSp) sp.material.opacity = s.car.farol ? 1 : 0;
+    for (const q of c.userData.freioSp || []) { q.fr.material.opacity = s.car.freio ? 1 : 0; q.m.emissiveIntensity = s.car.freio ? 4 : 0.8; }
   }
   for (const k in caminhoes) {
     const st = (s.trucks || {})[k], c = caminhoes[k];
@@ -442,6 +444,7 @@ window.draw = (s) => {
   (s.cars || []).forEach((st, i) => {
     const c = carroPool(i); c.visible = true; c.position.set(st.x, 0, st.z); c.rotation.y = st.yaw || 0;
     setPisca(c, st.pisca, st.on); for (const sp of c.userData.farolSp) sp.material.opacity = 0;
+    for (const q of c.userData.freioSp || []) { q.fr.material.opacity = st.freio ? 1 : 0; q.m.emissiveIntensity = st.freio ? 4 : 0.8; }
   });
   placa.visible = !!s.placa; if (s.placa) placa.position.set(s.placa.x, 0, s.placa.z);
   fimFaixa.visible = !!s.fimFaixa; if (s.fimFaixa) fimFaixa.position.set(0, 0, s.fimFaixa.z);
