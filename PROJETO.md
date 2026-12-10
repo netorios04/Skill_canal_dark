@@ -164,3 +164,10 @@ Antes do próximo:
 - Regra: não julgar vídeo antes de 48 h.
 - Carreta (g9lSKRa3gBA): 1,5 mil em 17 h, ritmo parecido com o do caminhão no início.
 - Canal: 88 inscritos.
+
+## Studio (10/12/2026): carreta x caminhão
+- Caminhão: 78,8% continuaram assistindo, ~27 s de 49 s em média, +50 inscritos, 48,3 mil views vindas do feed.
+- Carreta: 74,5% continuaram assistindo, ~22 s de 45 s em média, +3 inscritos, 5,8 mil views vindas do feed.
+- Leitura: os dois vídeos são bons. ~4 pontos de diferença no "continuaram assistindo" parecem decidir se o YouTube amplia o teste.
+- Hipótese de gancho: pergunta de AÇÃO pra quem assiste ("passa ou espera?") > pergunta de JULGAMENTO ("quem tá errado?").
+- Meta: ficar perto de 80% em "continuaram assistindo".
