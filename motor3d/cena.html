@@ -415,6 +415,36 @@ const fimFaixa = new THREE.Group();
   }
   fimFaixa.visible = false; scene.add(fimFaixa);
 }
+
+// ---------------------------------------------------------------- moto com piloto (vídeo do corredor); frente em -z, origem no chão no meio da moto
+function fazMoto(cor = '#1f2937', corCapacete = '#f5b800') {
+  const g = new THREE.Group();
+  const cm = mat(cor, { roughness: 0.4, metalness: 0.2 });
+  for (const z of [-0.72, 0.72]) {
+    const r = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.1, 8, 18), mat('#1b1c1f')); r.rotation.y = Math.PI / 2; r.position.set(0, 0.4, z); r.castShadow = true; g.add(r);
+    const a = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.09, 12), mat('#c9ccd2', { metalness: 0.5 })); a.rotation.z = Math.PI / 2; a.position.set(0, 0.4, z); g.add(a);
+  }
+  const quadro = box(0.34, 0.34, 1.15, cm, 0.1); quadro.position.set(0, 0.72, 0.0); g.add(quadro);
+  const tanque = box(0.44, 0.3, 0.55, cm, 0.14); tanque.position.set(0, 0.95, -0.22); g.add(tanque);
+  const banco = box(0.36, 0.12, 0.62, mat('#111'), 0.05); banco.position.set(0, 0.98, 0.32); g.add(banco);
+  const garfo = box(0.08, 0.7, 0.08, mat('#9a9da3', { metalness: 0.5 }), 0.02); garfo.position.set(0, 0.7, -0.62); garfo.rotation.x = -0.35; g.add(garfo);
+  const guidao = box(0.75, 0.06, 0.06, mat('#222'), 0.02); guidao.position.set(0, 1.08, -0.5); g.add(guidao);
+  const farol = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 14), mat('#fff', { emissive: '#fff6d5', emissiveIntensity: 1.4 })); farol.rotation.x = Math.PI / 2; farol.position.set(0, 0.95, -0.78); g.add(farol);
+  const fsp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('#fff3c0'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.9 })); fsp.scale.set(1.0, 1.0, 1); farol.add(fsp);
+  const lant = box(0.16, 0.08, 0.05, mat('#c11', { emissive: '#f11', emissiveIntensity: 1 }), 0.02); lant.position.set(0, 0.95, 0.66); g.add(lant);
+  const bau = box(0.42, 0.36, 0.38, mat('#e5e7eb'), 0.06); bau.position.set(0, 1.2, 0.68); g.add(bau);          // baú de motoboy
+  // piloto
+  const jaq = mat('#2d3748');
+  const tronco = box(0.42, 0.55, 0.3, jaq, 0.12); tronco.position.set(0, 1.42, 0.12); tronco.rotation.x = -0.35; g.add(tronco);
+  for (const s of [-1, 1]) {
+    const braco = box(0.12, 0.12, 0.5, jaq, 0.05); braco.position.set(s * 0.24, 1.38, -0.22); braco.rotation.x = 0.35; g.add(braco);
+    const perna = box(0.14, 0.14, 0.5, mat('#1f2933'), 0.05); perna.position.set(s * 0.2, 0.98, 0.0); perna.rotation.x = 0.9; g.add(perna);
+  }
+  const capacete = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 12), mat(corCapacete, { roughness: 0.3, metalness: 0.1 })); capacete.position.set(0, 1.86, -0.02); capacete.castShadow = true; g.add(capacete);
+  const visor = box(0.3, 0.12, 0.08, VIDRO, 0.03); visor.position.set(0, 1.86, -0.2); g.add(visor);
+  return g;
+}
+const moto = fazMoto(); moto.visible = false; scene.add(moto);
 // ---------------------------------------------------------------- API: desenha um estado
 window.draw = (s) => {
   // s: {car:{x,z,pisca,on}, truck:{x,z,pisca,on,farol}, onc:{x,z}|null, cam:{x,y,z,lx,ly,lz}}
@@ -446,6 +476,7 @@ window.draw = (s) => {
     setPisca(c, st.pisca, st.on); for (const sp of c.userData.farolSp) sp.material.opacity = 0;
     for (const q of c.userData.freioSp || []) { q.fr.material.opacity = st.freio ? 1 : 0; q.m.emissiveIntensity = st.freio ? 4 : 0.8; }
   });
+  moto.visible = !!s.moto; if (s.moto) { moto.position.set(s.moto.x, 0, s.moto.z); moto.rotation.set(0, s.moto.yaw || 0, s.moto.roll || 0); }
   placa.visible = !!s.placa; if (s.placa) placa.position.set(s.placa.x, 0, s.placa.z);
   fimFaixa.visible = !!s.fimFaixa; if (s.fimFaixa) fimFaixa.position.set(0, 0, s.fimFaixa.z);
   const dupla = s.mundo === 'dupla';
