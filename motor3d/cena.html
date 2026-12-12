@@ -226,10 +226,24 @@ function fazCarro(cor, conv = false) {
       const enc = box(0.6, 0.55, 0.16, mat('#8a4b2b'), 0.06); enc.position.set(x, 1.4, z + 0.35); g.add(enc);
       const ass = box(0.6, 0.14, 0.55, mat('#8a4b2b'), 0.05); ass.position.set(x, 1.16, z); g.add(ass);
     }
-    // motorista (lado esquerdo)
-    const tronco = box(0.5, 0.55, 0.32, mat('#f4f4f4'), 0.12); tronco.position.set(-0.4, 1.5, 0.15); g.add(tronco);
-    const cabeca = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), mat('#d9a066')); cabeca.position.set(-0.4, 1.95, 0.12); cabeca.castShadow = true; g.add(cabeca);
-    const cabelo = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat('#2b1d14')); cabelo.position.set(-0.4, 1.99, 0.15); g.add(cabelo);
+    // motorista (lado esquerdo), num grupo que gira (truque holandês) + braços
+    const mot = new THREE.Group(); mot.position.set(-0.4, 1.2, 0.15); g.add(mot);
+    const tronco = box(0.5, 0.55, 0.32, mat('#f4f4f4'), 0.12); tronco.position.set(0, 0.3, 0); mot.add(tronco);
+    const cabG = new THREE.Group(); cabG.position.set(0, 0.75, -0.03); mot.add(cabG);
+    const cabeca = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), mat('#d9a066')); cabeca.castShadow = true; cabG.add(cabeca);
+    const cabelo = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat('#2b1d14')); cabelo.position.set(0, 0.04, 0.03); cabG.add(cabelo);
+    const bracos = [];
+    for (const sx of [-1, 1]) {
+      const piv = new THREE.Group(); piv.position.set(sx * 0.27, 0.5, 0); mot.add(piv);
+      const b = box(0.13, 0.13, 0.55, mat('#f4f4f4'), 0.05); b.position.set(0, 0, -0.27); piv.add(b);
+      const mao = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), mat('#d9a066')); mao.position.set(0, 0, -0.56); piv.add(mao);
+      piv.rotation.x = -0.75; bracos.push(piv);
+    }
+    // porta do motorista: dobradiça na frente, abre pra fora (-x)
+    const portaPiv = new THREE.Group(); portaPiv.position.set(-0.95, 0, -0.42); g.add(portaPiv);
+    const porta = box(0.08, 0.56, 1.2, mat(cor, { roughness: 0.45, metalness: 0.1 }), 0.04); porta.position.set(0, 0.8, 0.6); porta.castShadow = true; portaPiv.add(porta);
+    const mac = box(0.04, 0.05, 0.18, mat('#2b2d31'), 0.01); mac.position.set(-0.06, 0.95, 1.0); portaPiv.add(mac);
+    g.userData.mot = { mot, cabG, bracos, portaPiv };
     const volante = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 6, 16), mat('#222')); volante.position.set(-0.4, 1.45, -0.35); volante.rotation.x = -1.1; g.add(volante);
   }
   const pb = box(1.5, 0.5, 0.08, VIDRO, 0.03); pb.position.set(0, 1.32, -0.84); pb.rotation.x = -0.45; g.add(pb);
@@ -645,6 +659,14 @@ window.draw = (s) => {
     c.position.set(s.car.x, 0, s.car.z); c.rotation.y = s.car.yaw || 0; setPisca(c, s.car.pisca, s.car.on);
     for (const sp of c.userData.farolSp) sp.material.opacity = s.car.farol ? 1 : 0;
     for (const q of c.userData.freioSp || []) { q.fr.material.opacity = s.car.freio ? 1 : 0; q.m.emissiveIntensity = s.car.freio ? 4 : 0.8; }
+    const um = c.userData.mot;
+    if (um) {
+      const gira = s.car.gira || 0, al = s.car.alcance || 0;
+      um.portaPiv.rotation.y = -(s.car.porta || 0);
+      um.mot.rotation.y = gira; um.cabG.rotation.y = gira * 0.9;
+      um.bracos[0].rotation.set(-0.75 + 0.4 * al, 0, 0);                       // esquerdo
+      um.bracos[1].rotation.set(-0.75 + 0.55 * al, 1.25 * al, 0);              // direito cruza pro lado da porta
+    }
   }
   for (const k in caminhoes) {
     const st = (s.trucks || {})[k], c = caminhoes[k];
