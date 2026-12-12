@@ -177,3 +177,10 @@ Antes do próximo:
 - Os mais fracos são de regra ou etiqueta: zíper 2,5 mil em 42 h, carreta na esquerda 7,1 mil.
 - A hipótese do "gancho de ação" não se confirmou: o zíper tinha esse gancho e foi o pior.
 - Regra daqui pra frente: priorizar temas em que dá pra mostrar o perigo ou a batida já nos primeiros 2 s.
+
+### Studio 12/12 (48 h) — zíper x batida
+- Zíper: 75,4% continuaram assistindo, ~1,2 mil no feed, 57 likes (4,7% dos views), +4 inscritos. O feed parou de empurrar.
+- Batida: 78,8% continuaram assistindo, 25,2 mil no feed, 621 pela pesquisa, 689 likes, +38 inscritos, 2ª onda (pico ~3,2 mil/h perto das 48 h).
+- Junto com caminhão (78,8%) e carreta (74,5%), o corte parece ficar perto de ~77%: abaixo disso o feed para; acima disso ele continua testando.
+- Zíper teve proporção de likes MAIOR: quem ficou gostou. O problema foi a rolagem no 1º segundo (sem perigo no gancho).
+- Regra: batida/susto no 1º segundo; tema de "regra/etiqueta" só se tiver perigo visível no gancho.
