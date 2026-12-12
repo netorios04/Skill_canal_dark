@@ -445,6 +445,124 @@ function fazMoto(cor = '#1f2937', corCapacete = '#f5b800') {
   return g;
 }
 const moto = fazMoto(); moto.visible = false; scene.add(moto);
+// ---------------------------------------------------------------- mundo 3: avenida urbana (vídeo do pedestre), estática
+// mão (-z): faixas x -3.6..3.6, estacionamento 3.6..6.0, calçada 6..10; canteiro -3.6..-6.6; contramão -6.6..-13.8
+const ZFAIXA = -40;
+function mundoAvenida() {
+  const g = new THREE.Group();
+  const Z0 = 140, Z1 = -240, ZM = (Z0 + Z1) / 2, L = Z0 - Z1;
+  g.add(plano(500, 600, '#86c86a', 0, 0, ZM));
+  g.add(plano(9.6, L, '#4b4f58', 1.2, 0.03, ZM, { roughness: 0.95 }));
+  g.add(plano(7.2, L, '#4b4f58', -10.2, 0.03, ZM, { roughness: 0.95 }));
+  const calc = (w, d, x, z, cor = '#c9c5bb') => { const c = box(w, 0.16, d, mat(cor), 0.02); c.position.set(x, 0.08, z); c.receiveShadow = true; g.add(c); };
+  calc(4, L, 8, ZM); calc(3.4, L, -15.5, ZM);
+  calc(3, L, -5.1, ZM, '#bdb8ad');
+  g.add(plano(2.6, L, '#6fb35a', -5.1, 0.17, ZM));                    // grama do canteiro
+  g.add(plano(0.16, L, '#f2f2ee', -3.4, 0.04, ZM)); g.add(plano(0.14, L, '#f2f2ee', 3.6, 0.04, ZM));
+  g.add(plano(0.16, L, '#f2f2ee', -6.8, 0.04, ZM)); g.add(plano(0.16, L, '#f2f2ee', -13.6, 0.04, ZM));
+  for (let z = Z0; z > Z1; z -= 9) {
+    if (Math.abs(z - ZFAIXA) > 4) { g.add(plano(0.18, 4.5, '#f2f2ee', 0, 0.045, z)); g.add(plano(0.18, 4.5, '#f2f2ee', -10.2, 0.045, z)); }
+  }
+  // faixa de pedestre (zebra) atravessando a avenida inteira
+  for (let x = -13.2; x < 6.0; x += 0.95) if (x < -6.9 || x > -3.3) g.add(plano(0.5, 3.4, '#f7f7f2', x, 0.05, ZFAIXA, { emissive: '#333', emissiveIntensity: 0.3 }));
+  for (const zz of [ZFAIXA + 3.2, ZFAIXA - 3.2]) g.add(plano(9.4, 0.3, '#f2f2ee', 1.2, 0.05, zz));   // linhas de retenção
+  // placa azul de faixa de pedestre
+  const pl = new THREE.Group();
+  const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.6, 8), mat('#9aa0a6', { metalness: 0.4 })); poste.position.y = 1.3; poste.castShadow = true; pl.add(poste);
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#1e5bd6'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(128, 28); x.lineTo(232, 220); x.lineTo(24, 220); x.closePath(); x.fill();
+  x.fillStyle = '#111'; x.beginPath(); x.arc(128, 98, 16, 0, 7); x.fill(); x.fillRect(116, 116, 24, 52); x.fillRect(100, 168, 18, 40); x.fillRect(138, 168, 18, 40);
+  for (let i = 0; i < 5; i++) x.fillRect(60 + i * 30, 208, 16, 8);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  const pm = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.05), [mat('#ddd'), mat('#ddd'), mat('#ddd'), mat('#ddd'), mat('#fff', { map: tx, emissive: '#fff', emissiveMap: tx, emissiveIntensity: 0.35 }), mat('#ddd')]);
+  pm.position.y = 2.75; pl.add(pm); pl.rotation.y = 0; pl.position.set(6.6, 0, ZFAIXA + 4.2); g.add(pl);
+  // ponto de ônibus (calçada direita)
+  const pt = new THREE.Group();
+  const teto = box(1.9, 0.12, 4.2, mat('#2f6fd0'), 0.04); teto.position.y = 2.6; pt.add(teto);
+  const fundo = box(0.06, 1.9, 4.0, mat('#bfe3f5', { transparent: true, opacity: 0.55, roughness: 0.1 }), 0.02); fundo.position.set(0.85, 1.45, 0); pt.add(fundo);
+  for (const z of [-1.95, 1.95]) { const p = box(0.1, 2.6, 0.1, mat('#9aa0a6'), 0.02); p.position.set(0.85, 1.3, z); pt.add(p); }
+  const banco = box(0.5, 0.08, 3.0, mat('#7a5233'), 0.02); banco.position.set(0.55, 0.55, 0); pt.add(banco);
+  const cb = document.createElement('canvas'); cb.width = 256; cb.height = 64; const xb = cb.getContext('2d');
+  xb.fillStyle = '#2f6fd0'; xb.fillRect(0, 0, 256, 64); xb.fillStyle = '#fff'; xb.font = 'bold 44px sans-serif'; xb.textAlign = 'center'; xb.fillText('ÔNIBUS', 128, 48);
+  const tb = new THREE.CanvasTexture(cb); tb.colorSpace = THREE.SRGBColorSpace;
+  const pb2 = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.45), mat('#fff', { map: tb, emissive: '#fff', emissiveMap: tb, emissiveIntensity: 0.3 })); pb2.position.set(-0.97, 2.6, 0); pb2.rotation.y = -Math.PI / 2; pt.add(pb2);
+  pt.position.set(7.4, 0.16, 15.5); g.add(pt);
+  // prédios e casas
+  let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const cores = ['#f2c14e', '#e76f51', '#8ecae6', '#f4a261', '#cdb4db', '#90be6d', '#f7f3e3', '#ffafcc', '#d6d3cb', '#a8dadc'];
+  const predio = (cx, z, w, d, h, face) => {
+    const p = new THREE.Group();
+    const corpo = box(w, h, d, mat(cores[Math.floor(rnd() * cores.length)]), 0.1); corpo.position.y = h / 2; p.add(corpo);
+    for (let k = 0; k < Math.floor((h - 1) / 3); k++) for (let j = -1; j <= 1; j++) {
+      if (d < 7 && j !== 0 && k === 0) continue;
+      const jan = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.1, 1.3), VIDRO); jan.position.set(face * (w / 2 + 0.02), 1.8 + k * 3, j * d / 3.2); p.add(jan);
+    }
+    if (h < 5) { const tol = box(1.4, 0.1, d * 0.7, mat('#e23a3a'), 0.02); tol.position.set(face * (w / 2 + 0.6), 2.6, 0); tol.rotation.z = -face * 0.25; p.add(tol); }
+    p.position.set(cx, 0, z); g.add(p);
+  };
+  for (const lado of [-1, 1]) for (let z = Z0; z > Z1; z -= 0) {
+    const d = 7 + rnd() * 6, w = 8 + rnd() * 5, h = rnd() < 0.45 ? 10 + rnd() * 16 : 3.6 + rnd() * 3;
+    const borda = lado > 0 ? 10.4 : -17.6;
+    predio(borda + lado * w / 2, z - d / 2, w, d - 0.6, h, -lado);
+    z -= d;
+  }
+  // árvores (canteiro e calçadas) e postes de luz
+  const arv = (x, z, e = 1) => {
+    const t = new THREE.Group();
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.22, 1.8, 6), mat('#7a5233')); tr.position.y = 0.9; tr.castShadow = true; t.add(tr);
+    const cp = new THREE.Mesh(new THREE.IcosahedronGeometry(1.2, 0), mat('#3f9a4a', { flatShading: true })); cp.position.y = 2.5; cp.castShadow = true; t.add(cp);
+    t.scale.setScalar(e); t.position.set(x, 0.16, z); g.add(t);
+  };
+  for (let z = Z0; z > Z1; z -= 12) { arv(-5.1, z, 1.1); if (Math.abs(z - ZFAIXA) > 6) arv(-15.2, z + 6); }
+  for (let z = Z0 - 3; z > Z1; z -= 16) if (Math.abs(z - 15.5) > 5 && Math.abs(z - ZFAIXA) > 6 && Math.abs(z) > 3) arv(9.2, z);
+  for (let z = Z0; z > Z1; z -= 24) {
+    const p = new THREE.Group();
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 6.5, 8), mat('#8a9097', { metalness: 0.4 })); h.position.y = 3.25; h.castShadow = true; p.add(h);
+    const b = box(1.6, 0.1, 0.12, mat('#8a9097'), 0.02); b.position.set(0.75, 6.4, 0); p.add(b);
+    const l = box(0.5, 0.14, 0.3, mat('#fff', { emissive: '#fffbe0', emissiveIntensity: 0.6 }), 0.03); l.position.set(1.4, 6.32, 0); p.add(l);
+    p.position.set(-4.5, 0.16, z); g.add(p);
+    const p2 = p.clone(); p2.rotation.y = Math.PI; p2.position.set(6.4, 0.16, z + 12); g.add(p2);
+  }
+  g.visible = false; return g;
+}
+const avenida = mundoAvenida(); scene.add(avenida);
+
+// pedestres (pool): origem nos pés, frente em -z
+const ROUPAS = [['#2a9d8f', '#2b3a55', '#c68642', '#1b1b1b'], ['#f4a261', '#3d405b', '#e0ac69', '#3b2a1a'], ['#8e7dbe', '#264653', '#8d5524', '#111'],
+                ['#e9c46a', '#22333b', '#f1c27d', '#6b4423'], ['#ef476f', '#3a3a3a', '#c68642', '#222']];
+function fazPedestre(i) {
+  const [cam, calca, pele, cab] = ROUPAS[i % ROUPAS.length];
+  const g = new THREE.Group(), u = {};
+  const corpo = new THREE.Group(); g.add(corpo); u.corpo = corpo;
+  for (const s of [-1, 1]) {
+    const piv = new THREE.Group(); piv.position.set(s * 0.11, 0.9, 0); corpo.add(piv);
+    const perna = box(0.17, 0.84, 0.19, mat(calca), 0.06); perna.position.y = -0.44; piv.add(perna);
+    const pe = box(0.18, 0.1, 0.3, mat('#f2f2f2'), 0.04); pe.position.set(0, -0.86, -0.05); piv.add(pe);
+    u[s < 0 ? 'pE' : 'pD'] = piv;
+    const ombro = new THREE.Group(); ombro.position.set(s * 0.29, 1.44, 0); corpo.add(ombro);
+    const braco = box(0.12, 0.6, 0.13, mat(cam), 0.05); braco.position.y = -0.28; ombro.add(braco);
+    const mao = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), mat(pele)); mao.position.y = -0.62; ombro.add(mao);
+    u[s < 0 ? 'bE' : 'bD'] = ombro;
+  }
+  const tronco = box(0.46, 0.62, 0.26, mat(cam), 0.1); tronco.position.y = 1.2; corpo.add(tronco);
+  const cabeca = new THREE.Group(); cabeca.position.y = 1.66; corpo.add(cabeca); u.cabeca = cabeca;
+  const hd = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), mat(pele)); hd.castShadow = true; cabeca.add(hd);
+  const ca = new THREE.Mesh(new THREE.SphereGeometry(0.158, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(cab)); ca.position.set(0, 0.03, 0.02); cabeca.add(ca);
+  const pesc = box(0.1, 0.08, 0.1, mat(pele), 0.02); pesc.position.y = 1.52; corpo.add(pesc);
+  g.userData = u; g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+const peds = [];
+function pedPool(i) { while (peds.length <= i) { const p = fazPedestre(peds.length); p.visible = false; scene.add(p); peds.push(p); } return peds[i]; }
+// marcas de freada
+const marcaMat = new THREE.MeshBasicMaterial({ color: '#1a1a1a', transparent: true, opacity: 0.75, depthWrite: false });
+const marcas = [-0.85, 0.85].map(() => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 1), marcaMat); m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); return m; });
+// celular na mão do motorista do conversível
+const celular = box(0.09, 0.17, 0.02, mat('#111', { emissive: '#7fd0ff', emissiveIntensity: 0.0 }), 0.01);
+{ const tela = new THREE.Mesh(new THREE.PlaneGeometry(0.075, 0.15), new THREE.MeshBasicMaterial({ color: '#8fe0ff' })); tela.position.z = 0.012; tela.rotation.y = 0; celular.add(tela);
+  const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('#8fe0ff'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8 })); gl.scale.set(0.5, 0.5, 1); celular.add(gl); }
+celular.position.set(-0.2, 1.62, -0.15); celular.rotation.set(-0.5, 0.4, 0); celular.visible = false; carroConv.add(celular);
+
 // ---------------------------------------------------------------- API: desenha um estado
 window.draw = (s) => {
   // s: {car:{x,z,pisca,on}, truck:{x,z,pisca,on,farol}, onc:{x,z}|null, cam:{x,y,z,lx,ly,lz}}
@@ -488,8 +606,18 @@ window.draw = (s) => {
     u.reboque.position.set(r.kx, 0, r.kz); u.reboque.rotation.y = r.ty;
     setPisca(carreta, r.pisca, r.on);
   }
-  const mundo2 = s.mundo === 'cruz';
-  cruz.visible = mundo2; blocos.forEach(b => b.visible = !mundo2 && !dupla); blocosD.forEach(b => b.visible = dupla);
+  const mundo2 = s.mundo === 'cruz', mav = s.mundo === 'av';
+  cruz.visible = mundo2; avenida.visible = mav; blocos.forEach(b => b.visible = !mundo2 && !dupla && !mav); blocosD.forEach(b => b.visible = dupla);
+  peds.forEach(p => p.visible = false);
+  (s.peds || []).forEach((st, i) => {
+    const p = pedPool(i), u = p.userData, a = st.anda ?? 0, f = st.fase ?? 0, k = st.susto ?? 0;
+    p.visible = true; p.position.set(st.x, st.y ?? 0, st.z); p.rotation.y = st.yaw ?? 0;
+    u.pE.rotation.x = Math.sin(f) * 0.6 * a; u.pD.rotation.x = -Math.sin(f) * 0.6 * a;
+    u.bE.rotation.set(-Math.sin(f) * 0.5 * a * (1 - k) - 2.5 * k, 0, -0.5 * k); u.bD.rotation.set(Math.sin(f) * 0.5 * a * (1 - k) - 2.5 * k, 0, 0.5 * k);
+    u.corpo.rotation.x = 0.18 * k; u.cabeca.rotation.y = (st.olha ?? 0);
+  });
+  marcas.forEach((m, i) => { m.visible = !!s.freada; if (s.freada) { const fr = s.freada, len = Math.max(0.01, fr.z0 - fr.z1); m.position.set(fr.x + (i ? 0.85 : -0.85), 0.055, (fr.z0 + fr.z1) / 2); m.scale.set(1, len, 1); } });
+  celular.visible = !!(s.car && s.car.cel);
   tuboL.visible = !!s.tubo;
   if (s.tubo) {
     const key = JSON.stringify(s.tubo.pts) + (s.tubo.r || 0.32);
