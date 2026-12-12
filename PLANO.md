@@ -34,10 +34,16 @@
 ## Atualização 12/12 — plano acelerado (usuário assinou ElevenLabs e tem tempo livre)
 Base: PESQUISA.md. Mudanças:
 - **Shorts: 2 por dia** (~11h e ~19h), no YouTube e no TikTok. Não mais que isso: a qualidade e a variação vêm primeiro.
-- **3 formatos girando** (contra a saturação): "quem paga?" (2–3/semana), "o pior que você pode fazer é…" (2–3/semana), "quem tem a preferência?" (1–2/semana). Sempre com perigo nos primeiros 2 s.
+- **3 formatos girando** (contra a saturação): "quem paga?" (2–3/semana), "contra o instinto: seu instinto manda X, não faz" (2–3/semana; frase própria, não traduzir "lo peor que puedes hacer"), "quem tem a preferência?" (1–2/semana). Sempre com perigo nos primeiros 2 s.
 - **Vídeo longo começa já, não em fevereiro**: as 4.000 h valem pela regra atual até 31/01. 1 por semana, 16:9, roteiro original:
   1. "15 coisas que dão multa e quase ninguém sabe (2027)" ilustrado em 3D.
   2. "Você passaria na nova prova do Detran? Simulado em 3D".
   Depois alternar os dois formatos e medir.
 - Reconstrução de acidente famoso: só mais pra frente, com cuidado (morte de pessoa real, risco de anúncio limitado).
 - Revisão semanal: Studio de cada vídeo; formato que bate 77%+ em "continuaram assistindo" ganha mais espaço.
+
+## Regra anti-cópia (12/12)
+- Antes de fechar cada tema, conferir os títulos do Te Fuiste de Paso, Rota Esperta e Procondutor (scratchpad/yt/titulos_*.json, refazer pela API).
+- Se um deles já fez o MESMO tema, troca. Tema genérico de trânsito pode, mas não em sequência deles.
+- Lote 1 revisado: porta aberta, pneu estourou (Te Fuiste), cruzamento sem placa e aquaplanagem (Rota Esperta) e fumaça no capô (onda de Shorts iguais em nov/dez) foram trocados por pedra do caminhão, cavalo na rodovia, acelerador travou, estacionamento do mercado e sono ao volante.
+- v01 (idioma secreto dos caminhoneiros) fica guardado: a série "idioma secreto" é marca do Te Fuiste.
