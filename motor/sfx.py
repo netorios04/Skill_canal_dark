@@ -144,3 +144,14 @@ def freada(d=1.0):
     s = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.6 + _bp(_ruido(d), 1500, 4000) * 0.8
     env = np.clip(t / 0.06, 0, 1) * np.clip((d - t) / 0.1, 0, 1)
     return 0.35 * s * env / np.abs(s * env).max()
+
+
+def sirene(d=2.0, f1=760.0, f2=1020.0, troca=0.42):
+    """sirene de dois tons (ambulância), com leve vibrato"""
+    t = _t(d)
+    alto = (np.floor(t / troca) % 2).astype(float)
+    f = f1 + (f2 - f1) * alto + 12 * np.sin(2 * np.pi * 6 * t)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    s = 0.55 * np.sin(ph) + 0.25 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph)
+    env = np.clip(t / 0.08, 0, 1) * np.clip((d - t) / 0.15, 0, 1)
+    return _lp(s * env, 3500) * 0.5

@@ -116,7 +116,7 @@ function plano(w, d, cor, x, y, z, o = {}) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat(cor, o));
   m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.receiveShadow = true; return m;
 }
-function mundoCruz() {
+function mundoCruz(quatro = false) {
   const g = new THREE.Group();
   g.add(plano(400, 520, '#86c86a', 0, 0, -100));
   const Z0 = 80, Z1 = -320, A = ZC + LANE, B = ZC - LANE;           // A: borda próxima da rua lateral
@@ -124,7 +124,8 @@ function mundoCruz() {
   g.add(plano(160, LANE * 2, '#4b4f58', LANE + 80, 0.031, ZC, { roughness: 0.95 }));
   // calçadas (levemente elevadas)
   const calc = (w, d, x, z) => { const c = box(w, 0.16, d, mat('#c9c5bb'), 0.02); c.position.set(x, 0.08, z); c.receiveShadow = true; g.add(c); };
-  calc(3, Z0 - Z1, -LANE - 1.5, (Z0 + Z1) / 2);
+  if (quatro) { calc(3, Z0 - A, -LANE - 1.5, (Z0 + A) / 2); calc(3, B - Z1, -LANE - 1.5, (B + Z1) / 2); }
+  else calc(3, Z0 - Z1, -LANE - 1.5, (Z0 + Z1) / 2);
   calc(3, Z0 - A, LANE + 1.5, (Z0 + A) / 2);
   calc(3, B - Z1, LANE + 1.5, (B + Z1) / 2);
   calc(157, 3, LANE + 3 + 78.5, A + 1.5);
@@ -133,7 +134,8 @@ function mundoCruz() {
   const amarelo = mat('#ffc61a', { emissive: '#3a2a00' }), branco = mat('#f2f2ee');
   for (let z = Z0; z > Z1; z -= 9) if (z > A + 2 || z < B - 2) { const d = plano(0.2, 4.5, '#ffc61a', 0, 0.045, z, { emissive: '#3a2a00' }); g.add(d); }
   for (let x = LANE + 6; x < 160; x += 9) { const d = plano(4.5, 0.2, '#ffc61a', x, 0.045, ZC, { emissive: '#3a2a00' }); g.add(d); }
-  g.add(plano(0.18, Z0 - Z1, '#f2f2ee', -(LANE - 0.25), 0.04, (Z0 + Z1) / 2));
+  if (quatro) { g.add(plano(0.18, Z0 - A, '#f2f2ee', -(LANE - 0.25), 0.04, (Z0 + A) / 2)); g.add(plano(0.18, B - Z1, '#f2f2ee', -(LANE - 0.25), 0.04, (B + Z1) / 2)); }
+  else g.add(plano(0.18, Z0 - Z1, '#f2f2ee', -(LANE - 0.25), 0.04, (Z0 + Z1) / 2));
   g.add(plano(0.18, Z0 - A, '#f2f2ee', LANE - 0.25, 0.04, (Z0 + A) / 2));
   g.add(plano(0.18, B - Z1, '#f2f2ee', LANE - 0.25, 0.04, (B + Z1) / 2));
   // faixa de pedestre na boca da rua lateral
@@ -153,7 +155,7 @@ function mundoCruz() {
     c.position.set(x, 0, z); g.add(c);
   };
   for (const lado of [-1, 1]) for (let z = Z0 - 6; z > Z1; z -= 9 + rnd() * 5) {
-    if (lado > 0 && z < A + 6 && z > B - 6) continue;
+    if ((lado > 0 || quatro) && z < A + 6 && z > B - 6) continue;
     const w = 6 + rnd() * 4, h = rnd() < 0.25 ? 9 + rnd() * 8 : 3.5 + rnd() * 2;
     casa(lado * (LANE + 3 + 2.5 + w / 2 + rnd() * 2), z, w, 6 + rnd() * 2, h);
   }
@@ -163,11 +165,24 @@ function mundoCruz() {
   }
   // árvores na calçada
   for (let z = Z0; z > Z1; z -= 14) for (const lado of [-1, 1]) {
-    if (lado > 0 && z < A + 4 && z > B - 4) continue;
+    if ((lado > 0 || quatro) && z < A + 4 && z > B - 4) continue;
     const t = new THREE.Group();
     const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.22, 1.6, 6), mat('#7a5233')); tr.position.y = 0.8; tr.castShadow = true; t.add(tr);
     const cp = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1, 0), mat('#3f9a4a', { flatShading: true })); cp.position.y = 2.3; cp.castShadow = true; t.add(cp);
     t.position.set(lado * (LANE + 2.4), 0, z + 5); g.add(t);
+  }
+  if (quatro) {
+    g.add(plano(160, LANE * 2, '#4b4f58', -LANE - 80, 0.031, ZC, { roughness: 0.95 }));
+    calc(157, 3, -LANE - 3 - 78.5, A + 1.5); calc(157, 3, -LANE - 3 - 78.5, B - 1.5);
+    for (let x = -LANE - 6; x > -160; x -= 9) g.add(plano(4.5, 0.2, '#ffc61a', x, 0.045, ZC, { emissive: '#3a2a00' }));
+    for (let i = 0; i < 8; i++) g.add(plano(2.6, 0.5, '#f2f2ee', -LANE - 3.5, 0.045, B + 0.6 + i * 0.85));
+    for (const zz of [A + 3.5, B - 3.5]) for (let x = -LANE + 0.5; x < LANE; x += 0.9) g.add(plano(0.45, 2.6, '#f7f7f2', x, 0.046, zz));   // zebras na principal
+    g.add(plano(LANE - 0.3, 0.4, '#f7f7f2', LANE / 2, 0.047, A + 5.2));                     // linha de retenção (mão -z)
+    g.add(plano(LANE - 0.3, 0.4, '#f7f7f2', -LANE / 2, 0.047, B - 5.2));
+    for (let x = -LANE - 12; x > -150; x -= 10 + rnd() * 4) {
+      const d = 6 + rnd() * 3, h = rnd() < 0.25 ? 9 + rnd() * 8 : 3.5 + rnd() * 2;
+      for (const lado of [-1, 1]) casa(x, ZC + lado * (LANE + 3 + 2.5 + d / 2), 6 + rnd() * 2, d, h);
+    }
   }
   g.visible = false; return g;
 }
@@ -292,6 +307,7 @@ function fazFumaca() {
   g.userData.mat = fm; return g;
 }
 const cruz = mundoCruz(); scene.add(cruz);
+const cruz4 = mundoCruz(true); scene.add(cruz4);
 const carro = fazCarro('#e23a3a'); scene.add(carro);
 const caminhao = fazCaminhao(); scene.add(caminhao);
 const carroConv = fazCarro('#e23a3a', true); carroConv.visible = false; scene.add(carroConv);
@@ -563,6 +579,63 @@ const celular = box(0.09, 0.17, 0.02, mat('#111', { emissive: '#7fd0ff', emissiv
   const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('#8fe0ff'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8 })); gl.scale.set(0.5, 0.5, 1); celular.add(gl); }
 celular.position.set(-0.2, 1.62, -0.15); celular.rotation.set(-0.5, 0.4, 0); celular.visible = false; carroConv.add(celular);
 
+
+// ---------------------------------------------------------------- semáforo e ambulância (vídeo da ambulância)
+function fazSemaforo() {
+  const g = new THREE.Group();
+  const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 3.2, 10), mat('#2b2d31')); poste.position.y = 1.6; poste.castShadow = true; g.add(poste);
+  const caixa = box(0.5, 1.4, 0.4, mat('#1d1f23'), 0.08); caixa.position.y = 3.6; g.add(caixa);
+  const luzes = {};
+  for (const [nome, cor, y] of [['red', '#ff2a1a', 4.05], ['yellow', '#ffb000', 3.6], ['green', '#22e06b', 3.15]]) {
+    const m = new THREE.MeshStandardMaterial({ color: '#222', emissive: cor, emissiveIntensity: 0 });
+    const l = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.06, 16), m); l.rotation.x = Math.PI / 2; l.position.set(0, y, 0.21); g.add(l);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(cor), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); sp.scale.set(1.4, 1.4, 1); sp.position.set(0, y, 0.3); g.add(sp);
+    luzes[nome] = { m, sp };
+  }
+  g.userData.set = est => { for (const k in luzes) { const on = k === est; luzes[k].m.emissiveIntensity = on ? 4 : 0; luzes[k].m.color.set(on ? '#fff' : '#222'); luzes[k].sp.material.opacity = on ? 1 : 0; } };
+  return g;
+}
+const semaforos = [fazSemaforo(), fazSemaforo()];
+semaforos.forEach(s => { s.visible = false; scene.add(s); });
+function texAmb() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+  x.fillStyle = '#f4f4f0'; x.fillRect(0, 0, 512, 128); x.fillStyle = '#d61f1f'; x.font = 'bold 84px sans-serif'; x.textAlign = 'center';
+  x.save(); x.scale(-1, 1); x.fillText('AMBULÂNCIA', -256, 96); x.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function fazAmbulancia() {
+  const g = new THREE.Group();
+  const branco = mat('#f4f4f0', { roughness: 0.5 });
+  const bau = box(2.15, 2.25, 4.0, branco, 0.18); bau.position.set(0, 1.55, 0.7); g.add(bau);
+  const cab = box(2.05, 1.5, 1.9, branco, 0.25); cab.position.set(0, 1.15, -2.05); g.add(cab);
+  const capo = box(2.0, 0.6, 0.9, branco, 0.2); capo.position.set(0, 0.75, -3.05); g.add(capo);
+  const pb = box(1.85, 0.75, 0.08, VIDRO, 0.03); pb.position.set(0, 1.55, -2.98); pb.rotation.x = -0.3; g.add(pb);
+  for (const s of [-1, 1]) { const j = box(0.06, 0.6, 1.0, VIDRO, 0.02); j.position.set(s * 1.03, 1.5, -2.0); g.add(j);
+    const f = box(0.05, 0.28, 4.0, mat('#d61f1f'), 0.02); f.position.set(s * 1.085, 1.2, 0.7); g.add(f); }
+  const fr = box(2.16, 0.28, 0.05, mat('#d61f1f'), 0.02); fr.position.set(0, 1.2, -3.5); g.add(fr);
+  const txt = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.45), new THREE.MeshStandardMaterial({ map: texAmb(), emissive: '#fff', emissiveMap: texAmb(), emissiveIntensity: 0.25 }));
+  txt.position.set(0, 2.25, -1.32); txt.rotation.y = Math.PI; txt.rotation.x = 0; g.add(txt);          // na frente do baú, espelhado
+  const cruzV = box(0.18, 0.7, 0.03, mat('#d61f1f'), 0.01), cruzH = box(0.7, 0.18, 0.03, mat('#d61f1f'), 0.01);
+  for (const s of [-1, 1]) { const a = cruzV.clone(), b = cruzH.clone(); a.rotation.y = b.rotation.y = Math.PI / 2; a.position.set(s * 1.09, 2.0, 1.2); b.position.set(s * 1.09, 2.0, 1.2); g.add(a, b); }
+  for (const [x, z] of [[-0.95, -2.4], [0.95, -2.4], [-0.95, 1.9], [0.95, 1.9]]) { const r = roda(0.42, 0.32); r.position.set(x, 0.42, z); g.add(r); }
+  // barra de luzes no teto (vermelho / branco) e luzes na grade
+  g.userData.strobe = [];
+  const addLuz = (x, y, z, cor, esc = 2.6) => {
+    const m = new THREE.MeshStandardMaterial({ color: '#333', emissive: cor, emissiveIntensity: 0 });
+    const me = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.26), m); me.position.set(x, y, z); g.add(me);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(cor), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); sp.scale.set(esc, esc, 1); me.add(sp);
+    g.userData.strobe.push({ m, sp });
+  };
+  const barra = box(1.9, 0.12, 0.34, mat('#222'), 0.04); barra.position.set(0, 2.72, -1.1); g.add(barra);
+  addLuz(-0.7, 2.86, -1.1, '#ff2020'); addLuz(-0.23, 2.86, -1.1, '#ffffff'); addLuz(0.23, 2.86, -1.1, '#ff2020'); addLuz(0.7, 2.86, -1.1, '#ffffff');
+  addLuz(-0.6, 0.9, -3.52, '#ff2020', 1.6); addLuz(0.6, 0.9, -3.52, '#ff2020', 1.6);
+  addLuz(-0.8, 2.5, 2.72, '#ff2020'); addLuz(0.8, 2.5, 2.72, '#ff2020');
+  for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.06), mat('#fff', { emissive: '#fff6d5', emissiveIntensity: 1.3 })); l.position.set(s * 0.7, 0.85, -3.52); g.add(l); }
+  g.userData.set = (on, fase) => g.userData.strobe.forEach((q, i) => { const lit = on && ((Math.floor(fase * 6) + i) % 2 === 0); q.m.emissiveIntensity = lit ? 5 : 0; q.sp.material.opacity = lit ? 1 : 0; });
+  return g;
+}
+const ambulancia = fazAmbulancia(); ambulancia.visible = false; scene.add(ambulancia);
+
 // ---------------------------------------------------------------- API: desenha um estado
 window.draw = (s) => {
   // s: {car:{x,z,pisca,on}, truck:{x,z,pisca,on,farol}, onc:{x,z}|null, cam:{x,y,z,lx,ly,lz}}
@@ -607,7 +680,8 @@ window.draw = (s) => {
     setPisca(carreta, r.pisca, r.on);
   }
   const mundo2 = s.mundo === 'cruz', mav = s.mundo === 'av';
-  cruz.visible = mundo2; avenida.visible = mav; blocos.forEach(b => b.visible = !mundo2 && !dupla && !mav); blocosD.forEach(b => b.visible = dupla);
+  const m4 = s.mundo === 'cruz4';
+  cruz.visible = mundo2; cruz4.visible = m4; avenida.visible = mav; blocos.forEach(b => b.visible = !mundo2 && !dupla && !mav && !m4); blocosD.forEach(b => b.visible = dupla);
   peds.forEach(p => p.visible = false);
   (s.peds || []).forEach((st, i) => {
     const p = pedPool(i), u = p.userData, a = st.anda ?? 0, f = st.fase ?? 0, k = st.susto ?? 0;
@@ -618,6 +692,8 @@ window.draw = (s) => {
   });
   marcas.forEach((m, i) => { m.visible = !!s.freada; if (s.freada) { const fr = s.freada, len = Math.max(0.01, fr.z0 - fr.z1); m.position.set(fr.x + (i ? 0.85 : -0.85), 0.055, (fr.z0 + fr.z1) / 2); m.scale.set(1, len, 1); } });
   celular.visible = !!(s.car && s.car.cel);
+  semaforos.forEach((sm, i) => { const st = (s.semaforos || [])[i]; sm.visible = !!st; if (st) { sm.position.set(st.x, 0, st.z); sm.rotation.y = st.yaw || 0; sm.userData.set(st.cor); } });
+  ambulancia.visible = !!s.amb; if (s.amb) { ambulancia.position.set(s.amb.x, 0, s.amb.z); ambulancia.rotation.y = s.amb.yaw || 0; ambulancia.userData.set(s.amb.on !== false, s.amb.fase || 0); }
   tuboL.visible = !!s.tubo;
   if (s.tubo) {
     const key = JSON.stringify(s.tubo.pts) + (s.tubo.r || 0.32);
