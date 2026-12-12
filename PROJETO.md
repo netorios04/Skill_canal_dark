@@ -171,3 +171,9 @@ Antes do próximo:
 - Leitura: os dois vídeos são bons. ~4 pontos de diferença no "continuaram assistindo" parecem decidir se o YouTube amplia o teste.
 - Hipótese de gancho: pergunta de AÇÃO pra quem assiste ("passa ou espera?") > pergunta de JULGAMENTO ("quem tá errado?").
 - Meta: ficar perto de 80% em "continuaram assistindo".
+
+## Padrão (11/12/2026)
+- Os vídeos que melhor foram têm perigo ou susto: caminhão 50 mil, acostamento 36,7 mil, batida 9,3 mil em 25 h.
+- Os mais fracos são de regra ou etiqueta: zíper 2,5 mil em 42 h, carreta na esquerda 7,1 mil.
+- A hipótese do "gancho de ação" não se confirmou: o zíper tinha esse gancho e foi o pior.
+- Regra daqui pra frente: priorizar temas em que dá pra mostrar o perigo ou a batida já nos primeiros 2 s.
