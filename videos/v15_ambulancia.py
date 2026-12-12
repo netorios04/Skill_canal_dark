@@ -80,15 +80,33 @@ def gancho(r):
     return car, amb, [cruz], fum
 
 
-def trafego(t):
-    """rua transversal com o verde: carros nos dois sentidos"""
+def trafego(t, tpara=None):
+    """rua transversal com o verde: carros nos dois sentidos, atravessando o cruzamento direto.
+    tpara: a partir dali o sinal deles fecha; quem ainda não chegou na faixa para em fila."""
     cs = []
-    for k in range(4):
-        x = (k * 41 + 11 * t) % 170 - 85
-        if not (-6 < x < 6): cs.append({"x": x, "z": ZC + 1.8, "yaw": -math.pi / 2})
-        x2 = 85 - ((k * 41 + 19 + 10 * t) % 170)
-        if not (-6 < x2 < 6): cs.append({"x": x2, "z": ZC - 1.8, "yaw": math.pi / 2})
+    for sent, z, yaw, v, fase in ((1, ZC + 1.8, -math.pi / 2, 11, 0), (-1, ZC - 1.8, math.pi / 2, 10, 19)):
+        if tpara is None or t <= tpara:
+            for k in range(4):
+                x = sent * (((k * 41 + fase + v * t) % 170) - 85)
+                cs.append({"x": x, "z": z, "yaw": yaw})
+            continue
+        base = [sent * (((k * 41 + fase + v * tpara) % 170) - 85) for k in range(4)]
+        fila = sorted([b for b in base if sent * b < -5.5], key=lambda b: -sent * b)   # mais perto da faixa primeiro
+        for b in base:
+            x = b + sent * v * (t - tpara)
+            if sent * b < -5.5:
+                alvo = -sent * (6.5 + 6.0 * fila.index(b))
+                x = min(x, alvo) if sent > 0 else max(x, alvo)
+            cs.append({"x": x, "z": z, "yaw": yaw})
     return cs
+
+
+def amb_abertura(r):
+    """gancho: a ambulância chega por trás e para a uns metros; depois cola (amb2)"""
+    ra, rb = M["ambulancia"] - 0.8, M["ligada"]
+    if r < ra:
+        return ZAMB + 40 + 14 * (ra - r)
+    return ZAMB + 6 + 34 * (1 - ease(min(1.0, (r - ra) / (rb - ra))))
 
 
 def mapa(t, pts):
@@ -106,9 +124,9 @@ def estado(t):
     amb = {"x": LD, "z": ZAMB, "on": True, "fase": t}
     cars, fum, zona, tubo, sem = trafego(t), None, None, None, SEM("red")
     if t < M["cruzamento"]:
-        car, amb, cars, fum = gancho(t - H0)
+        amb["z"] = amb_abertura(t)
     elif t < M["decide"]:
-        amb["z"] = ZAMB + 30 * (1 - ease(min(1.0, (t - M["cruzamento"]) / 2.0)))
+        amb["z"] = ZAMB + 6 * (1 - ease(max(0.0, min(1.0, (t - M["amb2"] + 0.4) / 1.4))))
         if t >= M["vermelho2"]:
             zona = {"x": 0, "z": ZC, "w": 7.2, "d": 7.2, "op": 0.45 * ease(min(1, (t - M["vermelho2"]) / 0.3))}
     elif M["pior"] <= t < M["entao"]:
@@ -126,7 +144,7 @@ def estado(t):
         u = t - M["a_amb"]
         verde = t >= M["abrir"]
         sem = SEM("green" if verde else "red")
-        cars = [c for c in trafego(M["abrir"]) if abs(c["x"]) > 9]          # transversal parada no vermelho dela
+        cars = trafego(t, M["abrir"] - 1.0)                                  # transversal fecha e para na faixa
         za = ZPARA - 1.0
         if verde:
             v = t - M["abrir"]
@@ -134,7 +152,7 @@ def estado(t):
         amb = {"x": -0.4, "z": za, "on": True, "fase": t}
         car["freio"] = True
     elif t >= M["porque"]:
-        car, amb, cars, fum = gancho(t - DUR - H0)
+        amb["z"] = amb_abertura(t - DUR)
     if M["mas"] <= t < M["da"] or M["vermelho"] - 0.2 <= t < M["ambulancia"]:
         pass
     cam = {"fov": 42, **camera(t, car, amb, cars)}
@@ -146,7 +164,7 @@ def estado(t):
 
 
 CORTES_CAM = sorted([
-    (0, "alto_tras"), (M["vermelho"] - 0.1, "semaforo"), (M["ambulancia"], "amb_frente"), (M["atras"] if "atras" in M else M["sirene"] - 0.6, "lado_cruz"),
+    (0, "alto_tras"), (M["vermelho"] - 0.1, "semaforo"), (M["ambulancia"], "amb_frente"), (M["atras"] if "atras" in M else M["sirene"] - 0.6, "calcada"),
     (M["ligada"], "orbita"), (M["avanca1"], "topo"),
     (M["cruzamento"], "drone"), (M["amb2"], "amb_frente"), (M["buzinando"], "retro"), (M["pra"], "alto_tras"), (M["vermelho2"], "topo"),
     (M["decide"], "orbita"), (M["avanca2"], "lado_baixo"),
@@ -172,7 +190,9 @@ def camera(t, car, amb, cars):
     if nome == "amb_frente":
         return {"x": -3.4, "y": 1.9, "z": cz + 0.8, "lx": ax, "ly": 1.7, "lz": az - 1.0}
     if nome == "lado_cruz":
-        return {"x": -7.0, "y": 3.5, "z": ZC - 6.0 + 0.2 * lt, "lx": 1.0, "ly": 0.8, "lz": ZC + 4.5}
+        return {"x": -8.0, "y": 5.0, "z": ZC - 8.5 + 0.2 * lt, "lx": 1.0, "ly": 0.8, "lz": ZC + 4.5}
+    if nome == "calcada":                           # da calçada da direita: você parado e a ambulância chegando atrás
+        return {"x": -1.0, "y": 5.5, "z": cz - 11.0 + 0.3 * lt, "lx": cx, "ly": 0.8, "lz": cz + 7.0}
     if nome == "orbita":
         a = -0.55 - 0.15 * lt
         return {"x": cx + 10 * math.sin(a), "y": 7.5, "z": cz + 2 + 10 * math.cos(a), "lx": cx - 0.3, "ly": 0.8, "lz": cz}
@@ -254,8 +274,8 @@ def sobrepor(img, t, proj):
     img, z = punch(img, t)
     P = [(W / 2 + (p[0] - W / 2) * z, H / 2 + (p[1] - H / 2) * z) if p[2] else (-999, -999) for p in proj]
     pc, pa, ps, pz = P
-    t_hit1, t_hit2 = H0 + R_HIT, M["paciente"]
-    for t0, dur, alfa in ((t_hit1, 0.35, 0.8), (t_hit2, 0.35, 0.8), (M["mas"], 0.18, 0.4)):
+    t_hit1, t_hit2 = M["cruzamento"], M["paciente"]
+    for t0, dur, alfa in ((t_hit2, 0.35, 0.8), (M["mas"], 0.18, 0.4)):
         if t0 <= t < t0 + dur:
             img = Image.blend(img, Image.new("RGB", img.size, (255, 255, 255)), alfa * (1 - (t - t0) / dur))
     if nome == "retro":
@@ -265,7 +285,7 @@ def sobrepor(img, t, proj):
             titulo(img, [[("VOCÊ", VERMELHO), ("AVANÇA?", BRANCO)]], 130, t - M["avanca1"], tam=124)
         if t < t_hit1:
             rot("VOCÊ", pc, VERMELHO, t - 0.2)
-            if t >= M["vermelho"]:
+            if t >= M["vermelho"] and nome != "calcada":
                 rot("VERMELHO", ps, VERMELHO, t - M["vermelho"], tam=70, dy=-40)
             if t >= M["ambulancia"]:
                 rot("AMBULÂNCIA", pa, AMARELO_VIVO, t - M["ambulancia"], tam=70)
@@ -326,10 +346,7 @@ def trilha_sfx(ts, estados, caminho):
     for c in CORTES:
         if all(abs(c - x) > 0.3 for x in CENAS):
             tr.add(c - 0.12, sfx.whoosh(0.25), 0.18)
-    t_hit1 = H0 + R_HIT
-    tr.add(0, sfx.sirene(t_hit1 + 0.1), 0.22)                   # gancho: sirene até a batida
-    tr.add(t_hit1 - 0.45, sfx.freada(0.5), 0.5)
-    tr.add(t_hit1, sfx.batida(), 1.4)
+    tr.add(0, sfx.sirene(M["cruzamento"] + 0.2), 0.22)          # gancho: sirene chegando
     tr.add(M["amb2"] - 0.3, sfx.sirene(2.4), 0.2)
     tr.add(M["buzinando"], sfx.buzina_carro(0.35), 0.25)
     tr.add(M["buzinando"] + 0.5, sfx.buzina_carro(0.35), 0.25)
