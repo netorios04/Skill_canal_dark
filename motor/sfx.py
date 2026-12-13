@@ -166,3 +166,21 @@ def buzina_caminhao(d=1.2):
     s = _lp(s, 1600)
     env = np.clip(t / 0.04, 0, 1) * np.clip((d - t) / 0.08, 0, 1)
     return 0.8 * s * env / np.abs(s).max()
+
+
+def motor_ronco(d=2.0, f0=55.0, f1=110.0):
+    """motor acelerando (rotação subindo de f0 a f1 Hz)"""
+    t = _t(d)
+    f = f0 + (f1 - f0) * np.clip(t / max(0.01, d * 0.6), 0, 1)
+    fase = 2 * np.pi * np.cumsum(f) / SR
+    s = ((fase / np.pi) % 2 - 1) * 0.6 + np.sin(2 * fase) * 0.3 + np.sin(3 * fase + 0.5) * 0.15
+    s = _lp(s, 900) + 0.15 * _lp(_ruido(d), 400)
+    env = np.clip(t / 0.08, 0, 1) * np.clip((d - t) / 0.15, 0, 1)
+    return 0.8 * s * env / np.abs(s).max()
+
+
+def clique(d=0.06):
+    """clique seco (chave, câmbio)"""
+    t = _t(d)
+    s = _bp(_ruido(d), 1500, 6000) * np.exp(-t * 90)
+    return 0.9 * s / np.abs(s).max()
