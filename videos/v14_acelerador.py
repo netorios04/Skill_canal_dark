@@ -118,7 +118,7 @@ def estado(t):
             yaw = -0.55 * k
         yaw += 0.05 * math.sin(ku * 7.0) * min(1.0, ku / 2.0)
         car = {"x": LE + desv, "z": z, "conv": True, "yaw": yaw}
-        cars = trafego(u, -1500 + 120)
+        cars = trafego(u, -1500 + 150)
         hud["kmh"] = 135 - 2.0 * u
     elif t < M["ai2"]:                                            # ponto morto
         z = -2500 - integra(M["certo"], t, v_neutro)
