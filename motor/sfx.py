@@ -155,3 +155,14 @@ def sirene(d=2.0, f1=760.0, f2=1020.0, troca=0.42):
     s = 0.55 * np.sin(ph) + 0.25 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph)
     env = np.clip(t / 0.08, 0, 1) * np.clip((d - t) / 0.15, 0, 1)
     return _lp(s * env, 3500) * 0.5
+
+
+def buzina_caminhao(d=1.2):
+    """buzina a ar de caminhão: grave, dois tons"""
+    t = _t(d)
+    s = np.zeros_like(t)
+    for fr in (185, 233, 277):
+        s += np.sign(np.sin(2 * np.pi * fr * t)) * 0.45 + np.sin(2 * np.pi * 2 * fr * t) * 0.15
+    s = _lp(s, 1600)
+    env = np.clip(t / 0.04, 0, 1) * np.clip((d - t) / 0.08, 0, 1)
+    return 0.8 * s * env / np.abs(s).max()
