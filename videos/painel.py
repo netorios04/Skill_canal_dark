@@ -123,3 +123,77 @@ def tapete(modo="solto", k=1.0):
 
 def colar(base, im, cx, top, dt):
     colar_animado(base, im, cx, top, dt, dur=0.3)
+
+
+def som(k=1.0, xis=False):
+    """alto-falante com o volume subindo (k 0..1)"""
+    w = h = 400
+    im, d = _base(w, h)
+    cx, cy = 6 + w / 2 - 50, 6 + h / 2 - 10
+    d.polygon([(cx - 90, cy - 40), (cx - 40, cy - 40), (cx + 20, cy - 100), (cx + 20, cy + 100), (cx - 40, cy + 40), (cx - 90, cy + 40)], fill=BRANCO)
+    for i in range(3):
+        if k > i / 3:
+            r = 70 + 45 * i
+            d.arc([cx + 20 - r, cy - r, cx + 20 + r, cy + r], -45, 45, fill=AMARELO_VIVO, width=18)
+    _txt(d, 6 + w / 2, 6 + h - 48, "SOM", 40, BRANCO, F_XBOLD)
+    if xis:
+        _xis(d, 6 + w / 2, 6 + h / 2, 140)
+    return im
+
+
+def janela(k=1.0, xis=False):
+    """janela do carro abrindo (vidro desce, k 0..1) e vento entrando"""
+    w = h = 400
+    im, d = _base(w, h)
+    x0, y0, x1, y1 = 70, 90, 340, 290
+    d.polygon([(x0 + 60, y0), (x1, y0), (x1, y1), (x0, y1)], outline=BRANCO, fill=(40, 44, 56), width=10)
+    topo = y0 + 12 + (y1 - y0 - 24) * k
+    d.polygon([(x0 + 60 + 50 * (topo - y0) / (y1 - y0) - 40 * 0, topo), (x1 - 10, topo), (x1 - 10, y1 - 10), (x0 + 16, y1 - 10)], fill=(140, 190, 230))
+    for i in range(3):
+        if k > 0.3:
+            yy = y0 + 30 + 45 * i
+            d.line([x0 + 80 + 30 * i, yy, x0 + 210 + 30 * i, yy], fill=BRANCO, width=8)
+    _txt(d, 6 + w / 2, 6 + h - 48, "JANELA", 40, BRANCO, F_XBOLD)
+    if xis:
+        _xis(d, 6 + w / 2, 6 + h / 2, 140)
+    return im
+
+
+def cafe(fumaca=0.0):
+    """xícara de café com vapor"""
+    w = h = 400
+    im, d = _base(w, h)
+    cx, cy = 6 + w / 2 - 20, 6 + h / 2 + 40
+    d.rounded_rectangle([cx - 90, cy - 70, cx + 80, cy + 70], radius=30, fill=BRANCO)
+    d.ellipse([cx + 55, cy - 40, cx + 135, cy + 40], outline=BRANCO, width=18)
+    d.ellipse([cx - 80, cy - 82, cx + 70, cy - 52], fill=(110, 62, 30))
+    for i, dx in enumerate((-45, 0, 45)):
+        off = 10 * math.sin(fumaca * 6 + i)
+        d.line([cx + dx + off, cy - 100, cx + dx - off, cy - 140, cx + dx + off, cy - 175], fill=(220, 220, 220), width=10, joint="curve")
+    _txt(d, 6 + w / 2, 6 + h - 40, "CAFÉ", 40, BRANCO, F_XBOLD)
+    return im
+
+
+def relogio(texto="20 MIN", frac=1.0, cor=VERDE):
+    """relógio com arco preenchendo e o tempo no meio"""
+    w = h = 400
+    im, d = _base(w, h)
+    cx, cy, r = 6 + w / 2, 6 + h / 2 - 15, 140
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(80, 84, 96), width=22)
+    if frac > 0:
+        d.arc([cx - r, cy - r, cx + r, cy + r], -90, -90 + 360 * min(1.0, frac), fill=cor, width=22)
+    _txt(d, cx, cy, texto, 62 if len(texto) > 4 else 84, BRANCO, contorno=3)
+    return im
+
+
+def cronometro(seg, maximo=3.0, rotulo="O SEGUNDO ERRADO"):
+    """a assinatura do canal: cronômetro vermelho contando o segundo errado"""
+    w, h = 460, 470
+    im, d = _base(w, h)
+    cx, cy, r = 6 + w / 2, 6 + 200, 150
+    d.rounded_rectangle([cx - 30, cy - r - 46, cx + 30, cy - r - 14], radius=8, fill=VERMELHO)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=(80, 84, 96), width=20)
+    d.arc([cx - r, cy - r, cx + r, cy + r], -90, -90 + 360 * min(1.0, seg / maximo), fill=VERMELHO, width=20)
+    _txt(d, cx, cy, f"{seg:.1f}s".replace(".", ","), 96, VERMELHO, contorno=4)
+    _txt(d, cx, 6 + h - 48, rotulo, 40, BRANCO, F_XBOLD)
+    return im
