@@ -410,7 +410,6 @@ def trilha_sfx(ts, estados, caminho):
     import sfx
     tr = sfx.Trilha(DUR)
     tr.add(0, sfx.estrada(DUR + 1), 0.06)
-    tr.add(0, sfx.motor_ronco(DUR, 62, 66), 0.12)
     for c in CENAS:
         tr.add(c - 0.18, sfx.whoosh(), 0.4)
     for c in CORTES:
