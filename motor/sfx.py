@@ -184,3 +184,13 @@ def clique(d=0.06):
     t = _t(d)
     s = _bp(_ruido(d), 1500, 6000) * np.exp(-t * 90)
     return 0.9 * s / np.abs(s).max()
+
+
+def vidro_trinca(d=0.5):
+    """pedra batendo no para-brisa: estalo seco + trinca chiando"""
+    t = _t(d)
+    estalo = _bp(_ruido(d), 1800, 7000) * np.exp(-60 * t) * 1.4
+    trinca = _bp(_ruido(d), 3000, 9000) * np.exp(-9 * t) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 37 * t))) * 0.5
+    bate = np.sin(2 * np.pi * 220 * t) * np.exp(-35 * t) * 0.5
+    s = estalo + trinca + bate
+    return s / (np.max(np.abs(s)) + 1e-9) * 0.9
