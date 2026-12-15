@@ -285,6 +285,7 @@ function fazCaminhao(corCab = '#2563eb', corBau = '#f4f4ef', corFaixa = '#ffc61a
   const chassi = box(2.0, 0.4, 14.5, mat('#2b2d31'), 0.05); chassi.position.set(0, 0.75, -0.6); g.add(chassi);
   const car = box(2.6, 3.0, 12.2, mat(corBau, { roughness: 0.6 }), 0.12); car.position.set(0, 2.55, 0.9); g.add(car);
   const faixa = box(2.64, 0.35, 12.24, mat(corFaixa), 0.05); faixa.position.set(0, 1.4, 0.9); g.add(faixa);
+  g.userData.bau = [car, faixa];
   for (const z of [-7.0, -3.5, 4.2, 5.4, 6.6]) for (const s of [-1, 1]) { const r = roda(0.55, 0.45); r.position.set(s * 1.05, 0.55, z); g.add(r); }
   g.userData.farois = [];
   for (const s of [-1, 1]) {
@@ -339,6 +340,35 @@ const caminhao = fazCaminhao(); scene.add(caminhao);
 const carroConv = fazCarro('#e23a3a', true); carroConv.visible = false; scene.add(carroConv);
 const caminhoes = { azul: fazCaminhao('#1d4ed8', '#3b82f6', '#1e3a8a'), amarelo: fazCaminhao('#ca8a04', '#facc15', '#a16207') };
 Object.values(caminhoes).forEach(c => { c.visible = false; scene.add(c); });
+
+function fazCacamba() {
+  // caminhão caçamba de brita: mesma cabine, caçamba aberta com a pedra à mostra (lona opcional)
+  const g = fazCaminhao('#ea580c', '#f4f4ef', '#ffffff');
+  for (const m of g.userData.bau) g.remove(m);
+  const mc = mat('#d97706', { roughness: 0.55 });
+  const fundo = box(2.6, 0.2, 9.4, mc, 0.05); fundo.position.set(0, 1.2, 2.2); g.add(fundo);
+  for (const s of [-1, 1]) { const l = box(0.14, 1.5, 9.4, mc, 0.04); l.position.set(s * 1.23, 1.95, 2.2); g.add(l); }
+  const fr = box(2.6, 1.9, 0.14, mc, 0.04); fr.position.set(0, 2.15, -2.5); g.add(fr);
+  const tr = box(2.6, 1.5, 0.14, mc, 0.04); tr.position.set(0, 1.95, 6.85); g.add(tr);
+  const brita = new THREE.Group(); g.add(brita);
+  const pm = mat('#9ca3af', { flatShading: true, roughness: 1 }), pm2 = mat('#6b7280', { flatShading: true, roughness: 1 });
+  let sd = 7; const rr = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const monte = box(2.3, 1.1, 9.0, mat('#8b9099', { roughness: 1 }), 0.4); monte.position.set(0, 2.15, 2.2); brita.add(monte);
+  for (let i = 0; i < 70; i++) {
+    const p = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12 + rr() * 0.14, 0), i % 2 ? pm : pm2);
+    p.position.set(-1.05 + rr() * 2.1, 2.65 + rr() * 0.25, -2.2 + rr() * 8.8); p.rotation.set(rr() * 3, rr() * 3, rr() * 3); brita.add(p);
+  }
+  const lona = box(2.7, 0.08, 9.5, mat('#1f5f3a', { roughness: 0.9 }), 0.03); lona.position.set(0, 2.78, 2.2); lona.visible = false; g.add(lona);
+  g.userData.lona = lona;
+  return g;
+}
+caminhoes.cacamba = fazCacamba(); caminhoes.cacamba.visible = false; scene.add(caminhoes.cacamba);
+const pedraM = mat('#a1a1aa', { flatShading: true, roughness: 1 });
+const pedras = [];
+function pedraPool(i) {
+  while (pedras.length <= i) { const p = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 0), pedraM); p.castShadow = true; p.visible = false; scene.add(p); pedras.push(p); }
+  return pedras[i];
+}
 const pickup = fazPickup('#e7e5df'); pickup.visible = false; scene.add(pickup);
 const triangulo = fazTriangulo(); triangulo.visible = false; scene.add(triangulo);
 const fumaca = fazFumaca(); fumaca.visible = false; scene.add(fumaca);
@@ -763,6 +793,7 @@ window.draw = (s) => {
     c.visible = !!st;
     if (st) {
       c.position.set(st.x, 0, st.z); c.rotation.y = st.yaw || 0; setPisca(c, st.pisca, st.on);
+      if (c.userData.lona) c.userData.lona.visible = !!st.lona;
       for (const f of c.userData.farois) { f.sp.material.opacity = st.farol ? 1 : 0; f.luz.intensity = 0; f.f.material.emissiveIntensity = st.farol ? 4 : 1; }
     }
   }
@@ -787,6 +818,8 @@ window.draw = (s) => {
     u.pernas.forEach((p, k) => p.rotation.x = Math.sin(f + (k === 0 || k === 3 ? 0 : Math.PI)) * 0.5 * a);
   });
   pedagio.visible = !!s.pedagio; if (s.pedagio) pedagio.position.set(0, 0, s.pedagio.z);
+  pedras.forEach(p => p.visible = false);
+  (s.pedras || []).forEach((st, i) => { const p = pedraPool(i); p.visible = true; p.position.set(st.x, st.y, st.z); p.rotation.set(st.r || 0, (st.r || 0) * 1.3, 0); p.scale.setScalar(st.esc || 1); });
   posto.visible = !!s.posto; if (s.posto) { posto.position.set(s.posto.x ?? 15.2, 0, s.posto.z); posto.userData.luz.intensity = s.noite ? 260 : 0; }
   {
     const n = !!s.noite;
