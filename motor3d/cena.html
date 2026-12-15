@@ -6,6 +6,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { OutlineEffect } from 'three/addons/effects/OutlineEffect.js';
 
 const _q = new URLSearchParams(location.search);
 const W = +(_q.get("w") || 1080), H = +(_q.get("h") || 1920);
@@ -35,6 +36,12 @@ Object.assign(sol.shadow.camera, { left: -30, right: 30, top: 45, bottom: -45, n
 sol.shadow.bias = -0.0004;
 sol.shadow.normalBias = 0.03;
 scene.add(sol, sol.target);
+
+// ---- look v2 (opcional): céu em degradê, sol quente, contorno de desenho
+const CEU2 = (() => { const cv = document.createElement('canvas'); cv.width = 4; cv.height = 512; const x = cv.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, '#3f8fe0'); g.addColorStop(0.42, '#8cc8f5'); g.addColorStop(0.5, '#ffe7c2'); g.addColorStop(1, '#ffd9a8');
+  x.fillStyle = g; x.fillRect(0, 0, 4, 512); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const contorno = new OutlineEffect(renderer, { defaultThickness: 0.009, defaultColor: [0.02, 0.015, 0.01], defaultAlpha: 1 });
 
 const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, metalness: 0.0, ...o });
 const box = (w, h, d, m, r = 0.12) => {
@@ -242,6 +249,7 @@ function fazCarro(cor, conv = false) {
     const cabG = new THREE.Group(); cabG.position.set(0, 0.75, -0.03); mot.add(cabG);
     const cabeca = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), mat('#d9a066')); cabeca.castShadow = true; cabG.add(cabeca);
     const cabelo = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat('#2b1d14')); cabelo.position.set(0, 0.04, 0.03); cabG.add(cabelo);
+    const rosto = new THREE.Mesh(new THREE.SphereGeometry(0.204, 24, 16, Math.PI * 1.5 - 0.95, 1.9, Math.PI / 2 - 0.85, 1.7), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false })); rosto.visible = false; rosto.userData.outlineParameters = { visible: false }; cabG.add(rosto);
     const bracos = [];
     for (const sx of [-1, 1]) {
       const piv = new THREE.Group(); piv.position.set(sx * 0.27, 0.5, 0); mot.add(piv);
@@ -253,7 +261,7 @@ function fazCarro(cor, conv = false) {
     const portaPiv = new THREE.Group(); portaPiv.position.set(-0.95, 0, -0.42); g.add(portaPiv);
     const porta = box(0.08, 0.56, 1.2, mat(cor, { roughness: 0.45, metalness: 0.1 }), 0.04); porta.position.set(0, 0.8, 0.6); porta.castShadow = true; portaPiv.add(porta);
     const mac = box(0.04, 0.05, 0.18, mat('#2b2d31'), 0.01); mac.position.set(-0.06, 0.95, 1.0); portaPiv.add(mac);
-    g.userData.mot = { mot, cabG, bracos, portaPiv };
+    g.userData.mot = { mot, cabG, bracos, portaPiv, rosto };
     const volante = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.035, 6, 16), mat('#222')); volante.position.set(-0.4, 1.45, -0.35); volante.rotation.x = -1.1; g.add(volante);
   }
   const pb = box(1.5, 0.5, 0.08, VIDRO, 0.03); pb.position.set(0, 1.32, -0.84); pb.rotation.x = -0.45; g.add(pb);
@@ -770,6 +778,28 @@ function fazAmbulancia() {
 const ambulancia = fazAmbulancia(); ambulancia.visible = false; scene.add(ambulancia);
 
 // ---------------------------------------------------------------- API: desenha um estado
+const _caras = {};
+function texCara(k) {
+  if (_caras[k]) return _caras[k];
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512; const x = cv.getContext('2d');
+  x.translate(256, 250); x.scale(1.9, 1.9); x.translate(-256, -262);
+  x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#1b130e'; x.fillStyle = '#1b130e';
+  const olho = (cx, cy, r, aberto) => {
+    if (!aberto) { x.lineWidth = 16; x.beginPath(); x.moveTo(cx - r, cy); x.lineTo(cx + r, cy); x.stroke(); return; }
+    x.fillStyle = '#fff'; x.beginPath(); x.ellipse(cx, cy, r, r * 1.15, 0, 0, 7); x.fill(); x.lineWidth = 9; x.stroke();
+    x.fillStyle = '#1b130e'; x.beginPath(); x.arc(cx, cy + 4, r * 0.5, 0, 7); x.fill();
+  };
+  const sob = (cx, cy, ang) => { x.lineWidth = 15; x.beginPath(); x.moveTo(cx - 34, cy + ang); x.lineTo(cx + 34, cy - ang); x.stroke(); };
+  const L = 196, R = 316, Y = 250;
+  if (k === 'susto') { sob(L, Y - 70, 0); sob(R, Y - 70, 0); olho(L, Y, 34, 1); olho(R, Y, 34, 1); x.beginPath(); x.ellipse(256, Y + 105, 30, 40, 0, 0, 7); x.fill(); }
+  else if (k === 'bravo') { sob(L, Y - 52, -16); sob(R, Y - 52, 16); olho(L, Y, 24, 1); olho(R, Y, 24, 1); x.lineWidth = 14; x.beginPath(); x.arc(256, Y + 135, 42, 1.15 * Math.PI, 1.85 * Math.PI); x.stroke(); }
+  else if (k === 'feliz') { x.lineWidth = 15; for (const cx of [L, R]) { x.beginPath(); x.arc(cx, Y + 12, 28, 1.1 * Math.PI, 1.9 * Math.PI); x.stroke(); } x.beginPath(); x.arc(256, Y + 70, 52, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke(); }
+  else if (k === 'sono') { olho(L, Y, 30, 0); olho(R, Y, 30, 0); x.lineWidth = 12; x.beginPath(); x.moveTo(236, Y + 100); x.lineTo(276, Y + 100); x.stroke(); }
+  else if (k === 'nervoso') { sob(L, Y - 60, 10); sob(R, Y - 60, -10); olho(L, Y, 30, 1); olho(R, Y, 30, 1); x.lineWidth = 12; x.beginPath(); for (let i = 0; i <= 6; i++) x.lineTo(206 + i * 17, Y + 110 + (i % 2 ? 12 : -12)); x.stroke();
+    x.fillStyle = '#7cc8ff'; x.beginPath(); x.ellipse(360, Y - 70, 14, 22, 0, 0, 7); x.fill(); }
+  else { sob(L, Y - 58, 0); sob(R, Y - 58, 0); olho(L, Y, 26, 1); olho(R, Y, 26, 1); x.lineWidth = 13; x.beginPath(); x.arc(256, Y + 80, 38, 0.2 * Math.PI, 0.8 * Math.PI); x.stroke(); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; return (_caras[k] = t);
+}
 window.draw = (s) => {
   // s: {car:{x,z,pisca,on}, truck:{x,z,pisca,on,farol}, onc:{x,z}|null, cam:{x,y,z,lx,ly,lz}}
   carro.visible = !!s.car && !s.car.conv; carroConv.visible = !!s.car && !!s.car.conv;
@@ -783,6 +813,7 @@ window.draw = (s) => {
     if (um) {
       const gira = s.car.gira || 0, al = s.car.alcance || 0;
       um.portaPiv.rotation.y = -(s.car.porta || 0);
+      um.rosto.visible = !!s.car.cara; if (s.car.cara) { const tx = texCara(s.car.cara); if (um.rosto.material.map !== tx) { um.rosto.material.map = tx; um.rosto.material.needsUpdate = true; } }
       um.mot.rotation.y = gira; um.cabG.rotation.y = gira * 0.9; um.cabG.rotation.x = -(s.car.cabeca || 0); um.cabG.rotation.z = s.car.cabecaZ || 0;
       um.bracos[0].rotation.set(-0.75 + 0.4 * al, 0, 0);                       // esquerdo
       um.bracos[1].rotation.set(-0.75 + 0.55 * al, 1.25 * al, 0);              // direito cruza pro lado da porta
@@ -823,11 +854,16 @@ window.draw = (s) => {
   posto.visible = !!s.posto; if (s.posto) { posto.position.set(s.posto.x ?? 15.2, 0, s.posto.z); posto.userData.luz.intensity = s.noite ? 260 : 0; }
   {
     const n = !!s.noite;
-    scene.background.set(n ? '#0a1124' : '#9fd8ff'); scene.fog.color.set(n ? '#0a1124' : '#9fd8ff');
+    CEU.set(n ? '#0a1124' : '#9fd8ff'); scene.fog.color.set(n ? '#0a1124' : '#9fd8ff');
     scene.fog.near = n ? 25 : 70; scene.fog.far = n ? 120 : 190;
     hemi.intensity = n ? 0.75 : 1.15; hemi.color.set(n ? '#6d82c4' : '#dff3ff'); hemi.groundColor.set(n ? '#1b2a1a' : '#5c8a3c');
     sol.intensity = n ? 1.1 : 2.6; sol.color.set(n ? '#9fb4ff' : '#fff2dc');
   }
+  const v2 = s.look === 'v2' && !s.noite;
+  scene.background = v2 ? CEU2 : CEU;
+  if (v2) { scene.fog.color.set('#ffe2bd'); scene.fog.near = 60; scene.fog.far = 210;
+    hemi.color.set('#d6ebff'); hemi.groundColor.set('#7d8a5a'); hemi.intensity = 1.25; sol.color.set('#ffdcaa'); sol.intensity = 2.9; }
+  renderer.toneMappingExposure = v2 ? 1.12 : 1.05;
   moto.visible = !!s.moto; if (s.moto) { moto.position.set(s.moto.x, 0, s.moto.z); moto.rotation.set(0, s.moto.yaw || 0, s.moto.roll || 0); }
   placa.visible = !!s.placa; if (s.placa) placa.position.set(s.placa.x, 0, s.placa.z);
   fimFaixa.visible = !!s.fimFaixa; if (s.fimFaixa) fimFaixa.position.set(0, 0, s.fimFaixa.z);
@@ -906,9 +942,10 @@ window.draw = (s) => {
   blocosR.forEach((b, i) => b.position.z = base + (i - 1) * COMPR);
   camera.position.set(s.cam.x, s.cam.y, s.cam.z);
   camera.lookAt(s.cam.lx, s.cam.ly, s.cam.lz);
-  sol.position.set(s.cam.x + 25, 45, s.cam.z - 10);
+  if (v2) sol.position.set(s.cam.x - 40, 42, s.cam.z + 6);
+  else sol.position.set(s.cam.x + 25, 45, s.cam.z - 10);
   sol.target.position.set(s.cam.x, 0, s.cam.z - 22);
-  renderer.render(scene, camera);
+  if (s.contorno) contorno.render(scene, camera); else renderer.render(scene, camera);
   window.ultimaProj = (s.proj || []).map(p => {
     const v = new THREE.Vector3(p[0], p[1], p[2]).project(camera);
     return [Math.round((v.x + 1) / 2 * W), Math.round((1 - v.y) / 2 * H), v.z < 1 ? 1 : 0];
