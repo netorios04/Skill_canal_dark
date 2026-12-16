@@ -230,6 +230,21 @@ function roda(r = 0.38, w = 0.3) {
 }
 const VIDRO = mat('#9fd3f0', { roughness: 0.15, metalness: 0.3, emissive: '#1d3d55', emissiveIntensity: 0.25 });
 
+function texPlacaBR() {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 174; const x = cv.getContext('2d');
+  x.fillStyle = '#f4f4f2'; x.fillRect(0, 0, 512, 174); x.fillStyle = '#1f4fbf'; x.fillRect(0, 0, 512, 38);
+  x.fillStyle = '#fff'; x.font = 'bold 28px sans-serif'; x.textAlign = 'center'; x.fillText('BRASIL', 256, 29);
+  x.fillStyle = '#111'; x.font = 'bold 112px sans-serif'; x.fillText('SEG2E26', 256, 152);
+  x.strokeStyle = '#111'; x.lineWidth = 8; x.strokeRect(4, 4, 504, 166);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function texSujeira() {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 196; const x = cv.getContext('2d');
+  let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 90; i++) { x.fillStyle = `rgba(${95 + r() * 40},${66 + r() * 25},${38 + r() * 15},${0.55 + r() * 0.4})`; x.beginPath(); x.ellipse(r() * 512, 40 + r() * 156, 20 + r() * 60, 10 + r() * 34, r() * 3, 0, 7); x.fill(); }
+  for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(80,55,30,${0.5 + r() * 0.5})`; x.beginPath(); x.arc(r() * 512, r() * 196, 2 + r() * 7, 0, 7); x.fill(); }
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 function fazCarro(cor, conv = false) {
   const g = new THREE.Group();
   const corpo = box(1.85, 0.75, 4.3, mat(cor, { roughness: 0.45, metalness: 0.1 }), 0.3); corpo.position.y = 0.72; g.add(corpo);
@@ -274,6 +289,13 @@ function fazCarro(cor, conv = false) {
     luz.target.position.set(s * 0.5, 0, -32); g.add(luz, luz.target); (g.userData.spots = g.userData.spots || []).push(luz);
     const l = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.06), mat('#c11', { emissive: '#f11', emissiveIntensity: 0.8 })); l.position.set(s * 0.62, 0.9, 2.16); g.add(l);
     { const fr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('#ff2a2a'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); fr.scale.set(2.4, 2.4, 1); l.add(fr); (g.userData.freioSp = g.userData.freioSp || []).push({ fr, m: l.material }); }
+  }
+  {
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.19), new THREE.MeshStandardMaterial({ map: texPlacaBR(), roughness: 0.5 }));
+    pl.position.set(0, 0.6, 2.175); g.add(pl);
+    const suj = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.23), new THREE.MeshStandardMaterial({ map: texSujeira(), transparent: true, opacity: 0, depthWrite: false, roughness: 1 }));
+    suj.position.set(0, 0.6, 2.18); suj.userData.outlineParameters = { visible: false }; g.add(suj);
+    g.userData.placaSuja = suj;
   }
   g.userData.pisca = {};
   g.userData.farolSp = g.userData.farolSp || [];
@@ -346,6 +368,54 @@ const cruz4 = mundoCruz(true); scene.add(cruz4);
 const carro = fazCarro('#e23a3a'); scene.add(carro);
 const caminhao = fazCaminhao(); scene.add(caminhao);
 const carroConv = fazCarro('#e23a3a', true); carroConv.visible = false; scene.add(carroConv);
+{ // fone de ouvido na cabeça do motorista
+  const um = carroConv.userData.mot, fg = new THREE.Group(); fg.visible = false; um.cabG.add(fg);
+  const arco = new THREE.Mesh(new THREE.TorusGeometry(0.225, 0.03, 8, 24, Math.PI), mat('#1d1f23')); arco.position.y = 0.02; arco.rotation.z = 0; fg.add(arco);
+  for (const sx of [-1, 1]) { const cp = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.07, 16), mat('#e23a3a', { roughness: 0.4 })); cp.rotation.z = Math.PI / 2; cp.position.set(sx * 0.225, 0.0, 0); fg.add(cp); }
+  um.fone = fg;
+}
+function fazCao() {   // cachorrinho caramelo, frente em -z, origem embaixo do corpo
+  const g = new THREE.Group(), pelo = mat('#c98a45'), esc = mat('#3a2414');
+  const corpo = box(0.26, 0.2, 0.4, pelo, 0.08); corpo.position.y = 0.16; g.add(corpo);
+  const cab = box(0.22, 0.2, 0.2, pelo, 0.07); cab.position.set(0, 0.33, -0.24); g.add(cab);
+  const foc = box(0.12, 0.09, 0.1, mat('#e0b07a'), 0.03); foc.position.set(0, 0.29, -0.36); g.add(foc);
+  const nar = box(0.05, 0.04, 0.03, esc, 0.01); nar.position.set(0, 0.32, -0.415); g.add(nar);
+  for (const sx of [-1, 1]) {
+    const ore = box(0.06, 0.12, 0.05, mat('#8a5528'), 0.02); ore.position.set(sx * 0.1, 0.42, -0.22); ore.rotation.z = sx * 0.4; g.add(ore);
+    const olho = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), esc); olho.position.set(sx * 0.055, 0.36, -0.345); g.add(olho);
+    for (const z of [-0.13, 0.13]) { const p = box(0.06, 0.12, 0.06, pelo, 0.02); p.position.set(sx * 0.08, 0.04, z); g.add(p); }
+  }
+  const rabo = box(0.04, 0.04, 0.16, pelo, 0.015); rabo.position.set(0, 0.26, 0.24); rabo.rotation.x = 0.6; g.add(rabo); g.userData.rabo = rabo;
+  return g;
+}
+const cao = fazCao(); cao.visible = false; scene.add(cao);
+// pés + pedais (diorama isolado embaixo do chão: x=0, y=-60, z=0)
+const pedaleira = (() => {
+  const g = new THREE.Group(); g.position.set(0, -60, 0);
+  const caixa = new THREE.Mesh(new THREE.BoxGeometry(3, 2.2, 3.4), mat('#8a7f74', { side: THREE.BackSide })); caixa.position.set(0, 1.0, 0); caixa.userData.outlineParameters = { visible: false }; g.add(caixa);
+  const tapete = box(1.4, 0.04, 1.6, mat('#1b1b1d'), 0.02); tapete.position.set(0, 0.02, 0); g.add(tapete);
+  const parede = box(1.6, 0.9, 0.08, mat('#6d655e'), 0.03); parede.position.set(0, 0.45, -0.95); parede.rotation.x = -0.5; g.add(parede);
+  const pedal = (w, x) => { const p = new THREE.Group(); const b = box(w, 0.06, 0.26, mat('#55595f', { metalness: 0.5, roughness: 0.4 }), 0.02); b.position.set(0, 0, 0); p.add(b);
+    const h = box(0.04, 0.04, 0.4, mat('#2b2d31'), 0.01); h.position.set(0, 0.12, -0.18); h.rotation.x = 0.7; p.add(h); p.position.set(x, 0.32, -0.5); p.rotation.x = 0.55; g.add(p); return p; };
+  const freio = pedal(0.26, -0.12), acel = pedal(0.12, 0.22);
+  const perna = new THREE.Group(); g.add(perna);
+  const canela = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.065, 0.75, 12), mat('#d9a066')); canela.position.set(0, 0.42, 0.45); canela.rotation.x = 0.55; perna.add(canela);
+  const bermuda = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.12, 0.4, 12), mat('#2f5fa8')); bermuda.position.set(0, 0.86, 0.75); bermuda.rotation.x = 0.55; perna.add(bermuda);
+  const pe = new THREE.Group(); pe.position.set(0, 0.12, 0.2); perna.add(pe);
+  const peM = box(0.12, 0.07, 0.3, mat('#d9a066'), 0.03); peM.position.set(0, 0.0, -0.12); pe.add(peM);
+  const chin = new THREE.Group(); g.add(chin);
+  const sola = box(0.14, 0.025, 0.34, mat('#1fa8e0'), 0.01); chin.add(sola);
+  const tira = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.012, 6, 16, Math.PI), mat('#f4f4f4')); tira.rotation.y = Math.PI / 2; tira.position.set(0, 0.0, -0.05); chin.add(tira);
+  const lp = new THREE.PointLight('#fff1dd', 6, 6, 1.2); lp.position.set(0.8, 1.6, 0.9); g.add(lp);
+  g.userData = { freio, acel, perna, pe, chin };
+  return g;
+})(); pedaleira.visible = false; scene.add(pedaleira);
+// poça + respingos
+const poca = new THREE.Mesh(new THREE.CircleGeometry(1, 28), new THREE.MeshStandardMaterial({ color: '#8cc4ea', emissive: '#3d7fb0', emissiveIntensity: 0.35, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.9 }));
+poca.rotation.x = -Math.PI / 2; poca.visible = false; poca.userData.outlineParameters = { visible: false }; scene.add(poca);
+const gotaM = new THREE.MeshStandardMaterial({ color: '#9fd3f5', roughness: 0.1, transparent: true, opacity: 0.85 });
+const gotas = [];
+function gotaPool(i) { while (gotas.length <= i) { const p = new THREE.Mesh(new THREE.IcosahedronGeometry(0.09, 0), gotaM); p.userData.outlineParameters = { visible: false }; p.visible = false; scene.add(p); gotas.push(p); } return gotas[i]; }
 const caminhoes = { azul: fazCaminhao('#1d4ed8', '#3b82f6', '#1e3a8a'), amarelo: fazCaminhao('#ca8a04', '#facc15', '#a16207') };
 Object.values(caminhoes).forEach(c => { c.visible = false; scene.add(c); });
 
@@ -813,12 +883,35 @@ window.draw = (s) => {
     if (um) {
       const gira = s.car.gira || 0, al = s.car.alcance || 0;
       um.portaPiv.rotation.y = -(s.car.porta || 0);
+      if (um.fone) um.fone.visible = !!s.car.fone;
       um.rosto.visible = !!s.car.cara; if (s.car.cara) { const tx = texCara(s.car.cara); if (um.rosto.material.map !== tx) { um.rosto.material.map = tx; um.rosto.material.needsUpdate = true; } }
       um.mot.rotation.y = gira; um.cabG.rotation.y = gira * 0.9; um.cabG.rotation.x = -(s.car.cabeca || 0); um.cabG.rotation.z = s.car.cabecaZ || 0;
       um.bracos[0].rotation.set(-0.75 + 0.4 * al, 0, 0);                       // esquerdo
       um.bracos[1].rotation.set(-0.75 + 0.55 * al, 1.25 * al, 0);              // direito cruza pro lado da porta
+      { const bf = s.car.bracoFora || 0; if (bf > 0) { const b = um.bracos[0]; b.rotation.order = 'ZYX'; b.rotation.set(-0.75 * (1 - bf), 1.45 * bf, 0.5 * bf); } else um.bracos[0].rotation.order = 'XYZ'; }
     }
   }
+  for (const cc of [carro, carroConv]) if (cc.userData.placaSuja) cc.userData.placaSuja.material.opacity = (s.car && s.car.suja) || 0;
+  cao.visible = !!(s.car && s.car.cao);
+  if (cao.visible) {   // no colo do motorista; voa pra frente com k = voa (0..1)
+    const c = s.car.conv ? carroConv : carro, v = s.car.cao.voa || 0;
+    const bq = s.car.cao.banco ? [0.4, 1.23, 1.15] : [-0.4, 1.42, 0.0];
+    const p = new THREE.Vector3(bq[0], bq[1] + 0.5 * Math.sin(Math.PI * v), bq[2] - 1.05 * v).applyMatrix4(c.matrixWorld.copy(c.matrix.compose(c.position, c.quaternion, c.scale)));
+    cao.position.copy(p); cao.rotation.set(-1.2 * v, (s.car.yaw || 0) + (s.car.cao.yaw || 0), 0.4 * v);
+    cao.userData.rabo.rotation.y = Math.sin((s.car.cao.fase || 0) * 14) * 0.6;
+  }
+  pedaleira.visible = !!s.pes;
+  if (s.pes) {
+    const u = pedaleira.userData, p = s.pes;
+    u.perna.position.set(p.x ?? 0.22, 0.25 + 0.12 * (p.levanta || 0), -0.55); u.pe.rotation.x = -0.25 - 0.3 * (p.pisa || 0);
+    u.acel.rotation.x = 0.55 - 0.25 * (p.pisaAcel || 0); u.freio.rotation.x = 0.55 - 0.25 * (p.pisaFreio || 0);
+    const e = p.escorrega || 0, px = u.perna.position.x;
+    u.chin.position.set(px + (-0.12 - px) * e, 0.33 - 0.27 * e + 0.12 * (p.levanta || 0) * (1 - e), -0.47 - 0.12 * e);
+    u.chin.rotation.set(-0.25 * (1 - e) + 0.3 * e, 0.9 * e, 0.3 * e);
+  }
+  poca.visible = !!s.poca; if (s.poca) { poca.position.set(s.poca.x, 0.05, s.poca.z); poca.scale.set(s.poca.rx || 1.2, s.poca.rz || 2.2, 1); }
+  gotas.forEach(g => g.visible = false);
+  (s.gotas || []).forEach((st, i) => { const g = gotaPool(i); g.visible = true; g.position.set(st.x, st.y, st.z); g.scale.setScalar(st.esc || 1); });
   for (const k in caminhoes) {
     const st = (s.trucks || {})[k], c = caminhoes[k];
     c.visible = !!st;

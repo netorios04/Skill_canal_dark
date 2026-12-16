@@ -194,3 +194,13 @@ def vidro_trinca(d=0.5):
     bate = np.sin(2 * np.pi * 220 * t) * np.exp(-35 * t) * 0.5
     s = estalo + trinca + bate
     return s / (np.max(np.abs(s)) + 1e-9) * 0.9
+
+
+def splash(d=0.7):
+    """respingo d'água: ruído filtrado com ataque rápido e cauda borbulhante"""
+    n = _ruido(d)
+    x = _bp(n, 500, 4500) * _env(len(n), 0.004, 5.5)
+    t = _t(d)
+    bolhas = np.sin(2 * np.pi * (900 + 500 * np.sin(2 * np.pi * 13 * t)) * t) * np.exp(-t * 7) * 0.25
+    y = x + bolhas[:len(x)]
+    return y / (np.abs(y).max() + 1e-9) * 0.9
