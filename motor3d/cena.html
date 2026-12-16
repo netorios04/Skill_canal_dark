@@ -52,7 +52,9 @@ const box = (w, h, d, m, r = 0.12) => {
 // ---------------------------------------------------------------- mundo (pedaço repetível)
 const COMPR = 240;                      // comprimento de um bloco de estrada
 const LANE = 3.6;
-function bloco(dupla = false, cerca = false) {
+const HD = 0.2;                         // mundo 'degrau': altura do asfalto sobre o acostamento
+function bloco(dupla = false, cerca = false, deg = false) {
+  const Y0 = deg ? HD : 0;
   const g = new THREE.Group();
   const grama = new THREE.Mesh(new THREE.PlaneGeometry(220, COMPR), mat('#86c86a'));
   grama.rotation.x = -Math.PI / 2; grama.receiveShadow = true; g.add(grama);
@@ -63,17 +65,26 @@ function bloco(dupla = false, cerca = false) {
       f.rotation.x = -Math.PI / 2; f.position.set(s * 57, 0.01, z); f.receiveShadow = true; g.add(f);
     }
   }
-  const acost = new THREE.Mesh(new THREE.PlaneGeometry(LANE * 2 + 3.2, COMPR), mat('#a7a49b'));
+  const acost = new THREE.Mesh(new THREE.PlaneGeometry(LANE * 2 + (deg ? 6 : 3.2), COMPR), mat(deg ? '#b8956a' : '#a7a49b'));
   acost.rotation.x = -Math.PI / 2; acost.position.y = 0.02; acost.receiveShadow = true; g.add(acost);
-  const asf = new THREE.Mesh(new THREE.PlaneGeometry(LANE * 2, COMPR), mat('#4b4f58', { roughness: 0.95 }));
-  asf.rotation.x = -Math.PI / 2; asf.position.y = 0.03; asf.receiveShadow = true; g.add(asf);
+  if (deg) {                            // asfalto é uma laje: a beirada vira um degrau de HD pro acostamento de terra
+    const laje = new THREE.Mesh(new THREE.BoxGeometry(LANE * 2, HD, COMPR), [mat('#2d3036'), mat('#2d3036'), mat('#4b4f58', { roughness: 0.95 }), mat('#4b4f58'), mat('#4b4f58'), mat('#4b4f58')]);
+    laje.position.y = HD / 2; laje.receiveShadow = true; laje.castShadow = true; g.add(laje);
+    for (let i = 0; i < 70; i++) {      // pedrinhas e marcas no acostamento de terra
+      const r = new THREE.Mesh(new THREE.PlaneGeometry(0.5 + (i % 3) * 0.3, 0.9), mat(i % 2 ? '#a5835b' : '#c9a77a'));
+      r.rotation.x = -Math.PI / 2; r.position.set((i % 2 ? 1 : -1) * (LANE + 0.6 + (i * 0.37) % 2.0), 0.025, -COMPR / 2 + (i * 53) % COMPR); g.add(r);
+    }
+  } else {
+    const asf = new THREE.Mesh(new THREE.PlaneGeometry(LANE * 2, COMPR), mat('#4b4f58', { roughness: 0.95 }));
+    asf.rotation.x = -Math.PI / 2; asf.position.y = 0.03; asf.receiveShadow = true; g.add(asf);
+  }
   for (const s of [-1, 1]) {
     const l = new THREE.Mesh(new THREE.PlaneGeometry(0.18, COMPR), mat('#f2f2ee'));
-    l.rotation.x = -Math.PI / 2; l.position.set(s * (LANE - 0.25), 0.04, 0); g.add(l);
+    l.rotation.x = -Math.PI / 2; l.position.set(s * (LANE - 0.25), Y0 + 0.01 + (deg ? 0 : 0.03), 0); g.add(l);
   }
   for (let z = -COMPR / 2; z < COMPR / 2; z += 9) {
     const d = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 4.5), dupla ? mat('#f2f2ee') : mat('#ffc61a', { emissive: '#3a2a00' }));
-    d.rotation.x = -Math.PI / 2; d.position.set(0, 0.045, z); g.add(d);
+    d.rotation.x = -Math.PI / 2; d.position.set(0, Y0 + 0.015 + (deg ? 0 : 0.03), z); g.add(d);
   }
   if (dupla) {
     // acostamento largo à direita (asfalto mais claro) e mureta de concreto à esquerda
@@ -125,6 +136,8 @@ const blocosD = [bloco(true), bloco(true), bloco(true)];
 const blocosR = [bloco(false, true), bloco(false, true), bloco(false, true)];
 blocosR.forEach(b => { b.visible = false; scene.add(b); });
 blocosD.forEach(b => { b.visible = false; scene.add(b); });
+const blocosG = [bloco(false, false, true), bloco(false, false, true), bloco(false, false, true)];
+blocosG.forEach(b => { b.visible = false; scene.add(b); });
 
 
 // ---------------------------------------------------------------- mundo 2: cruzamento urbano (estático)
@@ -875,7 +888,7 @@ window.draw = (s) => {
   carro.visible = !!s.car && !s.car.conv; carroConv.visible = !!s.car && !!s.car.conv;
   if (s.car) {
     const c = s.car.conv ? carroConv : carro;
-    c.position.set(s.car.x, 0, s.car.z); c.rotation.y = s.car.yaw || 0; setPisca(c, s.car.pisca, s.car.on);
+    c.position.set(s.car.x, s.car.y || 0, s.car.z); c.rotation.set(s.car.pitch || 0, s.car.yaw || 0, s.car.roll || 0); setPisca(c, s.car.pisca, s.car.on);
     for (const sp of c.userData.farolSp) sp.material.opacity = s.car.farol && !s.cam.pov ? 1 : 0;
     for (const l of c.userData.spots || []) l.intensity = s.car.farol && s.noite ? (s.cam.pov ? 110 : 200) : 0;
     for (const q of c.userData.freioSp || []) { q.fr.material.opacity = s.car.freio ? 1 : 0; q.m.emissiveIntensity = s.car.freio ? 4 : 0.8; }
@@ -916,7 +929,7 @@ window.draw = (s) => {
     const st = (s.trucks || {})[k], c = caminhoes[k];
     c.visible = !!st;
     if (st) {
-      c.position.set(st.x, 0, st.z); c.rotation.y = st.yaw || 0; setPisca(c, st.pisca, st.on);
+      c.position.set(st.x, st.y || 0, st.z); c.rotation.y = st.yaw || 0; setPisca(c, st.pisca, st.on);
       if (c.userData.lona) c.userData.lona.visible = !!st.lona;
       for (const f of c.userData.farois) { f.sp.material.opacity = st.farol ? 1 : 0; f.luz.intensity = 0; f.f.material.emissiveIntensity = st.farol ? 4 : 1; }
     }
@@ -930,7 +943,7 @@ window.draw = (s) => {
 
   pool.forEach(c => c.visible = false);
   (s.cars || []).forEach((st, i) => {
-    const c = carroPool(i); c.visible = true; c.position.set(st.x, 0, st.z); c.rotation.y = st.yaw || 0;
+    const c = carroPool(i); c.visible = true; c.position.set(st.x, st.y || 0, st.z); c.rotation.set(0, st.yaw || 0, st.roll || 0);
     setPisca(c, st.pisca, st.on); for (const sp of c.userData.farolSp) sp.material.opacity = 0;
     for (const q of c.userData.freioSp || []) { q.fr.material.opacity = st.freio ? 1 : 0; q.m.emissiveIntensity = st.freio ? 4 : 0.8; }
   });
@@ -971,7 +984,7 @@ window.draw = (s) => {
   }
   const mundo2 = s.mundo === 'cruz', mav = s.mundo === 'av';
   const m4 = s.mundo === 'cruz4';
-  cruz.visible = mundo2; cruz4.visible = m4; avenida.visible = mav; const rural = s.mundo === 'rural'; blocos.forEach(b => b.visible = !mundo2 && !dupla && !mav && !m4 && !rural); blocosR.forEach(b => b.visible = rural); blocosD.forEach(b => b.visible = dupla);
+  cruz.visible = mundo2; cruz4.visible = m4; avenida.visible = mav; const rural = s.mundo === 'rural', mdeg = s.mundo === 'degrau'; blocos.forEach(b => b.visible = !mundo2 && !dupla && !mav && !m4 && !rural && !mdeg); blocosG.forEach(b => b.visible = mdeg); blocosR.forEach(b => b.visible = rural); blocosD.forEach(b => b.visible = dupla);
   peds.forEach(p => p.visible = false);
   (s.peds || []).forEach((st, i) => {
     const p = pedPool(i), u = p.userData, a = st.anda ?? 0, f = st.fase ?? 0, k = st.susto ?? 0;
@@ -1033,6 +1046,7 @@ window.draw = (s) => {
     t.visible = !(s.posto && t.position.x > 5 && t.position.x < 30 && Math.abs(b.position.z + t.position.z - s.posto.z) < 38);
   }
   blocosR.forEach((b, i) => b.position.z = base + (i - 1) * COMPR);
+  blocosG.forEach((b, i) => b.position.z = base + (i - 1) * COMPR);
   camera.position.set(s.cam.x, s.cam.y, s.cam.z);
   camera.lookAt(s.cam.lx, s.cam.ly, s.cam.lz);
   if (v2) sol.position.set(s.cam.x - 40, 42, s.cam.z + 6);
