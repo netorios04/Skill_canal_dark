@@ -58,8 +58,21 @@ def jit(t, amp):
     return amp * (math.sin(t * 47) + 0.6 * math.sin(t * 83 + 1.3) + 0.4 * math.sin(t * 131 + 0.4))
 
 
+def surto(t):
+    """a tremedeira só aparece em surtos curtos (roda caindo, "treme todo", raspando no degrau); fora deles, parado"""
+    jan = [(0.25, 0.85), (M["degrau"] - 0.05, M["degrau"] + 0.5), (M["treme"] - 0.15, M["treme"] + 0.85),
+           (TY, TY + 0.5), (TS - 0.35, TS)]
+    e = 0.0
+    for a, b in jan:
+        if a <= t < b:
+            u = (t - a) / (b - a)
+            e = max(e, min(1.0, u / 0.15, (1 - u) / 0.3))
+    return e
+
+
 def caido(t, x, k, treme=1.0, yaw=0.0):
     """carro com k (0..1) das rodas da direita caídas no acostamento"""
+    treme *= surto(t)
     return {"x": x, "y": HD - HD / 2 * k + 0.012 * jit(t, treme * k), "roll": ROLL * k + 0.018 * jit(t + 0.7, treme * k),
             "pitch": 0.006 * jit(t + 2.1, treme * k), "yaw": yaw}
 
