@@ -1179,6 +1179,39 @@ function mundoSerra() {
   return g;
 }
 const mSerra = mundoSerra(); mSerra.visible = false; scene.add(mSerra);
+// ---------------------------------------------------------------- posto (v30): cobertura, ilha de bombas no x = 0, loja; tampa do tanque no conversível
+function mundoPosto() {
+  const g = new THREE.Group(); let sd = 30; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  g.add(plano(400, 400, '#86c86a', 0, -0.02, 0));
+  g.add(plano(40, 60, '#cfccc4', 0, 0.01, 0));                                       // pátio de concreto
+  g.add(plano(400, 9, '#3d3f44', 0, 0.015, 34)); g.add(plano(400, 9, '#3d3f44', 0, 0.015, -34));   // ruas
+  for (let x = -22; x <= 22; x += 4) { const j = plano(0.08, 60, '#b9b6ae', x, 0.02, 0); g.add(j); }
+  const tetoG = new THREE.Group(); tetoG.position.y = 5.6; g.add(tetoG); g.userData.teto = tetoG;              // cobertura
+  const teto = box(16, 0.9, 22, mat('#f6f6f2'), 0.1); tetoG.add(teto);
+  const faixa = box(16.06, 0.32, 22.06, mat('#d93a3a'), 0.04); faixa.position.y = -0.1; tetoG.add(faixa);
+  for (const x of [-5, 5]) for (const z of [-7, 7]) { const pi = box(0.5, 5.6, 0.5, mat('#e6e6e0'), 0.05); pi.position.set(x, 2.8, z); g.add(pi); }
+  const ilha = box(1.3, 0.26, 12, mat('#d8d4ca'), 0.06); ilha.position.set(0, 0.13, 0); g.add(ilha);   // ilha
+  for (const z of [-3.2, 3.2]) {                                                       // bombas
+    const b = box(0.9, 1.9, 0.7, mat('#f4f4ef'), 0.08); b.position.set(0, 1.2, z); g.add(b);
+    const tp = box(0.94, 0.4, 0.74, mat('#d93a3a'), 0.05); tp.position.set(0, 2.1, z); g.add(tp);
+    for (const sx of [-1, 1]) {
+      const vis = box(0.04, 0.35, 0.45, mat('#1d2a35', { emissive: '#12324a', emissiveIntensity: 0.6 }), 0.01); vis.position.set(sx * 0.47, 1.6, z); g.add(vis);
+      const bico = box(0.08, 0.3, 0.12, mat('#2b2d31'), 0.02); bico.position.set(sx * 0.5, 1.05, z + 0.2); g.add(bico); } }
+  const loja = box(12, 4, 9, mat('#f1e3c6'), 0.1); loja.position.set(17, 2, -6); g.add(loja);
+  const vit = box(0.1, 2.2, 7, mat('#8fc7e8', { roughness: 0.2 }), 0.02); vit.position.set(10.95, 1.6, -6); g.add(vit);
+  const tl = box(12.2, 0.6, 9.2, mat('#d93a3a'), 0.05); tl.position.set(17, 4.2, -6); g.add(tl);
+  for (let i = 0; i < 40; i++) { const t = new THREE.Group(); const z = (r() - 0.5) * 140, x = (r() < 0.5 ? -1 : 1) * (26 + r() * 40);
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 1.8, 6), mat('#7a5233')); tr.position.y = 0.9; t.add(tr);
+    const cp = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4 + r(), 0), mat(['#3f9a4a', '#4fae4f', '#2f8a45'][i % 3], { flatShading: true })); cp.position.y = 2.8; t.add(cp);
+    t.position.set(x, 0, z); g.add(t); }
+  return g;
+}
+const mPosto = mundoPosto(); mPosto.visible = false; scene.add(mPosto);
+{ const tg = new THREE.Group(); tg.position.set(-0.985, 0.86, 1.15); carroConv.add(tg);                     // tampa do tanque (lado esquerdo, atrás)
+  const aro = box(0.03, 0.26, 0.3, mat('#2b2d31'), 0.02); tg.add(aro);
+  const piv = new THREE.Group(); piv.position.set(-0.02, 0, -0.15); tg.add(piv);
+  const tp = box(0.03, 0.24, 0.28, mat('#e23a3a', { roughness: 0.45 }), 0.02); tp.position.set(-0.01, 0, 0.14); piv.add(tp);
+  carroConv.userData.tampa = { tg, piv }; }
 
 // capota rígida + vidros laterais no conversível (pra cena da água) e cinto
 {
@@ -1361,7 +1394,7 @@ window.draw = (s) => {
   cruz.visible = mundo2; cruz4.visible = m4; avenida.visible = mav; const mon = s.mundo === 'onibus'; mOnibus.visible = mon;
   if (mon) { const u = mOnibus.userData, c = !!s.corredor; u.pintaD.material.color.set(c ? '#4b4f58' : '#b8463b'); u.pintaC.visible = c; u.corr.visible = c;
     u.letrD.forEach(m => m.visible = !c); u.letrC.forEach(m => m.visible = c); }
-  onibus.visible = !!s.onibus; if (s.onibus) { onibus.position.set(s.onibus.x, 0, s.onibus.z); onibus.rotation.y = s.onibus.yaw || 0; } const rural = s.mundo === 'rural', mdeg = s.mundo === 'degrau'; blocos.forEach(b => b.visible = !mundo2 && !dupla && !mav && !m4 && !rural && !mdeg && s.mundo !== 'onibus' && s.mundo !== 'bairro' && s.mundo !== 'rio' && s.mundo !== 'serra'); blocosG.forEach(b => b.visible = mdeg); blocosR.forEach(b => b.visible = rural); blocosD.forEach(b => b.visible = dupla);
+  onibus.visible = !!s.onibus; if (s.onibus) { onibus.position.set(s.onibus.x, 0, s.onibus.z); onibus.rotation.y = s.onibus.yaw || 0; } const rural = s.mundo === 'rural', mdeg = s.mundo === 'degrau'; blocos.forEach(b => b.visible = !mundo2 && !dupla && !mav && !m4 && !rural && !mdeg && s.mundo !== 'onibus' && s.mundo !== 'bairro' && s.mundo !== 'rio' && s.mundo !== 'serra' && s.mundo !== 'posto'); blocosG.forEach(b => b.visible = mdeg); blocosR.forEach(b => b.visible = rural); blocosD.forEach(b => b.visible = dupla);
   peds.forEach(p => p.visible = false);
   (s.peds || []).forEach((st, i) => {
     const p = pedPool(i), u = p.userData, a = st.anda ?? 0, f = st.fase ?? 0, k = st.susto ?? 0;
@@ -1432,6 +1465,9 @@ window.draw = (s) => {
     desenhaCabo(s); desenhaFaiscas(s); desenhaFogo(s);
     mRio.visible = s.mundo === 'rio';
     mSerra.visible = s.mundo === 'serra'; mSerra.rotation.x = -(s.serraInc || 0);
+    mPosto.visible = s.mundo === 'posto'; if (mPosto.visible) mPosto.userData.teto.visible = s.cam.y < 5.0;
+    { const ut = carroConv.userData.tampa, cc = s.car || {}; ut.tg.position.x = cc.tampaLado === 'dir' ? 0.985 : -0.985; ut.tg.rotation.y = cc.tampaLado === 'dir' ? Math.PI : 0;
+      ut.piv.rotation.y = -1.6 * (cc.tampa || 0); }
     { const ua = carroConv.userData.agua, cc = s.car || {};
       ua.cap.visible = !!cc.capota; ua.vidroE.position.y = 1.62 - 0.85 * (cc.vidro || 0); ua.vidroE.visible = (cc.vidro || 0) < 0.98;
       ua.cinto.visible = !!cc.cinto; ua.aguaD.visible = (cc.agua || 0) > 0.01;
