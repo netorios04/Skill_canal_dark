@@ -1153,6 +1153,32 @@ function mundoRio() {
   g.userData.agua = agua; g.visible = false; return g;
 }
 const mRio = mundoRio(); scene.add(mRio);
+// ---------------------------------------------------------------- serra (v29): estrada reta descendo (grupo inclinado por s.serraInc)
+function mundoSerra() {
+  const g = new THREE.Group(); let sd = 29; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const Z0 = 120, Z1 = -900, L = Z0 - Z1, ZM = (Z0 + Z1) / 2;
+  g.add(plano(7.4, L, '#3d3f44', 0, 0.02, ZM));                                   // asfalto
+  g.add(plano(1.6, L, '#8b8a80', -4.5, 0.03, ZM)); g.add(plano(1.6, L, '#8b8a80', 4.5, 0.03, ZM));   // acostamentinho
+  for (const x of [-0.12, 0.12]) g.add(plano(0.1, L, '#f4c430', x, 0.04, ZM));   // faixa dupla amarela (proibido ultrapassar)
+  for (const x of [-3.55, 3.55]) g.add(plano(0.14, L, '#f2f2f2', x, 0.04, ZM));
+  for (let z = Z0; z > Z1; z -= 4) {                                              // guard-rail do lado do abismo (+x)
+    const pt = box(0.12, 0.8, 0.12, mat('#9aa3ad'), 0.02); pt.position.set(5.35, 0.4, z); g.add(pt); }
+  const rail = box(0.08, 0.32, L, mat('#c9d1d9', { metalness: 0.4, roughness: 0.4 }), 0.02); rail.position.set(5.3, 0.66, ZM); g.add(rail);
+  const enc = box(14, 30, L, mat('#a08d6c', { flatShading: true }), 0); enc.position.set(-12.3, 15 - 0.6, ZM); g.add(enc);   // encosta (-x)
+  for (let i = 0; i < 120; i++) {                                                 // pedras e mato na encosta
+    const z = Z0 - r() * L, y = 0.5 + r() * 9;
+    const pe = new THREE.Mesh(new THREE.IcosahedronGeometry(0.8 + r() * 1.6, 0), mat(['#7d6e5a', '#6b8f4e', '#4f7f3f'][i % 3], { flatShading: true }));
+    pe.position.set(-5.4 - r() * 0.6, y, z); g.add(pe); }
+  const vale = plano(3000, 3000, '#6aa65a', 0, -16, ZM); g.add(vale);             // vale lá embaixo (+x)
+  for (let i = 0; i < 160; i++) {
+    const t = new THREE.Mesh(new THREE.ConeGeometry(2.5 + r() * 3, 7 + r() * 7, 6), mat(['#2f7a3f', '#3f8f4a', '#2a6a38'][i % 3], { flatShading: true }));
+    t.position.set(14 + r() * 160, -13, Z0 - r() * 1100); g.add(t); }
+  for (let i = 0; i < 9; i++) {                                                   // morros ao longe
+    const m = new THREE.Mesh(new THREE.ConeGeometry(90 + r() * 80, 120 + r() * 90, 7), mat(['#5f8f5a', '#6f9f66', '#557f52'][i % 3], { flatShading: true }));
+    m.position.set(120 + r() * 300, -20, Z1 - 100 + r() * 900); m.userData.outlineParameters = { visible: false }; g.add(m); }
+  return g;
+}
+const mSerra = mundoSerra(); mSerra.visible = false; scene.add(mSerra);
 
 // capota rígida + vidros laterais no conversível (pra cena da água) e cinto
 {
@@ -1335,7 +1361,7 @@ window.draw = (s) => {
   cruz.visible = mundo2; cruz4.visible = m4; avenida.visible = mav; const mon = s.mundo === 'onibus'; mOnibus.visible = mon;
   if (mon) { const u = mOnibus.userData, c = !!s.corredor; u.pintaD.material.color.set(c ? '#4b4f58' : '#b8463b'); u.pintaC.visible = c; u.corr.visible = c;
     u.letrD.forEach(m => m.visible = !c); u.letrC.forEach(m => m.visible = c); }
-  onibus.visible = !!s.onibus; if (s.onibus) { onibus.position.set(s.onibus.x, 0, s.onibus.z); onibus.rotation.y = s.onibus.yaw || 0; } const rural = s.mundo === 'rural', mdeg = s.mundo === 'degrau'; blocos.forEach(b => b.visible = !mundo2 && !dupla && !mav && !m4 && !rural && !mdeg && s.mundo !== 'onibus' && s.mundo !== 'bairro' && s.mundo !== 'rio'); blocosG.forEach(b => b.visible = mdeg); blocosR.forEach(b => b.visible = rural); blocosD.forEach(b => b.visible = dupla);
+  onibus.visible = !!s.onibus; if (s.onibus) { onibus.position.set(s.onibus.x, 0, s.onibus.z); onibus.rotation.y = s.onibus.yaw || 0; } const rural = s.mundo === 'rural', mdeg = s.mundo === 'degrau'; blocos.forEach(b => b.visible = !mundo2 && !dupla && !mav && !m4 && !rural && !mdeg && s.mundo !== 'onibus' && s.mundo !== 'bairro' && s.mundo !== 'rio' && s.mundo !== 'serra'); blocosG.forEach(b => b.visible = mdeg); blocosR.forEach(b => b.visible = rural); blocosD.forEach(b => b.visible = dupla);
   peds.forEach(p => p.visible = false);
   (s.peds || []).forEach((st, i) => {
     const p = pedPool(i), u = p.userData, a = st.anda ?? 0, f = st.fase ?? 0, k = st.susto ?? 0;
@@ -1405,6 +1431,7 @@ window.draw = (s) => {
     posteB.visible = !!s.posteB; if (s.posteB) { posteB.position.set(s.posteB.x, 0.18, s.posteB.z); posteB.rotation.y = s.posteB.yaw || 0; }
     desenhaCabo(s); desenhaFaiscas(s); desenhaFogo(s);
     mRio.visible = s.mundo === 'rio';
+    mSerra.visible = s.mundo === 'serra'; mSerra.rotation.x = -(s.serraInc || 0);
     { const ua = carroConv.userData.agua, cc = s.car || {};
       ua.cap.visible = !!cc.capota; ua.vidroE.position.y = 1.62 - 0.85 * (cc.vidro || 0); ua.vidroE.visible = (cc.vidro || 0) < 0.98;
       ua.cinto.visible = !!cc.cinto; ua.aguaD.visible = (cc.agua || 0) > 0.01;
