@@ -1156,7 +1156,7 @@ const mRio = mundoRio(); scene.add(mRio);
 // ---------------------------------------------------------------- serra (v29): estrada reta descendo (grupo inclinado por s.serraInc)
 function mundoSerra() {
   const g = new THREE.Group(); let sd = 29; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  const Z0 = 120, Z1 = -900, L = Z0 - Z1, ZM = (Z0 + Z1) / 2;
+  const Z0 = 120, Z1 = -1300, L = Z0 - Z1, ZM = (Z0 + Z1) / 2;
   g.add(plano(7.4, L, '#3d3f44', 0, 0.02, ZM));                                   // asfalto
   g.add(plano(1.6, L, '#8b8a80', -4.5, 0.03, ZM)); g.add(plano(1.6, L, '#8b8a80', 4.5, 0.03, ZM));   // acostamentinho
   for (const x of [-0.12, 0.12]) g.add(plano(0.1, L, '#f4c430', x, 0.04, ZM));   // faixa dupla amarela (proibido ultrapassar)

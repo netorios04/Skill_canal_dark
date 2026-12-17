@@ -144,7 +144,7 @@ def camera(t):
     if nome == "chase":
         return cam((cx + 1.1, 3.4, cz + 9.5 - 0.3 * min(u, 3)), (cx - 0.6, 0.6, cz - 30))
     if nome == "drone":                       # do lado do vale: a serra descendo
-        return cam((cx + 24, 5.5 - 0.3 * u, cz - 2 + 1.5 * u), (cx - 1, 0.5, cz - 9), 44)
+        return cam((cx + 4.0 - 0.2 * u, 12, cz + 15), (cx + 0.6, -2.0, cz - 22), 52)
     if nome == "rosto":
         return cam((cx - 0.45, 1.95, cz - 2.9), (cx - 0.4, 1.7, cz), 44)
     if nome == "lado":
