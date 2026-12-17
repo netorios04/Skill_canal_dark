@@ -89,7 +89,7 @@ def trafego(t, car):
 CORTES_CAM = sorted([
     (0, "painel"), (M["voce"], "tras_alto"), (M["rodovia"], "drone"), (M["luz2"] - 0.15, "painel"), (M["normal"] - 0.4, "rosto"),
     (M["decide"], "tras_alto"), (M["luz3"], "painel"), (M["ela"] - 0.2, "lado"), (M["certo"] - 0.5, "tras"),
-    (M["desligar"], "lado_parado"), (M["espera"], "frente_parado"), (M["nivel"] - 0.2, "rosto_parado"),
+    (M["desligar"], "lado_parado"), (M["espera"], "frente_parado"), (M["nivel"] - 0.2, "painel"),
     (M["guarda"], "painel"), (M["porque"], "painel")], key=lambda x: x[0])
 CORTES = [c for c, _ in CORTES_CAM[1:]]
 CENAS = [M["rodovia"], M["decide"], M["luz3"], M["ela"] - 0.2, M["certo"] - 0.5, M["guarda"], M["porque"]]
@@ -104,13 +104,13 @@ def camera(t, car):
     nome = camera_nome(t); u = t - c0
     cx, cz = car["x"], car["z"]
     if nome == "painel":                     # por cima do ombro: volante e estrada (o painel 2D entra embaixo)
-        return {"x": cx + 0.15, "y": 2.55, "z": cz + 1.9, "lx": cx - 0.3, "ly": 1.6, "lz": cz - 8, "fov": 56}
+        return {"x": cx + 0.3, "y": 2.85, "z": cz + 2.1, "lx": cx - 0.3, "ly": 1.8, "lz": cz - 8, "fov": 56}
     if nome == "tras_alto":
         return {"x": cx + 1.6, "y": 4.4, "z": cz + 11 - 0.4 * u, "lx": cx, "ly": 1.0, "lz": cz - 20, "fov": 46}
     if nome == "tras":
         return {"x": cx - 1.0, "y": 3.2, "z": cz + 10, "lx": cx + 1.0, "ly": 1.0, "lz": cz - 14, "fov": 46}
     if nome == "drone":
-        return {"x": cx - 9, "y": 14 - 0.5 * u, "z": cz + 12, "lx": cx, "ly": 0.5, "lz": cz - 12, "fov": 48}
+        return {"x": cx - 7, "y": 11 - 0.4 * u, "z": cz + 13, "lx": cx + 0.5, "ly": 0.8, "lz": cz - 6, "fov": 48}
     if nome == "rosto":
         k = ease(_cl(u / 1.2))
         return {"x": cx - 0.35, "y": 2.35, "z": cz - 3.3 + 0.5 * k, "lx": cx - 0.4, "ly": 2.05, "lz": cz, "fov": 40}
