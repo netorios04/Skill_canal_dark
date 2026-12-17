@@ -424,6 +424,10 @@ const pedaleira = (() => {
   return g;
 })(); pedaleira.visible = false; scene.add(pedaleira);
 // poça + respingos
+const papelao = new THREE.Group(); papelao.visible = false; scene.add(papelao);            // v26: papelão branco embaixo do carro
+{ const pb = box(1.7, 0.03, 1.3, mat('#f3efe4', { roughness: 0.9 }), 0.01); pb.position.y = 0.015; papelao.add(pb);
+  const mm = new THREE.Mesh(new THREE.CircleGeometry(0.32, 22), new THREE.MeshStandardMaterial({ color: '#5a3a1a', roughness: 0.4 }));
+  mm.rotation.x = -Math.PI / 2; mm.position.set(0.15, 0.035, -0.1); mm.scale.set(1, 1.3, 1); mm.userData.outlineParameters = { visible: false }; papelao.add(mm); papelao.userData.m = mm; }
 const poca = new THREE.Mesh(new THREE.CircleGeometry(1, 28), new THREE.MeshStandardMaterial({ color: '#8cc4ea', emissive: '#3d7fb0', emissiveIntensity: 0.35, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.9 }));
 poca.rotation.x = -Math.PI / 2; poca.visible = false; poca.userData.outlineParameters = { visible: false }; scene.add(poca);
 const gotaM = new THREE.MeshStandardMaterial({ color: '#9fd3f5', roughness: 0.1, transparent: true, opacity: 0.85 });
@@ -1261,9 +1265,14 @@ window.draw = (s) => {
     u.chin.position.set(px + (-0.12 - px) * e, 0.33 - 0.27 * e + 0.12 * (p.levanta || 0) * (1 - e), -0.47 - 0.12 * e);
     u.chin.rotation.set(-0.25 * (1 - e) + 0.3 * e, 0.9 * e, 0.3 * e);
   }
-  poca.visible = !!s.poca; if (s.poca) { poca.position.set(s.poca.x, 0.05, s.poca.z); poca.scale.set(s.poca.rx || 1.2, s.poca.rz || 2.2, 1); }
+  poca.visible = !!s.poca; if (s.poca) { poca.position.set(s.poca.x, s.poca.y ?? 0.05, s.poca.z); poca.scale.set(s.poca.rx || 1.2, s.poca.rz || 2.2, 1);
+    const pc = s.poca.cor || '#8cc4ea'; poca.material.color.set(pc); poca.material.emissive.set(s.poca.cor ? pc : '#3d7fb0'); poca.material.emissiveIntensity = s.poca.cor ? (s.poca.brilho ?? 0.3) : 0.35;
+    poca.material.opacity = s.poca.op ?? 0.9; gotaM.color.set(s.poca.cor || '#9fd3f5'); gotaM.opacity = Math.min(0.95, (s.poca.op ?? 0.9) + 0.1); }
+  else gotaM.color.set('#9fd3f5');
   gotas.forEach(g => g.visible = false);
   (s.gotas || []).forEach((st, i) => { const g = gotaPool(i); g.visible = true; g.position.set(st.x, st.y, st.z); g.scale.setScalar(st.esc || 1); });
+  papelao.visible = !!s.papelao; if (s.papelao) { const q = s.papelao; papelao.position.set(q.x, 0.02, q.z); papelao.rotation.y = q.yaw || 0;
+    papelao.userData.m.visible = !!q.mancha; if (q.mancha) { papelao.userData.m.material.color.set(q.mancha); papelao.userData.m.scale.setScalar(Math.max(0.01, q.k ?? 1)); } }
   for (const k in caminhoes) {
     const st = (s.trucks || {})[k], c = caminhoes[k];
     c.visible = !!st;
