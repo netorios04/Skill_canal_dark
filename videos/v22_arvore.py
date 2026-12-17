@@ -307,12 +307,12 @@ def sobrepor(img, t, proj):
             rotulo(img, "PREFEITURA?", proj[1][0], proj[1][1] - 120, AMARELO_VIVO, t - M["decide"] - 0.3, tam=66)
         if ok(0):
             rotulo(img, "VOCÊ?", proj[0][0] - 60, proj[0][1] + 110, VERMELHO, t - M["decide"] - 0.6, tam=74)
-        rotulo(img, "SEGURO?", W / 2, 1180, VERDE, t - M["decide"] - 0.9, tam=70)
+        rotulo(img, "SEGURO?", W * 0.62, 760, VERDE, t - M["decide"] - 0.9, tam=70)
     elif nome == "regra":
         if M["prefeitura"] - 0.15 <= t < M["arvore"] - 0.1:
             g2.carimbo(img, ["PREFEITURA"], W / 2, 560, t - M["prefeitura"] + 0.15, cor=(22, 163, 74), tam=120)
-        if cn == "calcada" and ok(5):
-            g2.aponta(img, "CALÇADA = PREFEITURA", proj[5][:2], (W * 0.42, proj[5][1] - 380), t - M["calcada"] + 0.1, cor=VERDE_CLARO, tam=72)
+        if cn == "calcada" and ok(1):
+            g2.aponta(img, "CALÇADA = PREFEITURA", (proj[1][0], proj[1][1] + 40), (W * 0.5, proj[1][1] - 420), t - M["calcada"] + 0.1, cor=VERDE_CLARO, tam=72)
         if t >= M["justica"]:
             card("justica", M["justica"])
         if cn == "toco" and ok(1):

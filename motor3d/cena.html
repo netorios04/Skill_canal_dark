@@ -1071,6 +1071,50 @@ function desenhaChuva(s) {
   chGeo.attributes.position.needsUpdate = true;
 }
 
+// ---------------------------------------------------------------- fio elétrico (v25): poste que cai, cabo, faíscas, fogo
+function fazPosteQ() {
+  const g = new THREE.Group(), piv = new THREE.Group(); g.add(piv);
+  const cm = mat('#a7a49c');
+  const h = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.2, 9, 8), cm); h.position.y = 4.5; h.castShadow = true; piv.add(h);
+  const cruz = box(2.4, 0.16, 0.16, cm, 0.03); cruz.position.set(0, 8.4, 0); piv.add(cruz);
+  for (const x of [-1.0, 0, 1.0]) { const iso = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.22, 8), mat('#3b6fb6')); iso.position.set(x, 8.6, 0); piv.add(iso); }
+  const trafo = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.9, 10), mat('#6b7078')); trafo.position.set(0, 7.0, 0.35); piv.add(trafo);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.36, 0.3, 8), mat('#8d897f')); base.position.y = 0.15; g.add(base);
+  g.userData = { piv }; return g;
+}
+const posteQ = fazPosteQ(); posteQ.visible = false; scene.add(posteQ);
+const posteB = fazPosteQ(); posteB.visible = false; scene.add(posteB);
+const caboMat = new THREE.MeshStandardMaterial({ color: '#15171a', roughness: 0.6 });
+let caboMesh = null; scene.add(new THREE.Group());
+function desenhaCabo(s) {
+  if (caboMesh) { scene.remove(caboMesh); caboMesh.geometry.dispose(); caboMesh = null; }
+  if (!s.cabo || s.cabo.length < 2) return;
+  const curva = new THREE.CatmullRomCurve3(s.cabo.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+  caboMesh = new THREE.Mesh(new THREE.TubeGeometry(curva, 80, 0.045, 6, false), caboMat); caboMesh.castShadow = true;
+  scene.add(caboMesh);
+}
+const faiscaTex = glowTex('#ffe9a0'), faiscaTexA = glowTex('#9fd8ff');
+const faiscas = [];
+function desenhaFaiscas(s) {
+  const lst = s.faiscas || [];
+  while (faiscas.length < lst.length) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: faiscaTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(sp); faiscas.push(sp); }
+  faiscas.forEach((sp, i) => { const f = lst[i]; sp.visible = !!f; if (f) { sp.position.set(f[0], f[1], f[2]); sp.scale.setScalar(f[3]); sp.material.map = f[4] ? faiscaTexA : faiscaTex; } });
+}
+// fogo: chamas low-poly no capô
+const fogoG = new THREE.Group(); fogoG.visible = false; scene.add(fogoG);
+{ const cores = ['#ff5a1f', '#ff8a1f', '#ffc21f'];
+  for (let i = 0; i < 9; i++) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.25 + (i % 3) * 0.08, 0.9 + (i % 4) * 0.25, 5), new THREE.MeshBasicMaterial({ color: cores[i % 3] }));
+    c.position.set(((i % 3) - 1) * 0.45, 0.4, Math.floor(i / 3) * 0.35 - 0.35); c.userData.outlineParameters = { visible: false }; fogoG.add(c); }
+  const luz = new THREE.PointLight('#ff7a2a', 0, 12); luz.position.y = 1.2; fogoG.add(luz); fogoG.userData.luz = luz;
+  const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('#ff8a3a'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); gl.scale.set(4, 4, 1); gl.position.y = 0.8; fogoG.add(gl); }
+function desenhaFogo(s) {
+  fogoG.visible = !!s.fogo; if (!s.fogo) return;
+  const f = s.fogo, k = f.k ?? 1, ph = f.fase || 0;
+  fogoG.position.set(f.x, f.y ?? 1.0, f.z); fogoG.rotation.y = f.yaw || 0;
+  fogoG.children.forEach((c, i) => { if (c.isMesh) { const fl = 0.75 + 0.35 * Math.sin(ph * 13 + i * 2.1); c.scale.set(k, k * fl, k); c.position.y = 0.4 * k * fl; } });
+  fogoG.userData.luz.intensity = 40 * k;
+}
+
 // ---------------------------------------------------------------- API: desenha um estado
 const _caras = {};
 function texCara(k) {
@@ -1206,6 +1250,7 @@ window.draw = (s) => {
     u.pE.rotation.x = Math.sin(f) * 0.6 * a; u.pD.rotation.x = -Math.sin(f) * 0.6 * a;
     u.bE.rotation.set(-Math.sin(f) * 0.5 * a * (1 - k) - 2.5 * k, 0, -0.5 * k); u.bD.rotation.set(Math.sin(f) * 0.5 * a * (1 - k) - 2.5 * k, 0, 0.5 * k);
     u.corpo.rotation.x = 0.18 * k; u.cabeca.rotation.y = (st.olha ?? 0);
+    if (st.mao) u.bD.rotation.set(-1.45 * st.mao, 0, 0.15 * st.mao);
   });
   marcas.forEach((m, i) => { m.visible = !!s.freada; if (s.freada) { const fr = s.freada, len = Math.max(0.01, fr.z0 - fr.z1); m.position.set(fr.x + (i ? 0.85 : -0.85), 0.055, (fr.z0 + fr.z1) / 2); m.scale.set(1, len, 1); } });
   celular.visible = !!(s.car && s.car.cel);
@@ -1263,6 +1308,9 @@ window.draw = (s) => {
       if (cc.userData.mot) cc.userData.mot.mot.visible = !(s.car && s.car.semMot); }
     if (mb && s.noite) { hemi.intensity = 1.35; sol.intensity = 1.6; }
     desenhaChuva(s);
+    posteQ.visible = !!s.posteQ; if (s.posteQ) { const q = s.posteQ; posteQ.position.set(q.x, 0.18, q.z); posteQ.rotation.y = q.yaw || 0; posteQ.userData.piv.rotation.z = q.queda || 0; }
+    posteB.visible = !!s.posteB; if (s.posteB) { posteB.position.set(s.posteB.x, 0.18, s.posteB.z); posteB.rotation.y = s.posteB.yaw || 0; }
+    desenhaCabo(s); desenhaFaiscas(s); desenhaFogo(s);
     if (s.relampago) { hemi.intensity += 2.4 * s.relampago; scene.background = CEU; CEU.set(s.relampago > 0.3 ? '#8c9ccf' : '#0a1124'); }
   }
   // estrada "infinita": reposiciona blocos em volta da câmera
