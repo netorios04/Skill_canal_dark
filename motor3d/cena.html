@@ -966,6 +966,111 @@ function fazAmbulancia() {
 }
 const ambulancia = fazAmbulancia(); ambulancia.visible = false; scene.add(ambulancia);
 
+// ---------------------------------------------------------------- bairro (vídeo da árvore): rua residencial em z, calçadas, casas, árvores
+function mundoBairro() {
+  const g = new THREE.Group();
+  const Z0 = 90, Z1 = -150, ZM = (Z0 + Z1) / 2, L = Z0 - Z1;
+  g.add(plano(400, 400, '#86c86a', 0, 0, ZM));
+  g.add(plano(7.0, L, '#4b4f58', 0, 0.03, ZM, { roughness: 0.95 }));
+  for (let z = Z0; z > Z1; z -= 8) g.add(plano(0.16, 3.5, '#f2d04a', 0, 0.04, z));
+  const calc = (x) => { const c = box(3.2, 0.18, L, mat('#cfcac0'), 0.02); c.position.set(x, 0.09, ZM); c.receiveShadow = true; g.add(c);
+    const m = box(0.2, 0.2, L, mat('#e9e5dc'), 0.02); m.position.set(x - Math.sign(x) * 1.6, 0.1, ZM); g.add(m); };
+  calc(-5.1); calc(5.1);
+  let seed = 77; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const cores = ['#f2c14e', '#8ecae6', '#f4a261', '#cdb4db', '#90be6d', '#f7f3e3', '#ffafcc', '#a8dadc', '#e9c46a'];
+  const arvs = [];
+  for (const lado of [-1, 1]) for (let z = Z0; z > Z1;) {
+    const w = 9 + rnd() * 3, d = 9 + rnd() * 3, h = 3.2 + rnd() * 1.6, x = lado * (8.2 + w / 2);
+    const casa = new THREE.Group();
+    const corpo = box(w, h, d - 1.2, mat(cores[Math.floor(rnd() * cores.length)]), 0.1); corpo.position.y = h / 2; casa.add(corpo);
+    const tel = new THREE.Mesh(new THREE.CylinderGeometry(0.01, (d - 0.6) * 0.62, 1.6, 4, 1), mat('#b5523b', { flatShading: true }));
+    tel.rotation.y = Math.PI / 4; tel.scale.set(w / (d - 0.6), 1, 1); tel.position.y = h + 0.8; casa.add(tel);
+    const porta = box(0.08, 2.0, 1.0, mat('#7a4b2a'), 0.02); porta.position.set(-lado * (w / 2 + 0.03), 1.0, 0); casa.add(porta);
+    for (const j of [-1, 1]) { const jan = box(0.08, 1.0, 1.3, VIDRO, 0.02); jan.position.set(-lado * (w / 2 + 0.03), 1.8, j * (d / 3.4)); casa.add(jan); }
+    casa.position.set(x, 0, z - d / 2); g.add(casa);
+    const muro = box(0.18, 1.0, d - 2.6, mat('#e4ded2'), 0.03); muro.position.set(lado * 6.85, 0.5, z - d / 2 - 0.7); g.add(muro);
+    z -= d;
+  }
+  for (const lado of [-1, 1]) for (let z = Z0 - 6; z > Z1; z -= 15) {
+    if (Math.abs(z + lado * 3) < 17) continue;                         // trecho da árvore que cai fica livre (câmeras)
+    const t = new THREE.Group();
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 2.2, 6), mat('#7a5233')); tr.position.y = 1.1; tr.castShadow = true; t.add(tr);
+    const cp = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, 0), mat(['#3f9a4a', '#4fae4f', '#2f8a45'][arvs.length % 3], { flatShading: true })); cp.position.y = 3.0; cp.castShadow = true; t.add(cp);
+    t.position.set(lado * 5.9, 0.18, z + lado * 3); g.add(t); arvs.push(t);
+  }
+  for (let z = Z0 - 12; z > Z1; z -= 30) {
+    if (Math.abs(z) < 22) continue;
+    const p = new THREE.Group();
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 7.5, 8), mat('#9c9a92')); h.position.y = 3.75; h.castShadow = true; p.add(h);
+    const b = box(1.4, 0.1, 0.12, mat('#9c9a92'), 0.02); b.position.set(0.6, 7.2, 0); p.add(b);
+    p.position.set(-3.9, 0.18, z); g.add(p);
+  }
+  g.userData.arvs = arvs; g.visible = false; return g;
+}
+const mBairro = mundoBairro(); scene.add(mBairro);
+
+// árvore grande que cai: pivô na base; queda = ângulo (rad) pra -x; parte de cima separada do toco
+function fazArvoreQ() {
+  const g = new THREE.Group(), piv = new THREE.Group(); g.add(piv);
+  const tm = mat('#6e4a2e');
+  const toco = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.55, 0.7, 8), tm); toco.position.y = 0.35; toco.castShadow = true; g.add(toco);
+  const oco = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.04, 8), mat('#2a1a0e')); oco.position.y = 0.72; g.add(oco);
+  for (let i = 0; i < 5; i++) { const r = box(0.22, 0.16, 0.9, tm, 0.06); const a = i * 1.25; r.position.set(Math.cos(a) * 0.6, 0.06, Math.sin(a) * 0.6); r.rotation.y = -a; g.add(r); }
+  const tronco = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.42, 6.6, 8), tm); tronco.position.y = 0.7 + 3.3; tronco.castShadow = true; piv.add(tronco);
+  piv.position.y = 0.0;
+  const gm = (x, y, z, rz, rx, l) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.17, l, 6), tm); b.position.set(x, y, z); b.rotation.set(rx, 0, rz); b.castShadow = true; piv.add(b); };
+  gm(0.7, 5.6, 0, -0.7, 0, 2.2); gm(-0.7, 6.0, 0.2, 0.7, 0.2, 2.2); gm(0, 6.3, -0.7, 0, -0.7, 2.0);
+  const verdes = ['#3a8f43', '#4aa64c', '#2f8240', '#56b453'];
+  for (const [x, y, z, r] of [[0, 7.9, 0, 2.3], [1.5, 7.2, 0.6, 1.6], [-1.5, 7.4, -0.4, 1.7], [0.4, 7.0, -1.5, 1.5], [-0.5, 6.9, 1.5, 1.5], [0.2, 9.2, 0.2, 1.4]]) {
+    const c = new THREE.Mesh(new THREE.IcosahedronGeometry(r * 0.78, 0), mat(verdes[Math.floor(Math.abs(x * 3 + z * 5)) % 4], { flatShading: true }));
+    c.position.set(x, y, z); c.rotation.set(x, z, y); c.castShadow = true; piv.add(c);
+  }
+  g.userData = { piv, oco };
+  return g;
+}
+const arvoreQ = fazArvoreQ(); arvoreQ.visible = false; scene.add(arvoreQ);
+// folhas soltas no chão (depois da queda)
+const folhasG = new THREE.Group(); folhasG.visible = false; scene.add(folhasG);
+{ let sd = 5; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 60; i++) { const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12 + r() * 0.18, 0), mat(['#3a8f43', '#4aa64c', '#6b8f2a'][i % 3], { flatShading: true }));
+    f.position.set(-3 + r() * 9, 0.08, -4 + r() * 8); f.scale.y = 0.35; folhasG.add(f); } }
+
+// para-brisa estourado (textura de trinca) nos dois carros vermelhos
+function texTrinca() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 192; const x = c.getContext('2d');
+  x.strokeStyle = 'rgba(255,255,255,0.95)'; x.lineCap = 'round';
+  let sd = 9; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const cx = 300, cy = 80;
+  for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2 + r() * 0.2; let px = cx, py = cy; x.lineWidth = 6 + r() * 4; x.beginPath(); x.moveTo(px, py);
+    for (let k = 0; k < 5; k++) { px += Math.cos(a + (r() - 0.5) * 0.6) * (30 + r() * 45); py += Math.sin(a + (r() - 0.5) * 0.6) * (14 + r() * 22); x.lineTo(px, py); } x.stroke(); }
+  for (const rr of [26, 60, 105]) { x.lineWidth = 6; x.beginPath(); for (let k = 0; k <= 24; k++) { const a = k / 24 * Math.PI * 2; x.lineTo(cx + Math.cos(a) * rr * (1 + r() * 0.2), cy + Math.sin(a) * rr * 0.45 * (1 + r() * 0.2)); } x.stroke(); }
+  x.fillStyle = 'rgba(255,255,255,0.35)'; x.beginPath(); x.ellipse(cx, cy, 120, 60, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,0.8)'; x.beginPath(); x.arc(cx, cy, 22, 0, 7); x.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const TRINCA = texTrinca();
+for (const cc of [carro, carroConv]) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.55), new THREE.MeshBasicMaterial({ map: TRINCA, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+  m.position.set(0, 1.27, -0.95); m.renderOrder = 5; m.material.userData.outlineParameters = { visible: false }; m.rotation.x = 0.45 + Math.PI / 2 - Math.PI / 2; m.rotation.set(-0.45 + Math.PI / 2 - Math.PI / 2, 0, 0);
+  m.userData.outlineParameters = { visible: false }; cc.add(m); cc.userData.trinca = m;
+}
+
+// chuva: riscos em volta da câmera
+const NCH = 2600, chPos = new Float32Array(NCH * 6), chBase = [];
+{ let sd = 3; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647; for (let i = 0; i < NCH; i++) chBase.push([r() * 40 - 20, r() * 22, r() * 40 - 20]); }
+const chGeo = new THREE.BufferGeometry(); chGeo.setAttribute('position', new THREE.BufferAttribute(chPos, 3));
+const chuvaL = new THREE.LineSegments(chGeo, new THREE.LineBasicMaterial({ color: '#c9dcff', transparent: true, opacity: 0.55 }));
+chuvaL.frustumCulled = false; chuvaL.visible = false; scene.add(chuvaL);
+function desenhaChuva(s) {
+  chuvaL.visible = !!s.chuva; if (!s.chuva) return;
+  const f = s.chuvaFase || 0, vx = 1.2, n = Math.floor(NCH * Math.min(1, s.chuva));
+  for (let i = 0; i < NCH; i++) {
+    const b = chBase[i], y = ((b[1] - f * 26) % 22 + 22) % 22, x = s.cam.x + b[0] + vx * y * 0.08, z = s.cam.z + b[2];
+    const k = i * 6; const on = i < n ? 1 : 0;
+    chPos[k] = x; chPos[k + 1] = y * on - (1 - on) * 50; chPos[k + 2] = z; chPos[k + 3] = x - 0.12; chPos[k + 4] = (y + 0.9) * on - (1 - on) * 50; chPos[k + 5] = z;
+  }
+  chGeo.attributes.position.needsUpdate = true;
+}
+
 // ---------------------------------------------------------------- API: desenha um estado
 const _caras = {};
 function texCara(k) {
@@ -1093,7 +1198,7 @@ window.draw = (s) => {
   cruz.visible = mundo2; cruz4.visible = m4; avenida.visible = mav; const mon = s.mundo === 'onibus'; mOnibus.visible = mon;
   if (mon) { const u = mOnibus.userData, c = !!s.corredor; u.pintaD.material.color.set(c ? '#4b4f58' : '#b8463b'); u.pintaC.visible = c; u.corr.visible = c;
     u.letrD.forEach(m => m.visible = !c); u.letrC.forEach(m => m.visible = c); }
-  onibus.visible = !!s.onibus; if (s.onibus) { onibus.position.set(s.onibus.x, 0, s.onibus.z); onibus.rotation.y = s.onibus.yaw || 0; } const rural = s.mundo === 'rural', mdeg = s.mundo === 'degrau'; blocos.forEach(b => b.visible = !mundo2 && !dupla && !mav && !m4 && !rural && !mdeg && s.mundo !== 'onibus'); blocosG.forEach(b => b.visible = mdeg); blocosR.forEach(b => b.visible = rural); blocosD.forEach(b => b.visible = dupla);
+  onibus.visible = !!s.onibus; if (s.onibus) { onibus.position.set(s.onibus.x, 0, s.onibus.z); onibus.rotation.y = s.onibus.yaw || 0; } const rural = s.mundo === 'rural', mdeg = s.mundo === 'degrau'; blocos.forEach(b => b.visible = !mundo2 && !dupla && !mav && !m4 && !rural && !mdeg && s.mundo !== 'onibus' && s.mundo !== 'bairro'); blocosG.forEach(b => b.visible = mdeg); blocosR.forEach(b => b.visible = rural); blocosD.forEach(b => b.visible = dupla);
   peds.forEach(p => p.visible = false);
   (s.peds || []).forEach((st, i) => {
     const p = pedPool(i), u = p.userData, a = st.anda ?? 0, f = st.fase ?? 0, k = st.susto ?? 0;
@@ -1147,6 +1252,19 @@ window.draw = (s) => {
   if (s.xis) { xis.position.set(s.xis.x ?? -1.8, s.xis.y ?? 3.2, s.xis.z); xis.scale.setScalar(Math.max(0.001, s.xis.esc)); xis.rotation.y = 0.55; }
   contramao.visible = !!s.onc;
   if (s.onc) contramao.position.set(s.onc.x, 0, s.onc.z);
+  {
+    const mb = s.mundo === 'bairro'; mBairro.visible = mb;
+    if (mb) { const vt = s.vento || 0; mBairro.userData.arvs.forEach((t, i) => { t.rotation.z = vt * (0.09 * Math.sin((s.chuvaFase || 0) * 3.1 + i) + 0.05); }); }
+    arvoreQ.visible = !!s.arvQ;
+    if (s.arvQ) { const a = s.arvQ; arvoreQ.position.set(a.x, 0.18, a.z); arvoreQ.rotation.y = a.yaw || 0; arvoreQ.userData.piv.rotation.z = (a.queda || 0) + (a.balanco || 0); }
+    folhasG.visible = !!s.folhas; if (s.folhas) folhasG.position.set(s.folhas.x, 0, s.folhas.z);
+    for (const cc of [carro, carroConv]) { cc.userData.trinca.material.opacity = (s.car && s.car.trinca) || 0;
+      const am = (s.car && s.car.amassa) || 0; cc.scale.set(1, 1 - 0.13 * am, 1);
+      if (cc.userData.mot) cc.userData.mot.mot.visible = !(s.car && s.car.semMot); }
+    if (mb && s.noite) { hemi.intensity = 1.35; sol.intensity = 1.6; }
+    desenhaChuva(s);
+    if (s.relampago) { hemi.intensity += 2.4 * s.relampago; scene.background = CEU; CEU.set(s.relampago > 0.3 ? '#8c9ccf' : '#0a1124'); }
+  }
   // estrada "infinita": reposiciona blocos em volta da câmera
   const base = Math.round(s.cam.z / COMPR) * COMPR;
   blocos.forEach((b, i) => b.position.z = base + (i - 1) * COMPR);
