@@ -117,7 +117,7 @@ def camera(t, car):
     if nome == "rosto_parado":
         return {"x": cx - 0.3, "y": 2.4, "z": cz - 3.0, "lx": cx - 0.4, "ly": 2.0, "lz": cz, "fov": 42}
     if nome == "lado":
-        return {"x": cx - 6.5, "y": 2.4, "z": cz - 1.5, "lx": cx, "ly": 1.0, "lz": cz - 1.5, "fov": 44}
+        return {"x": cx + 6.5, "y": 2.4, "z": cz - 1.5, "lx": cx, "ly": 1.0, "lz": cz - 1.5, "fov": 44}
     if nome == "lado_parado":
         return {"x": cx - 6.0 + 0.3 * u, "y": 2.6, "z": cz - 4.5, "lx": cx, "ly": 1.0, "lz": cz, "fov": 46}
     if nome == "frente_parado":
@@ -429,7 +429,8 @@ def sobrepor(img, t, proj):
         if t >= M["conserto"] - 0.2:
             card("conserto", M["conserto"] - 0.2)
     elif nome == "certo":
-        card("certo", M["certo"] - 0.5)
+        if not (M["completa"] - 0.1 <= t < M["nivel"] - 0.2):
+            card("certo", M["certo"] - 0.5)
         if M["encostar"] - 0.1 <= t < M["desligar"]:
             card("encosta", M["encostar"] - 0.1, 250)
         if M["desligar"] <= t < M["espera"]:
