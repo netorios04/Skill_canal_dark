@@ -229,7 +229,7 @@ def estado(t):
                   [eu["x"], 1.4, eu["z"]],                        # 2 você
                   [XB, 0.05, eu["z"] - 22],                       # 3 a faixa vermelha à frente
                   [9.0, 0.05, ZRUA],                              # 4 a rua à direita
-                  [1.8, 0.05, -8.0], [1.8, 0.05, ZTRAC - 14],      # 5 contínua / 6 tracejada
+                  [1.8, 0.05, -14.0], [1.8, 0.05, ZTRAC - 14],      # 5 contínua / 6 tracejada
                   [X0, 0.4, eu["z"] - 16]]                        # 7 corredor
     return st
 
@@ -300,7 +300,7 @@ def sobrepor(img, t, proj):
                 g2.balao(img, "SAI DA FAIXA!", (proj[1][0], proj[1][1] - 40), t - M["buzinou"] - 0.6, tam=56, lado=1 if proj[1][0] < W / 2 else -1, dy=-260)
     elif nome == "acontece":
         if cn == "faixa" and ok(3):
-            g2.aponta(img, "SÓ ÔNIBUS", proj[3][:2], (W * 0.36, proj[3][1] + 380), t - M["exclusiva"] + 0.1)
+            g2.aponta(img, "SÓ ÔNIBUS", proj[3][:2], (W * 0.3, proj[3][1] - 330), t - M["exclusiva"] + 0.1)
         if cn == "rua" and ok(4):
             g2.aponta(img, "SUA RUA", proj[4][:2], (W * 0.4, proj[4][1] + 380), t - M["proxima"] + 0.1, cor=VERDE_CLARO)
         if t >= M["tras"] and cn != "rosto" and ok(1):
@@ -323,7 +323,7 @@ def sobrepor(img, t, proj):
             if t >= M["perto"]:
                 card("perto", M["perto"])
             if ok(5) and t >= M["maioria"]:
-                g2.aponta(img, "CONTÍNUA", proj[5][:2], (proj[5][0] + 200, proj[5][1] + 300), t - M["maioria"], cor=VERM_CLARO)
+                g2.aponta(img, "CONTÍNUA", proj[5][:2], (proj[5][0] - 220, min(1200, proj[5][1] + 260)), t - M["maioria"], cor=VERM_CLARO)
             if ok(6) and t >= M["tracejada"] - 0.2:
                 g2.aponta(img, "TRACEJADA", proj[6][:2], (proj[6][0] + 120, proj[6][1] - 330), t - M["tracejada"] + 0.2, cor=VERDE_CLARO)
         if t >= M["multa"] - 0.1:
@@ -332,7 +332,7 @@ def sobrepor(img, t, proj):
         if t >= M["corredor"]:
             card("corr", M["corredor"])
         if ok(7) and t >= M["separado"]:
-            g2.aponta(img, "SÓ ÔNIBUS", proj[7][:2], (W * 0.62, proj[7][1] + 420), t - M["separado"], cor=AMARELO_VIVO)
+            g2.aponta(img, "SÓ ÔNIBUS", proj[7][:2], (W * 0.3, proj[7][1] - 320), t - M["separado"], cor=AMARELO_VIVO)
         if t >= M["nao2"] - 0.1:
             g2.carimbo(img, ["NUNCA", "ENTRA"], W / 2, 520, t - M["nao2"] + 0.1, tam=120)
     elif nome == "certo":
