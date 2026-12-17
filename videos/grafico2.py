@@ -142,3 +142,24 @@ def balao(base, texto, ancora, dt, tam=64, lado=1, dy=-230):
     d.polygon([(rb[0][0] + lado * 8, rb[0][1] - 9), (rb[1][0] - lado * 8, rb[1][1] - 9), (rb[2][0] * 0.0 + (rb[0][0] + rb[1][0]) / 2, rb[0][1] + 6)], fill=BRANCO)
     d.text((o, o + 2), texto, font=f, fill=TINTA, anchor="mm")
     _colar_escala(base, lay, bx, by, _pop(dt, 0.2, 0.2))
+
+
+def aponta(base, texto, alvo, de, dt, cor=AMARELO_VIVO, tam=84):
+    """rótulo com seta grossa apontando pra um ponto da cena (de = onde fica o texto)"""
+    if dt < 0:
+        return
+    W = base.size[0]
+    k = ease(min(1.0, max(0.0, dt / 0.3)))
+    lay = Image.new("RGBA", base.size, (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
+    (ax, ay), (bx, by) = de, alvo
+    ax = max(260, min(W - 260, ax))
+    ex, ey = ax + (bx - ax) * k, ay + (by - ay) * k
+    ang = math.atan2(ey - ay, ex - ax)
+    for w, cc in ((30, TINTA), (18, cor)):
+        d.line([(ax, ay), (ex - 30 * math.cos(ang), ey - 30 * math.sin(ang))], fill=cc, width=w)
+    tri = [(ex, ey), (ex - 62 * math.cos(ang - 0.5), ey - 62 * math.sin(ang - 0.5)), (ex - 62 * math.cos(ang + 0.5), ey - 62 * math.sin(ang + 0.5))]
+    d.polygon(tri, fill=cor, outline=TINTA, width=6)
+    base.paste(lay, (0, 0), lay)
+    t = Image.new("RGBA", (1000, 240), (0, 0, 0, 0))
+    _texto_contorno(ImageDraw.Draw(t), (500, 120), texto, _f(tam), cor, larg=10)
+    _colar_escala(base, t, ax, ay - tam * 0.75, _pop(dt, 0.22, 0.25))

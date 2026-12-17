@@ -767,6 +767,112 @@ function mundoAvenida() {
 }
 const avenida = mundoAvenida(); scene.add(avenida);
 
+// ---------------------------------------------------------------- mundo 'onibus': avenida com faixa exclusiva de ônibus à direita
+// mão (-z): faixas centradas em x = -3.6, 0, 3.6 (a da direita é de ônibus); rua transversal à direita em z = ZRUA
+const ZRUA = -60, ZTRAC = -25;
+function texChao(txt, cor = '#ffffff', w = 512, h = 256, px = 150) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  x.fillStyle = cor; x.font = `900 ${px}px sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.translate(w / 2, h / 2); x.scale(1, 2.3); x.fillText(txt, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function mundoOnibus() {
+  const g = new THREE.Group();
+  const Z0 = 140, Z1 = -240, ZM = (Z0 + Z1) / 2, L = Z0 - Z1;
+  g.add(plano(500, 600, '#86c86a', 0, 0, ZM));
+  g.add(plano(10.8, L, '#4b4f58', 0, 0.03, ZM, { roughness: 0.95 }));
+  g.add(plano(90, 10, '#4b4f58', 50, 0.03, ZRUA, { roughness: 0.95 }));          // rua transversal
+  const pintaD = plano(3.3, L, '#b8463b', 3.6, 0.036, ZM, { roughness: 0.9 }); g.add(pintaD);
+  const pintaC = plano(3.3, L, '#b8463b', 0, 0.036, ZM, { roughness: 0.9 }); g.add(pintaC);
+  const calc = (w, d, x, z, cor = '#c9c5bb') => { const c = box(w, 0.16, d, mat(cor), 0.02); c.position.set(x, 0.08, z); c.receiveShadow = true; g.add(c); return c; };
+  calc(3.6, L, -7.2, ZM);
+  calc(4, Z0 - (ZRUA + 5), 7.4, (Z0 + ZRUA + 5) / 2); calc(4, (ZRUA - 5) - Z1, 7.4, (ZRUA - 5 + Z1) / 2);
+  calc(80, 3, 49, ZRUA + 6.5); calc(80, 3, 49, ZRUA - 6.5);
+  g.add(plano(0.16, L, '#f2f2ee', -5.2, 0.04, ZM)); g.add(plano(0.16, Z0 - ZRUA - 5, '#f2f2ee', 5.2, 0.04, (Z0 + ZRUA + 5) / 2));
+  for (let z = Z0; z > Z1; z -= 9) g.add(plano(0.18, 4.5, '#f2f2ee', -1.8, 0.045, z));
+  // divisa da faixa de ônibus: contínua (larga) e tracejada perto da conversão
+  g.add(plano(0.3, Z0 - ZTRAC, '#f2f2ee', 1.8, 0.045, (Z0 + ZTRAC) / 2));
+  for (let z = ZTRAC - 1; z > ZRUA + 5; z -= 4) g.add(plano(0.3, 2.0, '#f2f2ee', 1.8, 0.045, z - 1));
+  g.add(plano(0.3, (ZRUA - 5) - Z1, '#f2f2ee', 1.8, 0.045, (ZRUA - 5 + Z1) / 2));
+  const txt = texChao('ÔNIBUS', '#ffffff', 512, 512, 128), mt = mat('#fff', { map: txt, transparent: true, emissive: '#fff', emissiveMap: txt, emissiveIntensity: 0.2 });
+  const letrD = [], letrC = [];
+  for (let z = Z0 - 10; z > Z1; z -= 32) {
+    if (Math.abs(z - ZRUA) < 9) continue;
+    const a = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 3.4), mt); a.rotation.x = -Math.PI / 2; a.position.set(3.6, 0.05, z); g.add(a); letrD.push(a);
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 3.4), mt); b.rotation.x = -Math.PI / 2; b.position.set(0, 0.05, z); g.add(b); letrC.push(b);
+  }
+  // corredor central separado (só no modo s.corredor)
+  const corr = new THREE.Group();
+  for (const x of [-1.85, 1.85]) { const m = box(0.35, 0.32, L, mat('#e8e4da'), 0.05); m.position.set(x, 0.16, ZM); corr.add(m);
+    for (let z = Z0; z > Z1; z -= 3) { const f = box(0.36, 0.06, 1.4, mat('#f2c230'), 0.02); f.position.set(x, 0.33, z); corr.add(f); } }
+  g.add(corr);
+  // placas azuis "FAIXA EXCLUSIVA ÔNIBUS"
+  const cp = document.createElement('canvas'); cp.width = 512; cp.height = 320; const xp = cp.getContext('2d');
+  xp.fillStyle = '#1e5bd6'; xp.fillRect(0, 0, 512, 320); xp.strokeStyle = '#fff'; xp.lineWidth = 10; xp.strokeRect(12, 12, 488, 296);
+  xp.fillStyle = '#fff'; xp.textAlign = 'center'; xp.font = '900 64px sans-serif'; xp.fillText('FAIXA', 256, 92); xp.fillText('EXCLUSIVA', 256, 168);
+  xp.font = '900 84px sans-serif'; xp.fillText('ÔNIBUS', 256, 272);
+  const tp = new THREE.CanvasTexture(cp); tp.colorSpace = THREE.SRGBColorSpace;
+  for (const z of [30, -100, -190]) {
+    const pl = new THREE.Group();
+    const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.2, 8), mat('#9aa0a6', { metalness: 0.4 })); poste.position.y = 1.6; pl.add(poste);
+    const pm = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.0, 0.05), [mat('#ddd'), mat('#ddd'), mat('#ddd'), mat('#ddd'), mat('#fff', { map: tp, emissive: '#fff', emissiveMap: tp, emissiveIntensity: 0.35 }), mat('#ddd')]);
+    pm.position.y = 3.4; pl.add(pm); pl.position.set(6.0, 0.16, z); g.add(pl);
+  }
+  // prédios
+  let seed = 41; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const cores = ['#f2c14e', '#e76f51', '#8ecae6', '#f4a261', '#cdb4db', '#90be6d', '#f7f3e3', '#ffafcc', '#d6d3cb', '#a8dadc'];
+  const predio = (cx, z, w, d, h, face, eixo = 'x') => {
+    const p = new THREE.Group();
+    const corpo = box(w, h, d, mat(cores[Math.floor(rnd() * cores.length)]), 0.1); corpo.position.y = h / 2; p.add(corpo);
+    for (let k = 0; k < Math.floor((h - 1) / 3); k++) for (let j = -1; j <= 1; j++) {
+      const jan = new THREE.Mesh(eixo === 'x' ? new THREE.BoxGeometry(0.08, 1.1, 1.3) : new THREE.BoxGeometry(1.3, 1.1, 0.08), VIDRO);
+      if (eixo === 'x') jan.position.set(face * (w / 2 + 0.02), 1.8 + k * 3, j * d / 3.2); else jan.position.set(j * w / 3.2, 1.8 + k * 3, face * (d / 2 + 0.02));
+      p.add(jan);
+    }
+    p.position.set(cx, 0, z); g.add(p);
+  };
+  for (const lado of [-1, 1]) for (let z = Z0; z > Z1;) {
+    const d = 7 + rnd() * 6, w = 8 + rnd() * 5, h = rnd() < 0.5 ? 10 + rnd() * 16 : 4 + rnd() * 3;
+    if (lado > 0 && z - d < ZRUA + 9 && z > ZRUA - 9) { z = ZRUA - 9; continue; }
+    const borda = lado > 0 ? 9.6 : -9.2;
+    predio(borda + lado * w / 2, z - d / 2, w, d - 0.6, h, -lado);
+    z -= d;
+  }
+  for (const zz of [ZRUA + 13.5, ZRUA - 13.5]) for (let x = 14; x < 70;) {
+    const w = 7 + rnd() * 5, h = 5 + rnd() * 14; predio(x + w / 2, zz, w - 0.6, 12, h, zz > ZRUA ? -1 : 1, 'z'); x += w;
+  }
+  // postes de luz e árvores
+  for (let z = Z0; z > Z1; z -= 24) {
+    if (Math.abs(z - ZRUA) < 8) continue;
+    const p = new THREE.Group();
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 6.5, 8), mat('#8a9097', { metalness: 0.4 })); h.position.y = 3.25; h.castShadow = true; p.add(h);
+    const b = box(1.6, 0.1, 0.12, mat('#8a9097'), 0.02); b.position.set(-0.75, 6.4, 0); p.add(b);
+    p.position.set(8.6, 0.16, z); g.add(p);
+    const t = new THREE.Group();
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.22, 1.8, 6), mat('#7a5233')); tr.position.y = 0.9; tr.castShadow = true; t.add(tr);
+    const cpp = new THREE.Mesh(new THREE.IcosahedronGeometry(1.2, 0), mat('#3f9a4a', { flatShading: true })); cpp.position.y = 2.5; cpp.castShadow = true; t.add(cpp);
+    t.position.set(-7.6, 0.16, z - 12); g.add(t);
+  }
+  g.userData = { pintaD, pintaC, letrD, letrC, corr };
+  g.visible = false; return g;
+}
+const mOnibus = mundoOnibus(); scene.add(mOnibus);
+
+function fazOnibus() {
+  const g = new THREE.Group();
+  const corpo = box(2.55, 2.6, 12, mat('#2563eb'), 0.25); corpo.position.y = 1.75; g.add(corpo);
+  const faixa = box(2.6, 0.5, 11.8, mat('#f8fafc'), 0.05); faixa.position.y = 1.0; g.add(faixa);
+  const teto = box(2.4, 0.25, 10, mat('#e5e7eb'), 0.08); teto.position.y = 3.15; g.add(teto);
+  for (const sx of [-1, 1]) { const j = box(0.06, 1.0, 10.4, VIDRO, 0.02); j.position.set(sx * 1.29, 2.2, 0.3); g.add(j); }
+  const pb = box(2.3, 1.3, 0.06, VIDRO, 0.02); pb.position.set(0, 2.0, -6.02); g.add(pb);
+  const pl = box(2.0, 0.35, 0.06, mat('#111'), 0.02); pl.position.set(0, 2.85, -6.03); g.add(pl);
+  const led = box(1.6, 0.18, 0.07, mat('#ffb703', { emissive: '#ffb703', emissiveIntensity: 1.5 }), 0); led.position.set(0, 2.85, -6.05); g.add(led);
+  for (const [x, z] of [[-1.15, -4], [1.15, -4], [-1.15, 3.6], [1.15, 3.6]]) { const r = roda(0.55, 0.4); r.position.set(x, 0.55, z); g.add(r); }
+  for (const sx of [-1, 1]) { const f = box(0.4, 0.2, 0.06, mat('#fff7cc', { emissive: '#fff3b0', emissiveIntensity: 1 }), 0.02); f.position.set(sx * 0.9, 0.8, -6.03); g.add(f); }
+  return g;
+}
+const onibus = fazOnibus(); onibus.visible = false; scene.add(onibus);
+
 // pedestres (pool): origem nos pés, frente em -z
 const ROUPAS = [['#2a9d8f', '#2b3a55', '#c68642', '#1b1b1b'], ['#f4a261', '#3d405b', '#e0ac69', '#3b2a1a'], ['#8e7dbe', '#264653', '#8d5524', '#111'],
                 ['#e9c46a', '#22333b', '#f1c27d', '#6b4423'], ['#ef476f', '#3a3a3a', '#c68642', '#222']];
@@ -984,7 +1090,10 @@ window.draw = (s) => {
   }
   const mundo2 = s.mundo === 'cruz', mav = s.mundo === 'av';
   const m4 = s.mundo === 'cruz4';
-  cruz.visible = mundo2; cruz4.visible = m4; avenida.visible = mav; const rural = s.mundo === 'rural', mdeg = s.mundo === 'degrau'; blocos.forEach(b => b.visible = !mundo2 && !dupla && !mav && !m4 && !rural && !mdeg); blocosG.forEach(b => b.visible = mdeg); blocosR.forEach(b => b.visible = rural); blocosD.forEach(b => b.visible = dupla);
+  cruz.visible = mundo2; cruz4.visible = m4; avenida.visible = mav; const mon = s.mundo === 'onibus'; mOnibus.visible = mon;
+  if (mon) { const u = mOnibus.userData, c = !!s.corredor; u.pintaD.material.color.set(c ? '#4b4f58' : '#b8463b'); u.pintaC.visible = c; u.corr.visible = c;
+    u.letrD.forEach(m => m.visible = !c); u.letrC.forEach(m => m.visible = c); }
+  onibus.visible = !!s.onibus; if (s.onibus) { onibus.position.set(s.onibus.x, 0, s.onibus.z); onibus.rotation.y = s.onibus.yaw || 0; } const rural = s.mundo === 'rural', mdeg = s.mundo === 'degrau'; blocos.forEach(b => b.visible = !mundo2 && !dupla && !mav && !m4 && !rural && !mdeg && s.mundo !== 'onibus'); blocosG.forEach(b => b.visible = mdeg); blocosR.forEach(b => b.visible = rural); blocosD.forEach(b => b.visible = dupla);
   peds.forEach(p => p.visible = false);
   (s.peds || []).forEach((st, i) => {
     const p = pedPool(i), u = p.userData, a = st.anda ?? 0, f = st.fase ?? 0, k = st.susto ?? 0;
