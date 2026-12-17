@@ -423,7 +423,7 @@ def sobrepor(img, t, proj):
         if t >= M["tocar"] - 0.1:
             card("nunca", M["tocar"] - 0.1, 250)
         if ok(11) and M["juntos"] - 0.2 <= t < M["tocar"]:
-            g2.aponta(img, "PÉS JUNTOS", P(11), (W * 0.62, P(11)[1] + 300), t - M["juntos"] + 0.2, cor=VERDE_CLARO)
+            g2.aponta(img, "PÉS JUNTOS", P(11), (W * 0.74, P(11)[1] - 230), t - M["juntos"] + 0.2, cor=VERDE_CLARO)
     elif nome == "arrasta":
         card("passinhos", M["passinhos"] - 0.1)
         if t >= M["arrastando"] - 0.1:
