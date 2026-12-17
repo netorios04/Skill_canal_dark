@@ -107,12 +107,12 @@ def faiscas(t):
         return []
     rnd = random.Random(int(t * FPS) * 7 + 3)
     out = []
-    pontos = [CONTATO, CHAO]
+    pontos = [CHAO] if camera_nome(t) == "rosto" else [CONTATO, CHAO]
     for (x, y, z) in pontos:
         k = 0.6 + 0.4 * math.sin(t * 23)
         for j in range(4):
             out.append([x + rnd.uniform(-0.35, 0.35), y + rnd.uniform(0.0, 0.5), z + rnd.uniform(-0.35, 0.35),
-                        rnd.uniform(0.3, 1.3) * k, rnd.random() < 0.45])
+                        rnd.uniform(0.2, 0.75) * k, rnd.random() < 0.45])
     if nome == "tempestade" and t < TC + 0.5:                       # chuva de faísca no contato
         u = (t - TC) / 0.5
         for j in range(8):
@@ -157,10 +157,10 @@ def pedestres(t):
     elif nome == "pulo":
         tp = M["pula"] - 0.05
         if t < tp:
-            out.append({"x": CX - 1.35, "y": 0.0, "z": CZ - 0.2, "yaw": math.pi / 2, "anda": 0, "susto": 0.3})
+            out.append({"x": CX - 1.0, "y": 0.42, "z": CZ - 0.2, "yaw": math.pi / 2, "anda": 0, "susto": 0.3})
         else:
             u = _cl((t - tp) / 0.55)
-            out.append({"x": lerp(CX - 1.35, CX - 2.7, u), "y": 0.75 * math.sin(math.pi * u), "z": CZ - 0.2, "yaw": math.pi / 2,
+            out.append({"x": lerp(CX - 1.0, CX - 2.7, u), "y": 0.42 * (1 - u) + 0.7 * math.sin(math.pi * u), "z": CZ - 0.2, "yaw": math.pi / 2,
                         "anda": 0, "susto": 0.55})
     elif nome == "arrasta":
         u = t - (M["afasta"] - 0.12)
@@ -219,7 +219,7 @@ def camera(t, car, peds):
     elif nome == "dentro":
         cam = {"x": -3.0, "y": 3.4, "z": -4.8 + 0.2 * u, "lx": CX - 0.3, "ly": 1.3, "lz": 0, "fov": 46}
     elif nome == "lado":
-        cam = {"x": -5.2, "y": 2.3, "z": -5.2 + 0.2 * u, "lx": CX - 0.8, "ly": 1.0, "lz": 0, "fov": 48}
+        cam = {"x": -4.5, "y": 2.6, "z": 3.2 - 0.2 * u, "lx": CX - 0.9, "ly": 1.0, "lz": -0.6, "fov": 48}
     elif nome == "medio":
         cam = {"x": -2.6, "y": 2.8, "z": -5.0 + 0.2 * u, "lx": CX - 0.2, "ly": 1.5, "lz": 0, "fov": 46}
     elif nome == "drone":
@@ -230,7 +230,7 @@ def camera(t, car, peds):
         cam = {"x": -2.0, "y": 2.0, "z": -7.2, "lx": CX - 1.6, "ly": 0.8, "lz": 0, "fov": 48}
     elif nome == "arrasta":
         px = peds[0]["x"] if peds else -2
-        cam = {"x": px - 0.4, "y": 2.0, "z": -6.6, "lx": px + 0.6, "ly": 0.7, "lz": 0, "fov": 50}
+        cam = {"x": px - 0.6, "y": 2.0, "z": 6.8, "lx": px + 0.7, "ly": 0.7, "lz": 0, "fov": 50}
     else:
         raise ValueError(nome)
     if nome == "largo" and TQ1 <= t < TQ1 + 0.4:            # tremida curta no impacto do poste
@@ -358,7 +358,7 @@ def sobrepor(img, t, proj):
         if nome == "gancho" and t < 0.9 and ok(1):
             g2.onomatopeia(img, "BZZZT!", proj[1][0] + 60, proj[1][1] - 300, t + 0.3, tam=130, rot=-8, dur=1.2)
         if nome == "gancho" and M["seu"] + 0.2 <= t < M["nao"] and ok(0):
-            g2.balao(img, "SAI CORRENDO?!", (min(P(0)[0], W * 0.6), P(0)[1]), t - M["seu"] - 0.2, tam=58, lado=1, dy=-280)
+            g2.balao(img, "SAI CORRENDO?!", (min(P(0)[0], W * 0.45), P(0)[1]), t - M["seu"] - 0.2, tam=58, lado=1, dy=-280)
         if nome == "gancho" and t >= M["nao"] - 0.1:
             g2.carimbo(img, ["NÃO SAI!"], W / 2, 600, t - M["nao"] + 0.1, tam=140)
     elif nome == "tempestade":
@@ -379,7 +379,7 @@ def sobrepor(img, t, proj):
         if t >= M["chao"] - 0.2 and ok(6, 7, 8, 9):
             for i, (a, b) in enumerate(((2, 6), (3, 7), (4, 8), (5, 9))):
                 raio(img, [P(a), P(b)], t, larg=8, seed=10 + i)
-            g2.aponta(img, "PRO CHÃO", P(6), (W * 0.7, P(6)[1] + 330), t - M["chao"] + 0.2, cor=AMARELO_VIVO)
+            g2.aponta(img, "PRO CHÃO", P(6), (W * 0.72, min(P(6)[1] - 380, 1150)), t - M["chao"] + 0.2, cor=AMARELO_VIVO)
     elif nome == "dentro":
         if ok(1, 2, 3, 4, 5, 6, 7, 8, 9):
             raio(img, [P(1), P(2), P(6)], t, larg=8, seed=2); raio(img, [P(1), P(4), P(8)], t, larg=8, seed=3)
