@@ -362,10 +362,10 @@ def trilha_sfx(caminho):
     tr = sfx.Trilha(DUR)
     for a, b in ((M["choveu"], M["voce"]), (M["excecao"] - 0.1, M["entao"])):
         d = b - a + 0.3
-        chuva = sfx._bp(sfx._ruido(d), 900, 7000)
+        chuva = sfx._bp(sfx._ruido(d), 250, 2800)   # chuva grave (sem chiado)
         chuva = chuva / np.abs(chuva).max()
         env = np.clip(np.minimum(np.arange(len(chuva)) / (0.15 * sfx.SR), (len(chuva) - np.arange(len(chuva))) / (0.25 * sfx.SR)), 0, 1)
-        tr.add(a - 0.05, chuva * env, 0.22)
+        tr.add(a - 0.05, chuva * env, 0.11)
         vento = sfx._lp(sfx._lp(sfx._ruido(d), 400), 400)
         vento = vento / np.abs(vento).max() * (0.6 + 0.4 * np.sin(np.arange(len(vento)) / sfx.SR * 2.1))
         tr.add(a - 0.05, vento * env, 0.3)
