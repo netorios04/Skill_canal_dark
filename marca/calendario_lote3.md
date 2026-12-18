@@ -1,9 +1,9 @@
 # Calendário de postagem — lote 3 (2 por dia: 11h e 17h30, YouTube Shorts + TikTok)
 
-Horário decidido pelo usuário em 18/12: 17h30 virou o horário principal (o Short postado ~17h30 em 17/12 cresceu bem; 19h estava fraco).
-11h é o segundo horário. O vídeo mais forte de cada dia vai às 17h30.
+Horário decidido pelo usuário em 18/12. Dados da API (18/12): Shorts das 11h fizeram 26–59 mil; o das 17h20 de 17/12 fez 30 mil em menos de 1 dia; os das 19h ficaram entre 1 e 7 mil.
+Os dois horários são fortes. O longo das 11h (6 views) não conta: longo é outro público.
 
-| Dia | 11h | 17h30 (principal) |
+| Dia | 11h | 17h30 |
 |---|---|---|
 | Sex 18/12 | Luz vermelha do óleo (24) | Fio elétrico caiu no carro (25) |
 | Sáb 19/12 | Poça embaixo do carro (26) | Carro caiu na água (28) |
@@ -21,7 +21,7 @@ Arquivos (vídeo · capa em marca/saida · textos em roteiros):
 - 29 serra: videos/29_cambio_serra.mp4 · miniatura_cambio_serra.jpg · v29_textos.md
 - 30 bomba: videos/30_setinha_bomba.mp4 · miniatura_setinha_bomba.jpg · v30_textos.md
 
-Lógica: os mais fortes no horário das 17h30; os dois de tempestade (fio e árvore) em dias separados; o mesmo
+Lógica: um vídeo forte em cada horário; os dois de tempestade (fio e árvore) em dias separados; o mesmo
 formato não se repete no mesmo dia; os de estrada (serra e caminhão) fecham no início da semana das viagens de Natal.
 Checklist de cada post: Autos e veículos · não é para crianças · YouTube "Uso de IA" = Não · TikTok etiqueta de IA LIGADA · fixar o comentário.
-Medir por 4 dias: se os de 11h ficarem sempre bem abaixo dos de 17h30, testar o segundo horário às 12h30–13h.
+Medir por 4 dias pela API (views de cada horário).

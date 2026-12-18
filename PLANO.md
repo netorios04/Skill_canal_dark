@@ -47,3 +47,7 @@ Base: PESQUISA.md. Mudanças:
 - Se um deles já fez o MESMO tema, troca. Tema genérico de trânsito pode, mas não em sequência deles.
 - Lote 1 revisado: porta aberta, pneu estourou (Te Fuiste), cruzamento sem placa e aquaplanagem (Rota Esperta) e fumaça no capô (onda de Shorts iguais em nov/dez) foram trocados por pedra do caminhão, cavalo na rodovia, acelerador travou, estacionamento do mercado e sono ao volante.
 - v01 (idioma secreto dos caminhoneiros) fica guardado: a série "idioma secreto" é marca do Te Fuiste.
+
+
+## Ferramentas (não esquecer)
+- **API do YouTube Data v3 já configurada** no ambiente (secret de rede em www.googleapis.com). Usar curl direto em https://www.googleapis.com/youtube/v3/... sem chave no código. Canal: UCVsykx75C6PqhymwY2Qd_CQ. Não usar yt-dlp (o YouTube bloqueia o servidor).
