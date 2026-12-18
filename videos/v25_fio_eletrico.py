@@ -441,7 +441,7 @@ def trilha_sfx(caminho):
     tr = sfx.Trilha(DUR)
     d = DUR + 0.5
     chuva = sfx._bp(sfx._ruido(d), 250, 2800); chuva = chuva / np.abs(chuva).max()   # chuva grave e baixa (sem chiado)
-    tr.add(0, chuva, 0.045)
+    tr.add(0, chuva, 0.022)
     tt = np.arange(int(sfx.SR * d)) / sfx.SR                  # zumbido elétrico (só com o cabo no carro)
     zum = (np.sin(2 * np.pi * 60 * tt) + 0.5 * np.sin(2 * np.pi * 120 * tt)) * 0.3
     env = np.clip((tt - TC) / 0.3, 0, 1) * np.clip((TC + 6.0 - tt) / 1.5, 0, 1)   # só logo depois do cabo cair, e some
