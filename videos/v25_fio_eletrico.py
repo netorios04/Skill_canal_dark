@@ -440,13 +440,12 @@ def trilha_sfx(caminho):
     import numpy as np
     tr = sfx.Trilha(DUR)
     d = DUR + 0.5
-    chuva = sfx._bp(sfx._ruido(d), 900, 7000); chuva = chuva / np.abs(chuva).max()
-    tr.add(0, chuva, 0.12)
+    chuva = sfx._bp(sfx._ruido(d), 250, 2800); chuva = chuva / np.abs(chuva).max()   # chuva grave e baixa (sem chiado)
+    tr.add(0, chuva, 0.045)
     tt = np.arange(int(sfx.SR * d)) / sfx.SR                  # zumbido elétrico (só com o cabo no carro)
-    zum = (np.sin(2 * np.pi * 60 * tt) + 0.6 * np.sin(2 * np.pi * 120 * tt) + 0.3 * np.sign(np.sin(2 * np.pi * 180 * tt))) * 0.3
-    env = np.ones_like(tt)
-    env[(tt > M["tempestade"] - 0.1) & (tt < TC)] = 0
-    tr.add(0, zum * env, 0.12)
+    zum = (np.sin(2 * np.pi * 60 * tt) + 0.5 * np.sin(2 * np.pi * 120 * tt)) * 0.3
+    env = np.clip((tt - TC) / 0.3, 0, 1) * np.clip((TC + 6.0 - tt) / 1.5, 0, 1)   # só logo depois do cabo cair, e some
+    tr.add(0, zum * env, 0.07)
     rnd = random.Random(5)
     for t0 in [x / 10 for x in range(0, int(DUR * 10))]:      # estalos de faísca
         if cena(t0) == "tempestade" and t0 < TC:
