@@ -33,7 +33,7 @@
 
 ## Atualização 12/12 — plano acelerado (usuário assinou ElevenLabs e tem tempo livre)
 Base: PESQUISA.md. Mudanças:
-- **Shorts: 2 por dia** (~11h e ~19h), no YouTube e no TikTok. Não mais que isso: a qualidade e a variação vêm primeiro.
+- **Shorts: 2 por dia** (11h e 17h30 — atualizado 18/12: 17h30 é o principal, 19h estava fraco), no YouTube e no TikTok. Não mais que isso: a qualidade e a variação vêm primeiro.
 - **3 formatos girando** (contra a saturação): "quem paga?" (2–3/semana), "contra o instinto: seu instinto manda X, não faz" (2–3/semana; frase própria, não traduzir "lo peor que puedes hacer"), "quem tem a preferência?" (1–2/semana). Sempre com perigo nos primeiros 2 s.
 - **Vídeo longo começa já, não em fevereiro**: as 4.000 h valem pela regra atual até 31/01. 1 por semana, 16:9, roteiro original:
   1. "15 coisas que dão multa e quase ninguém sabe (2027)" ilustrado em 3D.
