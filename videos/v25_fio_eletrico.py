@@ -448,9 +448,9 @@ def trilha_sfx(caminho):
     tr.add(0, zum * env, 0.07)
     rnd = random.Random(5)
     for t0 in [x / 10 for x in range(0, int(DUR * 10))]:      # estalos de faísca
-        if cena(t0) == "tempestade" and t0 < TC:
+        if not (t0 < 1.5 or TC <= t0 < TC + 3.5):              # só na abertura e quando o cabo cai
             continue
-        if rnd.random() < 0.35:
+        if rnd.random() < 0.3:
             tr.add(t0, sfx.vidro_trinca(0.15) * 0.5, 0.18)
     x = sfx._lp(sfx._lp(sfx._ruido(2.2), 160), 160); x = x / np.abs(x).max() * sfx._env(len(x), 0.03, 1.6)
     tr.add(M["tempestade"] + 0.15, x, 0.6)                    # trovão
