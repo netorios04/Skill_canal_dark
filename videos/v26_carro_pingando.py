@@ -388,8 +388,8 @@ def trilha_sfx(caminho):
         return np.sin(2 * np.pi * (1500 - 5000 * tt) * tt) * np.exp(-tt * 35)
     for i in range(int(DUR * 1.6)):                             # gota pingando (toda vez que uma gota chega na poça)
         t0 = (i + 1) / 1.6 - 0.02
-        if poca(t0) and t0 < DUR - 0.2:
-            tr.add(t0, plic(), 0.22 if cena(t0) in ("gancho", "loop") else 0.12)
+        if poca(t0) and t0 < DUR - 0.2 and cena(t0) in ("gancho", "loop"):   # só na abertura e no fim
+            tr.add(t0, plic(), 0.2)
     for c in CENAS:
         tr.add(c - 0.18, sfx.whoosh(), 0.35)
     for c in CORTES:
@@ -402,11 +402,8 @@ def trilha_sfx(caminho):
     tr.add(M["esquenta"] - 0.1, sfx.errado(), 0.3)
     tr.add(M["grave"] - 0.1, sfx.errado(), 0.45)
     tr.add(M["grave"] - 0.1, sfx.batida(0.5), 0.3)
-    for i, p in enumerate([M["transp"], M["verde"], M["rosa"], M["laranja"], M["marrom"], M["vermelho"], M["azul"],
-                           M["amarelado"] - 0.1, M["agua"] - 0.15, M["radiador"] - 0.15, M["oleo"] - 0.15, M["cambio"] - 0.15,
-                           M["direcao"] - 0.15, M["fluido"] - 0.15, M["nao"] - 0.1, M["chama"] - 0.1, M["dica"] - 0.1,
-                           M["papelao"] - 0.1]):
-        tr.add(p, sfx.pop(760 + 120 * (i % 3)), 0.32)
+    for i, p in enumerate([M["transp"], M["verde"], M["marrom"], M["vermelho"], M["azul"], M["amarelado"] - 0.1]):  # 1 pop por ficha nova
+        tr.add(p, sfx.pop(760 + 120 * (i % 3)), 0.2)
     tr.salvar(caminho, DUR)
 
 
