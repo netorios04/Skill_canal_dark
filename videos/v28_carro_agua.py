@@ -410,8 +410,8 @@ def trilha_sfx(caminho):
     d = DUR + 0.5
     agua = sfx._lp(sfx._ruido(d), 500); agua = agua / np.abs(agua).max()
     tt = np.arange(len(agua)) / sfx.SR
-    env = np.where(tt < M["uma"], 1.0, np.where(tt < TQ, 0.0, 1.0))
-    tr.add(0, agua * env, 0.12)
+    env = np.where(tt < M["uma"], 1.0, 0.0) + np.clip((tt - TQ) / 0.1, 0, 1) * np.clip((TQ + 3.5 - tt) / 1.5, 0, 1)   # só abertura e queda
+    tr.add(0, agua * env, 0.06)
     tr.add(M["uma"], sfx.estrada(TQ - M["uma"]), 0.05)
     tr.add(TS - 0.5, sfx.freada(0.8), 0.35)
     tr.add(TS - 0.05, sfx.batida(0.7), 0.35)
@@ -421,7 +421,7 @@ def trilha_sfx(caminho):
         tr.add(t0, sfx.splash(0.7), 0.5)
     rnd = random.Random(2)
     for t0 in [x / 8 for x in range(int(DUR * 8))]:                       # bolhinhas embaixo d'água
-        if cena(t0) in ("afunda", "sai") and rnd.random() < 0.55:
+        if cena(t0) == "afunda" and rnd.random() < 0.4:
             ttt = np.arange(int(sfx.SR * 0.08)) / sfx.SR
             f = rnd.uniform(500, 1200)
             tr.add(t0, np.sin(2 * np.pi * (f + 3000 * ttt) * ttt) * np.exp(-ttt * 40), 0.12)
@@ -438,9 +438,8 @@ def trilha_sfx(caminho):
     tr.add(M["quebra"] - 0.1, sfx.vidro_trinca(), 0.5)
     tr.add(M["nunca"], sfx.errado(), 0.35)
     tr.add(M["cinto2"], sfx.clique(), 0.5)
-    for i, p in enumerate([M["cinto"] - 0.1, M["janela"] - 0.1, M["sai"] - 0.1, M["eletrico"] - 0.1, M["tem"], M["solta2"],
-                           M["velha"] + 0.8, M["nao3"] - 0.12, M["primeiro2"] - 0.1, M["depois"] - 0.1, M["segundos2"] - 0.1]):
-        tr.add(p, sfx.pop(760 + 120 * (i % 3)), 0.35)
+    for i, p in enumerate([M["cinto"] - 0.1, M["janela"] - 0.1, M["sai"] - 0.1]):   # só a regra "cinto, janela, sai"
+        tr.add(p, sfx.pop(760 + 120 * (i % 3)), 0.3)
     tr.salvar(caminho, DUR)
 
 
