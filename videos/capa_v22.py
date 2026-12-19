@@ -12,8 +12,8 @@ proj = json.load(open(os.path.join(out, "proj.json")))[0]
 img = Image.open(os.path.join(out, "000001.jpg")).convert("RGB")
 if proj[0][2]:
     g2.onomatopeia(img, "CRAAASH!", v.W * 0.5, proj[0][1] - 420, 0.3, tam=150, rot=-8)
-v.titulo(img, [[("QUEM", v.BRANCO)], [("PAGA?", v.VERMELHO)]], 150, 9, tam=200)
-g2.carimbo(img, ["ÁRVORE NO", "SEU CARRO"], v.W * 0.5, 1560, 1.0, tam=92, rot=-8)
+v.titulo(img, [[("QUEM", v.BRANCO)], [("PAGA?", v.VERMELHO)]], 290, 9, tam=200)
+g2.carimbo(img, ["ÁRVORE NO", "SEU CARRO"], v.W * 0.5, 1450, 1.0, tam=92, rot=-8)
 dest = os.path.normpath(os.path.join(v.AQUI, "..", "marca", "saida", "miniatura_arvore.jpg"))
 img.save(dest, quality=92)
 print("ok", dest)
