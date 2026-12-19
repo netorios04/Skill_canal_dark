@@ -410,7 +410,7 @@ def trilha_sfx(caminho):
     d = DUR + 0.5
     agua = sfx._lp(sfx._ruido(d), 500); agua = agua / np.abs(agua).max()
     tt = np.arange(len(agua)) / sfx.SR
-    env = np.where(tt < M["uma"], 1.0, 0.0) + np.clip((tt - TQ) / 0.1, 0, 1) * np.clip((TQ + 3.5 - tt) / 1.5, 0, 1)   # só abertura e queda
+    env = np.clip((tt - TQ) / 0.1, 0, 1) * np.clip((TQ + 3.5 - tt) / 1.5, 0, 1)   # só logo depois da queda (sem chiado no gancho)
     tr.add(0, agua * env, 0.06)
     tr.add(M["uma"], sfx.estrada(TQ - M["uma"]), 0.05)
     tr.add(TS - 0.5, sfx.freada(0.8), 0.35)
