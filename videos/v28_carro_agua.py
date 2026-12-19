@@ -425,6 +425,14 @@ def trilha_sfx(caminho):
             ttt = np.arange(int(sfx.SR * 0.08)) / sfx.SR
             f = rnd.uniform(500, 1200)
             tr.add(t0, np.sin(2 * np.pi * (f + 3000 * ttt) * ttt) * np.exp(-ttt * 40), 0.12)
+    rb = random.Random(11)                                                  # bolhas suaves no gancho (carro boiando)
+    t0 = 0.15
+    while t0 < M["uma"] - 0.2:
+        ttt = np.arange(int(sfx.SR * 0.1)) / sfx.SR
+        f = rb.uniform(220, 420)
+        blub = np.sin(2 * np.pi * (f + 1400 * ttt) * ttt) * np.exp(-ttt * 30)
+        tr.add(t0, blub, 0.16)
+        t0 += rb.uniform(0.28, 0.6)
     for c in CENAS:
         tr.add(c - 0.18, sfx.whoosh(), 0.35)
     for c in CORTES:
