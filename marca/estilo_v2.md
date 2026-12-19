@@ -22,3 +22,9 @@ Títulos: branco + vermelho (amarelo só na palavra falada).
 ## Regras de uso
 - Pelo menos 1 close de reação (câmera "rosto") no momento do perigo.
 - Toda distância/velocidade importante vira `medida` dentro da cena, não cartão.
+
+## Capas (regra do usuário, 19/12)
+- O TikTok mostra a capa cortada em ~3:4 (1080×1440, centro da imagem 1080×1920). Na capa antiga, a plaquinha de baixo (ex.: "NORMAL OU PROBLEMA?") era cortada.
+- Daqui em diante: título E plaquinha dentro da faixa segura central, y entre ~260 e ~1660 (com margem). Nada importante acima de 260 nem abaixo de 1660.
+- A capa continua 1080×1920 (boa pro YouTube); só o conteúdo fica concentrado no meio.
+- Conferir sempre gerando um recorte 3:4 central da capa antes de entregar.

@@ -51,3 +51,4 @@ Base: PESQUISA.md. Mudanças:
 
 ## Ferramentas (não esquecer)
 - **API do YouTube Data v3 já configurada** no ambiente (secret de rede em www.googleapis.com). Usar curl direto em https://www.googleapis.com/youtube/v3/... sem chave no código. Canal: UCVsykx75C6PqhymwY2Qd_CQ. Não usar yt-dlp (o YouTube bloqueia o servidor).
+- **Capas:** seguir a regra de recorte do TikTok em marca/estilo_v2.md (título e plaquinha na faixa central 3:4).
