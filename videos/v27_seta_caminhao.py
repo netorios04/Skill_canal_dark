@@ -343,8 +343,8 @@ def sobrepor(img, t, proj):
 def trilha_sfx(caminho):
     import sfx
     tr = sfx.Trilha(DUR)
-    tr.add(0, sfx.estrada(DUR + 0.3), 0.10)
-    tr.add(0, sfx.motor_ronco(DUR + 0.3, 40, 70), 0.05)
+    tr.add(0, sfx.estrada(DUR + 0.3), 0.045)   # fundo bem baixo (sem chiado)
+    tr.add(0, sfx.motor_ronco(DUR + 0.3, 40, 70), 0.03)
     t0 = 0.0
     while t0 < DUR - 0.2:                                   # tic-tac do pisca da carreta
         momento = t0 < M["pista"] or M["seta2"] - 0.3 <= t0 < M["passa"] or M["pior"] <= t0 < M["sai"] + 0.8 or cena(t0) == "loop"

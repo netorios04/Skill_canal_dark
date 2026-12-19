@@ -383,7 +383,7 @@ def trilha_sfx(caminho):
     import numpy as np
     tr = sfx.Trilha(DUR)
     amb = sfx._lp(sfx._ruido(DUR + 0.5), 400); amb = amb / np.abs(amb).max()
-    tr.add(0, amb, 0.04)
+    tr.add(0, amb, 0.025)
     t0 = 0.0
     while t0 < DUR - 0.2:                                   # tic da setinha piscando nos painéis
         if cena(t0) in ("gancho", "loop", "lado"):

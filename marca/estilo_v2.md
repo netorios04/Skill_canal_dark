@@ -28,3 +28,7 @@ Títulos: branco + vermelho (amarelo só na palavra falada).
 - Daqui em diante: título E plaquinha dentro da faixa segura central, y entre ~260 e ~1660 (com margem). Nada importante acima de 260 nem abaixo de 1660.
 - A capa continua 1080×1920 (boa pro YouTube); só o conteúdo fica concentrado no meio.
 - Conferir sempre gerando um recorte 3:4 central da capa antes de entregar.
+
+## Som (regra do usuário, 19/12)
+- Nada de som contínuo ou repetido o vídeo todo (chuva, água, estrada, pisca, gota, faísca, pops): o usuário ouve como chiado/loop.
+- Ambiente só na abertura e no momento do acontecimento, baixo (≤0,05) e grave. Pops: no máximo ~6 por vídeo.

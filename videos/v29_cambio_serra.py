@@ -372,8 +372,8 @@ def sobrepor(img, t, proj):
 def trilha_sfx(caminho):
     import sfx
     tr = sfx.Trilha(DUR)
-    tr.add(0, sfx.estrada(DUR + 0.3), 0.10)
-    tr.add(0, sfx.motor_ronco(DUR + 0.3, 50, 80), 0.05)
+    tr.add(0, sfx.estrada(DUR + 0.3), 0.045)   # fundo bem baixo (sem chiado)
+    tr.add(0, sfx.motor_ronco(DUR + 0.3, 50, 80), 0.03)
     for c in CENAS:
         tr.add(c - 0.18, sfx.whoosh(), 0.35)
     for c in CORTES:
