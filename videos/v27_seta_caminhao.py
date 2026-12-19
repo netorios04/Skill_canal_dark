@@ -347,7 +347,8 @@ def trilha_sfx(caminho):
     tr.add(0, sfx.motor_ronco(DUR + 0.3, 40, 70), 0.05)
     t0 = 0.0
     while t0 < DUR - 0.2:                                   # tic-tac do pisca da carreta
-        if mundo(t0)[3]:
+        momento = t0 < M["pista"] or M["seta2"] - 0.3 <= t0 < M["passa"] or M["pior"] <= t0 < M["sai"] + 0.8 or cena(t0) == "loop"
+        if mundo(t0)[3] and momento:                          # só quando a seta é o assunto (não o vídeo todo)
             tr.add(t0, sfx.pisca_tic(), 0.16)
         t0 += 1 / 1.7
     for c in CENAS:
