@@ -52,3 +52,9 @@ Base: PESQUISA.md. Mudanças:
 ## Ferramentas (não esquecer)
 - **API do YouTube Data v3 já configurada** no ambiente (secret de rede em www.googleapis.com). Usar curl direto em https://www.googleapis.com/youtube/v3/... sem chave no código. Canal: UCVsykx75C6PqhymwY2Qd_CQ. Não usar yt-dlp (o YouTube bloqueia o servidor).
 - **Capas:** seguir a regra de recorte do TikTok em marca/estilo_v2.md (título e plaquinha na faixa central 3:4).
+
+## Leitura 19/12 (API)
+- 11h: todos os Shorts entre 28k e 90k (ambulância 90k, ultrapassagem 62k, óleo 39k, pedra 30k, acelerador 28k).
+- Noite (19h/17h30): 1,5k–8,6k, com UMA exceção: faixa de ônibus (17h20, 152k). Provável que tenha sido o tema, não o horário: fio às 17h30 fez 3,4k em 28h.
+- Temas que ganham: briga/dúvida do dia a dia ("quem tá errado?", "quem paga?", "você avança?"). Temas raros de catástrofe (fio, roda, cavalo, água) rendem menos.
+- Ação: vídeo mais forte (formato "quem paga/quem tá errado") sempre às 11h. Lote 4: priorizar situações do dia a dia com conflito.
