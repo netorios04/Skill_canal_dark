@@ -53,9 +53,11 @@ O que faz ele prender:
 6. **Castigo no final (justiça):** quem furou a fila quase entra embaixo do caminhão de brita, leva R$ 7 mil de funilaria + multa. Termina com pergunta: "E A FILA?".
 7. Fumaça/poeira em bolinhas low-poly na freada e no impacto.
 
-O que adotar (proposta 20/12):
-- Etiquetas amarelas de contexto no topo (só visual, não gastam ElevenLabs).
-- Dar nome e motivo ao OUTRO personagem quando houver conflito; "você" continua sendo o motorista.
-- Cartão de autuação no lugar do carimbo quando houver multa.
-- Mais closes rentes (pneu, para-choque, retrovisor) e corte a cada ~1,5 s.
-- Testar uma versão sem contorno e com cores pastel (A/B com o v2).
+Decisão do usuário (20/12):
+- **Contorno preto FICA** (é a nossa marca; ele gosta). Nada de versão pastel sem contorno.
+- **Carimbo FICA** (é nosso). Cartão de autuação descartado.
+- **Adotar:** closes colados (pneu, para-choque, retrovisor, rosto) e **corte a cada ~1,5 s**.
+- **Adotar:** etiquetas amarelas de contexto no topo, só visuais (não gastam ElevenLabs). Ex.: "SINAL VERDE PRA VOCÊ", "SEM SIRENE", "BR-116, 23H40".
+- **Nome pro outro personagem: não por enquanto.** O que prende é o que está em jogo (motivo, relógio, dinheiro), e isso cabe na etiqueta. Nome só se a história depender dele.
+- O estilo v2 já está funcionando (faixa de ônibus 167k, ambulância 90k, ultrapassagem 63k): mudar aos poucos, não refazer.
+- Primeiro teste: v31 viatura (22/12).
