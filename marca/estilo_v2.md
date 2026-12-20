@@ -32,3 +32,9 @@ Títulos: branco + vermelho (amarelo só na palavra falada).
 ## Som (regra do usuário, 19/12)
 - Nada de som contínuo ou repetido o vídeo todo (chuva, água, estrada, pisca, gota, faísca, pops): o usuário ouve como chiado/loop.
 - Ambiente só na abertura e no momento do acontecimento, baixo (≤0,05) e grave. Pops: no máximo ~6 por vídeo.
+
+## Título de abertura no vídeo (regra 19/12, dados do Studio)
+- Fio (título-afirmação "FIO DE ALTA TENSÃO NO SEU CARRO"): 60,7% continuaram, 39,3% passaram direto.
+- Faixa de ônibus (título-pergunta "QUEM TÁ ERRADO?"): 78,7% continuaram, 21,3% passaram direto.
+- Daqui em diante: o título fixo do frame 0 é SEMPRE uma pergunta curta e grande ("QUEM PAGA?", "QUEM TÁ ERRADO?", "SAI OU FICA?"), igual à capa. Perigo grande e fácil de ler no celular (nada de elemento fino), e o motorista já com cara de susto.
+- Lote 3 (árvore, bomba, serra) ficou com afirmação, por decisão do usuário: não refazer.

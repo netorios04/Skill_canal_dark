@@ -58,3 +58,4 @@ Base: PESQUISA.md. Mudanças:
 - Noite (19h/17h30): 1,5k–8,6k, com UMA exceção: faixa de ônibus (17h20, 152k). Provável que tenha sido o tema, não o horário: fio às 17h30 fez 3,4k em 28h.
 - Temas que ganham: briga/dúvida do dia a dia ("quem tá errado?", "quem paga?", "você avança?"). Temas raros de catástrofe (fio, roda, cavalo, água) rendem menos.
 - Ação: vídeo mais forte (formato "quem paga/quem tá errado") sempre às 11h. Lote 4: priorizar situações do dia a dia com conflito.
+- 19/12: o usuário agenda tudo que falta do lote 3 em 20/12 e abre um chat novo. No chat novo: ler PLANO.md e marca/estilo_v2.md (regras de capa, som e título-pergunta), depois roteiros do lote 4 focados em conflito do dia a dia.
