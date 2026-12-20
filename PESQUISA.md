@@ -28,3 +28,23 @@ Conclusão: o longo que funciona perto de nós é **lista de leis/multas que peg
 ## Conta do vídeo longo (caminho das 4.000 h)
 - Lista de 15–20 min com ~5 min assistidos em média: 50 mil views ≈ 4.000 h.
 - Mediana do Giro Alto (7 mil views) ≈ 600 h por vídeo; um acerto como o top dele (1,45 mi) passa das 4.000 h sozinho.
+
+## Vídeo "3.098 Shorts de 47 canais" (analisado em 20/12)
+Vídeo em inglês de um criador que comparou Shorts de 47 canais (parece canal de animação). Os números são dele e não dá pra conferir; usar como pista, não como lei.
+
+**O que vale pra nós**
+- **77% da diferença de views vem do canal**, ou seja, do formato/ideia, não de horário, hashtag ou duração. Ressalva: "efeito do canal" mistura tudo que é do canal (inscritos, nicho, idade, público), não só a ideia. Mesmo assim confirma o nosso caminho: formato que se entende em 1 s, repetido com ideia nova a cada vez.
+- **Teste do mudo:** olhar o primeiro quadro sem som. Dá pra entender o que acontece e por que é estranho antes de qualquer palavra? Se não, a pessoa passa. Casa com o título-pergunta + perigo grande do estilo_v2. Virou regra de checagem.
+- **Dois "morros" de views:** muitos Shorts param perto de 1 mil (o grupo de teste passou) e outro monte para entre 20 e 50 mil. Os nossos da noite (1,5–8,6 mil) estão no primeiro; os das 11h (28–90 mil) no segundo. Faixa de ônibus (152 mil) passou dos dois.
+- **Acerto vem em sequência:** depois de um Short 5x acima do normal do canal, os 5 seguintes tiveram o dobro de chance de acertar. Regra: depois de um acerto, os próximos 5 no mesmo formato com outro detalhe. Pra nós: faixa de ônibus ("QUEM TÁ ERRADO?") e ambulância são a receita do lote 4. Ressalva: pode ser só fase boa do canal/tema em alta, não causa e efeito; a regra prática funciona igual.
+- **Medir pelo nosso normal, não pelos grandes:** mediana dos últimos 20 Shorts = normal do canal. Acerto = 3x a mediana ou mais. Juntar os acertos e ver o que têm em comum (formato, primeiro segundo, tipo de ideia). Fazer isso a cada revisão de 10 vídeos.
+- **Quando trocar de ideia:** metade dos canais que chegaram a 100 mil chegou nos primeiros 7 Shorts; não julgar com menos de 10; com 20–30 sem nenhum acerto, trocar a ideia (não o horário). Nós já temos acertos, então é manter e afinar.
+- **Conteúdo "em série de molde" não é pago:** a política do YouTube contra conteúdo inautêntico/produzido em massa é real. Nosso risco: mesma cena 3D + mesma estrutura toda vez. Proteção: roteiro original, situação diferente a cada vídeo, personagens e narração próprios, nada de trocar só as palavras do vídeo de outro canal (reforça a regra anti-cópia).
+
+**O que pode não ser tão preciso (ou não vale igual pra nós)**
+- **"Horário não importa":** ele comparou cada Short com o normal do próprio canal, em canais de público espalhado pelo mundo. O nosso público é quase todo no mesmo fuso (Brasil), então horário pode pesar mais aqui. E o nosso dado está misturado: o vídeo mais forte sempre vai às 11h, então não dá pra separar horário de tema. Teste justo: por 1 semana, alternar o mais forte entre 11h e 17h30.
+- **"35–60 s foi um pouco pior":** diferença pequena; o que conta é "do tamanho que a história pede". Nada a mudar.
+- **Hashtag +5%:** pequeno, pode ser ruído. Pode manter #shorts/#transito, não gastar energia.
+- **Postar 3 por dia não atrapalha nem ajuda:** a média por vídeo não cai, então 2 por dia segue bom enquanto a qualidade se mantém.
+- **"Aprovado no YPP em 3 dias":** caso dele, não regra.
+- **Monetização:** bate com o PLANO (desde 01/02/2027: 8.000 h ou 20 mi em 90 dias pra entrar; quem já está precisa de 10 mi/90 dias pra ganhar com anúncio de Short; o longo não tem essa linha). O nível 1 (500 inscritos, 3 envios em 90 dias, 3.000 h ou 3 mi de views de Short em 90 dias) existe, mas só dá fan funding (membros, Super Thanks, Shopping), **não dá dinheiro de anúncio** — isso ele não disse. Pra R$ 1.000/mês o que importa é o nível completo.

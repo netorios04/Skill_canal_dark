@@ -59,3 +59,9 @@ Base: PESQUISA.md. Mudanças:
 - Temas que ganham: briga/dúvida do dia a dia ("quem tá errado?", "quem paga?", "você avança?"). Temas raros de catástrofe (fio, roda, cavalo, água) rendem menos.
 - Ação: vídeo mais forte (formato "quem paga/quem tá errado") sempre às 11h. Lote 4: priorizar situações do dia a dia com conflito.
 - 19/12: o usuário agenda tudo que falta do lote 3 em 20/12 e abre um chat novo. No chat novo: ler PLANO.md e marca/estilo_v2.md (regras de capa, som e título-pergunta), depois roteiros do lote 4 focados em conflito do dia a dia.
+
+## Ajustes 20/12 (vídeo "3.098 Shorts", detalhes em PESQUISA.md)
+- Revisão a cada 10 vídeos: normal = mediana dos últimos 20 Shorts; acerto = 3x a mediana. Ver o que os acertos têm em comum.
+- Depois de um acerto, os próximos 5 no mesmo formato (lote 4 = variações de "quem tá errado?" / "quem paga?" do dia a dia, a receita da faixa de ônibus).
+- Teste de horário (decisão do usuário): 1 semana alternando o vídeo mais forte entre 11h e 17h30, pra separar horário de tema.
+- Chave da API do YouTube sumiu do ambiente em 20/12 (403); salvar de novo como secret de rede em www.googleapis.com.

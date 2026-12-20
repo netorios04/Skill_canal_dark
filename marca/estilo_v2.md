@@ -38,3 +38,6 @@ Títulos: branco + vermelho (amarelo só na palavra falada).
 - Faixa de ônibus (título-pergunta "QUEM TÁ ERRADO?"): 78,7% continuaram, 21,3% passaram direto.
 - Daqui em diante: o título fixo do frame 0 é SEMPRE uma pergunta curta e grande ("QUEM PAGA?", "QUEM TÁ ERRADO?", "SAI OU FICA?"), igual à capa. Perigo grande e fácil de ler no celular (nada de elemento fino), e o motorista já com cara de susto.
 - Lote 3 (árvore, bomba, serra) ficou com afirmação, por decisão do usuário: não refazer.
+
+## Teste do mudo (20/12, ver PESQUISA.md)
+- Antes de entregar: ver o primeiro quadro sem som. Tem que dar pra entender o que está acontecendo e por que é perigoso/estranho sem ouvir nada. Se não der, refazer o quadro 0.
