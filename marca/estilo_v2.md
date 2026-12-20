@@ -41,3 +41,21 @@ Títulos: branco + vermelho (amarelo só na palavra falada).
 
 ## Teste do mudo (20/12, ver PESQUISA.md)
 - Antes de entregar: ver o primeiro quadro sem som. Tem que dar pra entender o que está acontecendo e por que é perigoso/estranho sem ouvir nada. Se não der, refazer o quadro 0.
+
+## Referência do usuário (20/12): Short 3D "fila na obra" (Guilherme × Seu Osmar)
+Vídeo de ~60 s, 3D low-poly sem contorno, cores pastel, rodovia com obra. Usar como inspiração, sem copiar personagem, história nem texto.
+O que faz ele prender:
+1. **História com gente e com o que está em jogo:** "ESSE É O GUILHERME" (o apressado), "SEU OSMAR" (idoso, "HEMODIÁLISE 14H", "FALTAM 9 MIN"). Tem nome, motivo e relógio. O nosso é sempre "você", sem nada em jogo.
+2. **Etiquetas amarelas no topo com fatos curtos** (tempo, distância, dinheiro): "2 KM DE FILA", "20 MIN NA FILA", "R$ 7 MIL", "NEM UMA FOLHA". Contam a história sem narração.
+3. **Personagens com idade e jeito diferentes** (idoso de barba, senhora de óculos, motorista bravo), close dentro do carro com câmera no painel, olhos grandes e expressão forte.
+4. **Câmera muito variada e cortes a cada ~1–2 s:** rente ao pneu, cone em primeiro plano, para-choque do caminhão a "MEIO METRO", vista de cima, ponto de vista do motorista.
+5. **Multa como papel de autuação:** cartão branco com faixa laranja "GRAVE", a infração por extenso, "Art. 192 do CTB", "R$ 195,23"; depois encolhe pro canto. Mais legível e "real" que o carimbo.
+6. **Castigo no final (justiça):** quem furou a fila quase entra embaixo do caminhão de brita, leva R$ 7 mil de funilaria + multa. Termina com pergunta: "E A FILA?".
+7. Fumaça/poeira em bolinhas low-poly na freada e no impacto.
+
+O que adotar (proposta 20/12):
+- Etiquetas amarelas de contexto no topo (só visual, não gastam ElevenLabs).
+- Dar nome e motivo ao OUTRO personagem quando houver conflito; "você" continua sendo o motorista.
+- Cartão de autuação no lugar do carimbo quando houver multa.
+- Mais closes rentes (pneu, para-choque, retrovisor) e corte a cada ~1,5 s.
+- Testar uma versão sem contorno e com cores pastel (A/B com o v2).
