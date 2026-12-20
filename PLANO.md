@@ -64,4 +64,12 @@ Base: PESQUISA.md. Mudanças:
 - Revisão a cada 10 vídeos: normal = mediana dos últimos 20 Shorts; acerto = 3x a mediana. Ver o que os acertos têm em comum.
 - Depois de um acerto, os próximos 5 no mesmo formato (lote 4 = variações de "quem tá errado?" / "quem paga?" do dia a dia, a receita da faixa de ônibus).
 - Teste de horário (decisão do usuário): 1 semana alternando o vídeo mais forte entre 11h e 17h30, pra separar horário de tema.
-- Chave da API do YouTube sumiu do ambiente em 20/12 (403); salvar de novo como secret de rede em www.googleapis.com.
+- Chave da API do YouTube salva de novo em 20/12: network secret em www.googleapis.com, caminho /youtube/v3/, cabeçalho X-Goog-Api-Key sem prefixo (o formulário do chat não aceita esse cabeçalho; tem que ser nas configurações do ambiente).
+
+## Normal do canal (API, 20/12 manhã)
+- Mediana dos últimos 20 Shorts com mais de 48 h: **~20,6 mil**. Acerto (3x) = **62 mil ou mais**.
+- Acertos: faixa de ônibus 167k ("quem tá errado?", 17h20), ambulância 90k ("você avança?", 11h), ultrapassagem 63k ("quem tá errado?", 11h). Quase lá: caminhão abriu pra esquerda 54k, luz do óleo 47k, acostamento 38k.
+- Em comum: briga com outro motorista/veículo numa situação que todo mundo já viveu, e uma decisão rápida ("avança?", "quem tá errado?"). Nada de catástrofe rara.
+- Piores: roda 1,5k, água 1,5k, porta/moto 2,9k, furando fila 3,1k (título sem conflito claro), cavalo 3,5k, poça 3,6k, fio 4k.
+- Erro de sequência: depois da faixa de ônibus (acerto), vieram fio, poça e água, três catástrofes, o contrário de "repetir a receita por 5 vídeos". Lote 4 corrige isso.
+- Horário: os temas de conflito postados às 19h também foram mal (porta 2,9k, carreta 7,6k, pedestre 8,6k), então o horário da noite pesa, sim. Mas o 17h30 só recebeu UM tema de conflito (faixa, 167k); os outros foram catástrofe. Teste: colocar "quem tá errado?" às 17h30 no lote 4.
