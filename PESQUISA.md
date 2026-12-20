@@ -48,3 +48,37 @@ Vídeo em inglês de um criador que comparou Shorts de 47 canais (parece canal d
 - **Postar 3 por dia não atrapalha nem ajuda:** a média por vídeo não cai, então 2 por dia segue bom enquanto a qualidade se mantém.
 - **"Aprovado no YPP em 3 dias":** caso dele, não regra.
 - **Monetização:** bate com o PLANO (desde 01/02/2027: 8.000 h ou 20 mi em 90 dias pra entrar; quem já está precisa de 10 mi/90 dias pra ganhar com anúncio de Short; o longo não tem essa linha). O nível 1 (500 inscritos, 3 envios em 90 dias, 3.000 h ou 3 mi de views de Short em 90 dias) existe, mas só dá fan funding (membros, Super Thanks, Shopping), **não dá dinheiro de anúncio** — isso ele não disse. Pra R$ 1.000/mês o que importa é o nível completo.
+
+## Busca nova de vídeo longo (20/12, API)
+50 buscas (BR, pt, desde 03/2026, ordem por views, 4–20 min e >20 min), 1.160 longos de 6+ min. Foco em **canal pequeno com vídeo que fez muito mais que o tamanho do canal** (o que funcionou pelo tema, não pela fama). Dados: resultados/busca_longo_2026-12-20.json.
+
+**Por que o nosso longo flopou (28 views) — hipóteses**
+- Tinha 4 min. Todos os acertos abaixo têm 8–20 min.
+- Título genérico em caixa alta ("10 COISAS QUE DÃO MULTA…"). Os que estouram falam com a pessoa e citam algo concreto ("Tem isso no seu carro?", "Você ainda faz isso no volante?").
+- O YouTube conhece o canal como de Shorts; o longo começa com poucas impressões. Conferir no Studio: impressões, CTR e origem do tráfego do longo.
+
+**1. Lista de multa continua sendo o tema que mais salva canal pequeno**
+| Canal | Inscritos | Acerto | Normal do canal |
+|---|---|---|---|
+| Auto Veículos BR | 473 | 110 mil "Tem Isso no Seu Carro? 10 Itens Comuns que Dão MULTA, Guincho ou Até PROCESSO" (20 min) | ~600 |
+| A Roubada | 1,7 mil | 90 mil "10 Coisas Que Você Leva no Carro e Viram Multa (e Quanto Custa Cada Uma)" (17 min) | ~5 mil |
+| Giro de Roda | 411 | 64 mil "Você Ainda Faz Isso no Volante? Já Dá MULTA e Pouca Gente Sabe" (14 min) | ~250 |
+| Pitstop Garagem | 1,5 mil | 180 mil "Você Vai Ser MULTADO Por Isso no Brasil em 2027!" (16 min) | ~1 mil |
+| Giro Alto | 17,5 mil | 1,45 mi "16 Coisas que Motoristas IDOSOS Não Sabem que São PROIBIDAS" (22 min) | — |
+- Atenção: é loteria. Os mesmos canais têm outras listas de multa com 200–800 views. O que diferencia: pergunta direta pra pessoa + objeto do dia a dia + "(e quanto custa)".
+
+**2. "Se acontecer X, faça isso" (emergência) — o achado da busca**
+- **Sai Dessa**: criado 08/2026, 4 meses, 10,9 mil inscritos, 6,1 mi views, 31 longos de 8–9 min, mediana 35 mil. Um tema por vídeo, explicação visual.
+- De trânsito: "Se seu carro cair na água, faça estes 3 passos" **2,69 mi**; motorista desmaiou 356 mil; ficou sem freio 120 mil; colado na traseira 117 mil.
+- É o "o que fazer se…" da Fase 3 do PLANO, e casa com o nosso 3D e com o formato "contra o instinto".
+- Regra anti-cópia: não repetir os temas que eles já fizeram (água, desmaio, sem freio, colado na traseira, ciclista bloqueando) nem os títulos "faça ISSO".
+
+**3. Buraco aberto: "quem passa primeiro?" em vídeo longo**
+- Em espanhol, "Cómo saber quién pasa primero en un cruce sin señalizar" fez 325 mil (7 min). Em português só tem aulão de autoescola com poucas views.
+- Em Short o tema é provado (Procondutor 2,86 mi; nossa faixa de ônibus 167 mil). Encaixa na ideia da Fase 2: juntar situações dos Shorts re-renderizadas em 16:9.
+
+**Também apareceu, mas não é pra nós**
+- Compilação de câmera de painel ("Incidentes no trânsito brasileiro", CamBras, Faixa Dupla): vídeo de terceiros, risco de direitos autorais.
+- Histórias de caminhoneiro (ficção narrada, 1 mi+), música pra caminhoneiro: fora da marca.
+- Notícia de CNH/lei nova: precisa atualizar sempre, risco de erro jurídico.
+- "Erros que destroem o carro" (CVT 242 mil, câmbio automático 684 mil): funciona, mas é mecânica, não trânsito.
