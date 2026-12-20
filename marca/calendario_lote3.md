@@ -7,7 +7,7 @@ Os dois horários são fortes. O longo das 11h (6 views) não conta: longo é ou
 |---|---|---|
 | Sex 18/12 | Luz vermelha do óleo (24) | Fio elétrico caiu no carro (25) |
 | Sáb 19/12 | Poça embaixo do carro (26) | Carro caiu na água (28) |
-| Dom 20/12 | Setinha da bomba no painel (30) | Árvore caiu no carro (22) |
+| Dom 20/12 | Árvore caiu no carro (22) | Setinha da bomba no painel (30) |
 | Seg 21/12 | Câmbio automático em N na serra (29) | Seta da esquerda do caminhão (27) |
 | Ter 22/12 em diante | lote 4 | lote 4 |
 
