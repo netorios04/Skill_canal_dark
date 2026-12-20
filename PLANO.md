@@ -73,3 +73,15 @@ Base: PESQUISA.md. Mudanças:
 - Piores: roda 1,5k, água 1,5k, porta/moto 2,9k, furando fila 3,1k (título sem conflito claro), cavalo 3,5k, poça 3,6k, fio 4k.
 - Erro de sequência: depois da faixa de ônibus (acerto), vieram fio, poça e água, três catástrofes, o contrário de "repetir a receita por 5 vídeos". Lote 4 corrige isso.
 - Horário: os temas de conflito postados às 19h também foram mal (porta 2,9k, carreta 7,6k, pedestre 8,6k), então o horário da noite pesa, sim. Mas o 17h30 só recebeu UM tema de conflito (faixa, 167k); os outros foram catástrofe. Teste: colocar "quem tá errado?" às 17h30 no lote 4.
+
+## TikTok (informado pelo usuário em 20/12)
+- Começou depois do YouTube: 9 posts, 214 seguidores. Faixa de ônibus passou de 50 mil views lá também; os dois melhores no TikTok são faixa de ônibus e pedra do caminhão, e a maioria dos seguidores veio deles.
+- No YouTube a pedra fez 30k (1,5x o normal; bom, não acerto).
+
+## Por que a faixa de ônibus estourou (hipóteses, 20/12 — conferir no lote 4)
+1. **Situação de cidade que todo mundo já viu**, até quem não dirige (passageiro de ônibus, motoboy). A maioria dos outros é de rodovia, que pouca gente vive.
+2. **Crença comum virada:** quase todo mundo acha que entrar na faixa de ônibus é multa sempre. A resposta ("pra virar, no tracejado, pode") surpreende e dá razão a quem tava "errado". A pedra tem o mesmo efeito ("depende de onde a pedra saiu").
+3. **Briga com emoção conhecida:** a buzina, a irritação do de trás. Todo mundo já buzinou ou levou buzinada.
+4. **Dá pra escolher um lado no primeiro segundo**, sem saber nada de lei.
+- Dado da API: os acertos têm MENOS curtida e comentário por mil views (faixa: 12 curtidas e 0,1 comentário por mil) que os vídeos médios (20–30 curtidas). Ou seja, o estouro não veio de comentário: veio de gente de fora parando no primeiro segundo e assistindo até o fim. Quem decide é o título-pergunta + a cena, não o "comenta aí".
+- Lote 4: pelo menos 3 temas que cumprem 1+2+3+4 (cidade, crença errada, briga com emoção, lado fácil de escolher).
