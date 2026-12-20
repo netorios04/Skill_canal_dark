@@ -85,3 +85,11 @@ Base: PESQUISA.md. Mudanças:
 4. **Dá pra escolher um lado no primeiro segundo**, sem saber nada de lei.
 - Dado da API: os acertos têm MENOS curtida e comentário por mil views (faixa: 12 curtidas e 0,1 comentário por mil) que os vídeos médios (20–30 curtidas). Ou seja, o estouro não veio de comentário: veio de gente de fora parando no primeiro segundo e assistindo até o fim. Quem decide é o título-pergunta + a cena, não o "comenta aí".
 - Lote 4: pelo menos 3 temas que cumprem 1+2+3+4 (cidade, crença errada, briga com emoção, lado fácil de escolher).
+
+## Lote 4 e fim de ano (decisão do usuário, 20/12)
+- De 22/12 a 04/01: **1 Short por dia, às 11h** (semana de Natal corrida). Sem vídeo longo até 04/01; depois volta pros longos (o da batida é o primeiro candidato).
+- ElevenLabs: ~13 mil créditos pra 14 vídeos. Roteiros encurtados (~650 caracteres) e **final curto**: só a pergunta, sem repetir o gancho inteiro (pedido do usuário).
+- Temas: busca em 8 idiomas (MX, ES, US, GB, IT, FR, DE, BR) + checagem dos títulos de Te Fuiste, Rota Esperta, Vista Explodida, Modo do Saber, Trânsitô, Pensa Que Sabe e "O que fazer se". Calendário e textos em roteiros/lote4_gravar.md.
+- Trocados por já existirem no BR: garagem bloqueada, rotatória, pisca-alerta/fila dupla, ré, buraco, vaga de idoso, free flow, contramão, farol alto, passar do limite pra ultrapassar.
+- Aviso: o v27 (seta da esquerda do caminhão, agendado 21/12) tem o mesmo tema de um Short da Rota Esperta de 09/12. Já está agendado; só fica o registro.
+- Meta do usuário: 1.200 a 2.000 inscritos até 04/01 (hoje 597).
