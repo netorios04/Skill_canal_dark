@@ -88,8 +88,10 @@ Base: PESQUISA.md. Mudanças:
 
 ## Lote 4 e fim de ano (decisão do usuário, 20/12)
 - De 22/12 a 04/01: **1 Short por dia, às 11h** (semana de Natal corrida). Sem vídeo longo até 04/01; depois volta pros longos (o da batida é o primeiro candidato).
-- ElevenLabs: ~13 mil créditos pra 14 vídeos. Roteiros encurtados (~650 caracteres) e **final curto**: só a pergunta, sem repetir o gancho inteiro (pedido do usuário).
-- Temas: busca em 8 idiomas (MX, ES, US, GB, IT, FR, DE, BR) + checagem dos títulos de Te Fuiste, Rota Esperta, Vista Explodida, Modo do Saber, Trânsitô, Pensa Que Sabe e "O que fazer se". Calendário e textos em roteiros/lote4_gravar.md.
-- Trocados por já existirem no BR: garagem bloqueada, rotatória, pisca-alerta/fila dupla, ré, buraco, vaga de idoso, free flow, contramão, farol alto, passar do limite pra ultrapassar.
+- ElevenLabs: ~13 mil créditos. Roteiros de ~670 caracteres e **final curto**: só a pergunta, sem repetir o gancho inteiro (pedido do usuário).
+- **Lição (usuário reprovou a primeira lista de 14):** fugir demais de tema já feito gerou ideias sem graça ("buzinou no verde", "celular no sinal"). Regra nova: **partir de outlier provado lá fora (milhões de views) que ainda não existe em português**, adaptar pro Brasil (sem traduzir). Anti-cópia vale pra canal brasileiro e pra título/roteiro, não pra ideia de outro país.
+- Fazer em **lotes de 5**, revisar e só então seguir.
+- Parte 1 (22 a 26/12): viatura, cerco na estrada, moto com garupa, ambulância (abriu caminho e bateram), cachorro atropelado. Ver roteiros/lote4_gravar.md. A primeira lista ficou em roteiros/descartados_lote4/.
 - Aviso: o v27 (seta da esquerda do caminhão, agendado 21/12) tem o mesmo tema de um Short da Rota Esperta de 09/12. Já está agendado; só fica o registro.
+- Observação: temas do Te Fuiste que nós fizemos à noite (porta/moto 2,9k; pedestre 8,6k) foram mal, e lá fizeram 1 mi+. O horário/execução pesou; agora tudo às 11h.
 - Meta do usuário: 1.200 a 2.000 inscritos até 04/01 (hoje 597).
