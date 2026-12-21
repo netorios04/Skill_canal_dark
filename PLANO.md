@@ -101,3 +101,9 @@ Base: PESQUISA.md. Mudanças:
 - Quando o trabalho do dia acabar e o usuário estiver com tempo, **oferecer**: "quer que eu garimpe temas virais novos?". Buscar outliers em vários países e também fora do nicho (ideias que dá pra adaptar pro trânsito).
 - Fontes fixas: Te Fuiste de Paso, Desarmado, Numeronauta (MX); Drive Smart Academy, Rideshare Coach (EUA); Le Code Facile (FR). Conferir sempre se já existe em português.
 - Cota da API: 10 mil/dia (~90 buscas), zera ~5h de Brasília.
+
+## Duração e loop (combinado em 21/12)
+- Duração varia de 35 a 50 s conforme o tema: não deixar todos com ~40 s. Ritmo da voz (Davi Andrei): ~16 caracteres/s → 560 a 800 caracteres.
+- O loop fica: o fim emenda no começo (a última frase é a pergunta curta e a imagem volta pro quadro 0). É bom pra retenção.
+- Nada de parágrafo extra gravado só pra cortar (gastava crédito do ElevenLabs). Só a frase curta final do loop, que entra no vídeo.
+- Gancho: a pergunta vem antes da resposta; a resposta ("Não freia", "Não pega") só depois do "comenta aí".
