@@ -61,3 +61,6 @@ Decisão do usuário (20/12):
 - **Nome pro outro personagem: não por enquanto.** O que prende é o que está em jogo (motivo, relógio, dinheiro), e isso cabe na etiqueta. Nome só se a história depender dele.
 - O estilo v2 já está funcionando (faixa de ônibus 167k, ambulância 90k, ultrapassagem 63k): mudar aos poucos, não refazer.
 - Primeiro teste: v31 viatura (22/12).
+
+### Resultado do teste (21/12)
+v31 viatura aprovado pelo usuário com: etiquetas amarelas no topo (`g2.etiqueta`, fatos curtos, só visual, fora das cenas com título/cards), closes colados e corte a cada ~1,5 s, viatura no motor 3D (`s.viat`). Vira padrão dos próximos (v32 em diante).
