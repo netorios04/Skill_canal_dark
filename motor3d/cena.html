@@ -999,6 +999,70 @@ function fazViatura() {
 }
 const viatura = fazViatura(); viatura.visible = false; scene.add(viatura);
 
+// ---------------------------------------------------------------- v34: você a pé (com rosto) e cachorro caramelo (pano e toalha)
+function fazVoce() {
+  const g = new THREE.Group(), u = {};
+  const corpo = new THREE.Group(); g.add(corpo); u.corpo = corpo;
+  const pele = '#d9a066', blusa = '#f4f4f4';
+  for (const s of [-1, 1]) {
+    const piv = new THREE.Group(); piv.position.set(s * 0.13, 0.92, 0); corpo.add(piv);
+    const perna = box(0.2, 0.86, 0.22, mat('#2b3a55'), 0.07); perna.position.y = -0.45; piv.add(perna);
+    const pe = box(0.21, 0.11, 0.32, mat('#3a2a20'), 0.04); pe.position.set(0, -0.88, -0.06); piv.add(pe);
+    u[s < 0 ? 'pE' : 'pD'] = piv;
+    const ombro = new THREE.Group(); ombro.position.set(s * 0.33, 1.5, 0); corpo.add(ombro);
+    const braco = box(0.14, 0.62, 0.15, mat(blusa), 0.05); braco.position.y = -0.29; ombro.add(braco);
+    const mao = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), mat(pele)); mao.position.y = -0.64; ombro.add(mao);
+    u[s < 0 ? 'bE' : 'bD'] = ombro;
+  }
+  const tronco = box(0.54, 0.66, 0.32, mat(blusa), 0.12); tronco.position.y = 1.24; corpo.add(tronco);
+  const cabG = new THREE.Group(); cabG.position.y = 1.83; corpo.add(cabG); u.cabG = cabG;
+  const cab = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), mat(pele)); cab.castShadow = true; cabG.add(cab);
+  const cabelo = new THREE.Mesh(new THREE.SphereGeometry(0.21, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat('#2b1d14')); cabelo.position.set(0, 0.04, 0.03); cabG.add(cabelo);
+  const rosto = new THREE.Mesh(new THREE.SphereGeometry(0.204, 24, 16, Math.PI * 1.5 - 0.95, 1.9, Math.PI / 2 - 0.85, 1.7), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
+  rosto.userData.outlineParameters = { visible: false }; cabG.add(rosto); u.rosto = rosto;
+  const pesc = box(0.12, 0.1, 0.12, mat(pele), 0.03); pesc.position.y = 1.62; corpo.add(pesc);
+  g.userData = u; g.traverse(o => { if (o.isMesh && o !== rosto) o.castShadow = true; });
+  return g;
+}
+const voce = fazVoce(); voce.visible = false; scene.add(voce);
+
+function fazCachorro() {
+  const g = new THREE.Group(), u = {};
+  const corpo = new THREE.Group(); g.add(corpo); u.corpo = corpo;
+  const pelo = mat('#c8873a'), escuro = mat('#8a5523'), claro = mat('#ecc58e'), preto = mat('#141414');
+  const tr = box(0.42, 0.36, 0.86, pelo, 0.12); tr.position.set(0, 0.52, 0); corpo.add(tr);
+  const bar = box(0.3, 0.06, 0.6, claro, 0.03); bar.position.set(0, 0.34, -0.04); corpo.add(bar);
+  u.pernas = [];
+  for (const [x, z] of [[-0.13, -0.3], [0.13, -0.3], [-0.13, 0.3], [0.13, 0.3]]) {
+    const piv = new THREE.Group(); piv.position.set(x, 0.38, z); corpo.add(piv);
+    const l = box(0.1, 0.36, 0.11, pelo, 0.04); l.position.y = -0.18; piv.add(l);
+    const pata = box(0.11, 0.05, 0.14, claro, 0.02); pata.position.set(0, -0.35, -0.02); piv.add(pata);
+    u.pernas.push(piv);
+  }
+  const cabG = new THREE.Group(); cabG.position.set(0, 0.74, -0.46); corpo.add(cabG); u.cabG = cabG;
+  const cab = box(0.32, 0.3, 0.32, pelo, 0.1); cabG.add(cab);
+  const foc = box(0.17, 0.14, 0.18, claro, 0.05); foc.position.set(0, -0.06, -0.22); cabG.add(foc); u.foc = foc;
+  const nariz = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), preto); nariz.position.set(0, -0.01, -0.32); cabG.add(nariz);
+  for (const s of [-1, 1]) {
+    const o = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), preto); o.position.set(s * 0.085, 0.05, -0.16); cabG.add(o);
+    const or = box(0.09, 0.18, 0.07, escuro, 0.03); or.position.set(s * 0.13, 0.17, 0.03); or.rotation.z = s * 0.35; cabG.add(or);
+  }
+  const col = box(0.36, 0.08, 0.14, mat('#d62828'), 0.03); col.position.set(0, 0.6, -0.36); corpo.add(col);
+  const rabo = new THREE.Group(); rabo.position.set(0, 0.62, 0.42); corpo.add(rabo); u.rabo = rabo;
+  const rb = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.38, 6), pelo); rb.position.y = 0.17; rabo.add(rb); rabo.rotation.x = 0.7;
+  // pano azul sobre a cabeça (focinho fica de fora)
+  const pano = new THREE.Group(); cabG.add(pano); u.pano = pano;
+  const pm = mat('#3b82c4', { roughness: 0.9 });
+  const pt = box(0.4, 0.05, 0.3, pm, 0.02); pt.position.set(0, 0.18, 0.03); pano.add(pt);
+  for (const s of [-1, 1]) { const ab = box(0.05, 0.24, 0.3, pm, 0.02); ab.position.set(s * 0.2, 0.06, 0.03); pano.add(ab); }
+  const atr = box(0.4, 0.22, 0.05, pm, 0.02); atr.position.set(0, 0.08, 0.18); pano.add(atr);
+  // toalha embaixo
+  const toalha = box(0.95, 0.035, 1.45, mat('#e76f51', { roughness: 0.95 }), 0.01); toalha.position.set(0, 0.02, -0.05); g.add(toalha); u.toalha = toalha;
+  g.userData = u; g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+const cachorro = fazCachorro(); cachorro.visible = false; scene.add(cachorro);
+
 // ---------------------------------------------------------------- bairro (vídeo da árvore): rua residencial em z, calçadas, casas, árvores
 function mundoBairro() {
   const g = new THREE.Group();
@@ -1437,6 +1501,27 @@ window.draw = (s) => {
   marcas.forEach((m, i) => { m.visible = !!s.freada; if (s.freada) { const fr = s.freada, len = Math.max(0.01, fr.z0 - fr.z1); m.position.set(fr.x + (i ? 0.85 : -0.85), 0.055, (fr.z0 + fr.z1) / 2); m.scale.set(1, len, 1); } });
   celular.visible = !!(s.car && s.car.cel);
   semaforos.forEach((sm, i) => { const st = (s.semaforos || [])[i]; sm.visible = !!st; if (st) { sm.position.set(st.x, 0, st.z); sm.rotation.y = st.yaw || 0; sm.userData.set(st.cor); } });
+  voce.visible = !!s.voce;
+  if (s.voce) {
+    const v = s.voce, u = voce.userData, a = v.anda ?? 0, f = v.fase ?? 0, ag = v.agacha ?? 0, br = v.bracos ?? 0, rc = v.recua ?? 0;
+    voce.position.set(v.x, 0, v.z); voce.rotation.y = v.yaw ?? 0;
+    u.corpo.position.y = -0.42 * ag; u.corpo.rotation.x = -0.38 * ag + 0.3 * rc;
+    u.pE.rotation.x = Math.sin(f) * 0.6 * a + 1.35 * ag; u.pD.rotation.x = -Math.sin(f) * 0.6 * a - 0.55 * ag;
+    u.bE.rotation.set(-Math.sin(f) * 0.5 * a + 1.25 * br - 0.6 * rc, 0, -0.1 * br); u.bD.rotation.set(Math.sin(f) * 0.5 * a + 1.25 * br - 0.6 * rc, 0, 0.1 * br);
+    if (v.mao) u.bD.rotation.set(2.6 * v.mao, 0, 0.2 * v.mao);
+    u.cabG.rotation.set(-(v.cabeca || 0), v.olha || 0, 0);
+    u.rosto.visible = !!v.cara; if (v.cara) { const tx = texCara(v.cara); if (u.rosto.material.map !== tx) { u.rosto.material.map = tx; u.rosto.material.needsUpdate = true; } }
+  }
+  cachorro.visible = !!s.dog;
+  if (s.dog) {
+    const d = s.dog, u = cachorro.userData, k = d.deitado ?? 0, a = d.anda ?? 0, f = d.fase ?? 0;
+    cachorro.position.set(d.x, d.y ?? 0, d.z); cachorro.rotation.set(0, d.yaw ?? 0, 0);
+    u.corpo.rotation.set(d.gira || 0, 0, Math.PI / 2 * k); u.corpo.position.set(0.52 * k, 0.21 * k, 0);
+    u.pernas.forEach((p, i) => p.rotation.x = Math.sin(f + (i === 0 || i === 3 ? 0 : Math.PI)) * 0.7 * a + (k > 0.5 ? (i < 2 ? -0.35 : 0.35) : 0));
+    u.cabG.rotation.set(d.cabX || 0, d.cabY || 0, d.cabZ || 0);
+    u.rabo.rotation.z = Math.sin(f * 1.5) * (d.rabo || 0);
+    u.pano.visible = !!d.pano; u.toalha.visible = !!d.toalha;
+  }
   viatura.visible = !!s.viat; if (s.viat) { viatura.position.set(s.viat.x, 0, s.viat.z); viatura.rotation.set(0, s.viat.yaw || 0, s.viat.roll || 0); viatura.userData.set(!!s.viat.on, s.viat.fase || 0); for (const q of viatura.userData.freioSp || []) { q.fr.material.opacity = s.viat.freio ? 1 : 0; q.m.emissiveIntensity = s.viat.freio ? 4 : 0.8; } for (const sp of viatura.userData.farolSp) sp.material.opacity = 0; }
   ambulancia.visible = !!s.amb; if (s.amb) { ambulancia.position.set(s.amb.x, 0, s.amb.z); ambulancia.rotation.y = s.amb.yaw || 0; ambulancia.userData.set(s.amb.on !== false, s.amb.fase || 0); }
   tuboL.visible = !!s.tubo;
