@@ -163,3 +163,19 @@ def aponta(base, texto, alvo, de, dt, cor=AMARELO_VIVO, tam=84):
     t = Image.new("RGBA", (1000, 240), (0, 0, 0, 0))
     _texto_contorno(ImageDraw.Draw(t), (500, 120), texto, _f(tam), cor, larg=10)
     _colar_escala(base, t, ax, ay - tam * 0.75, _pop(dt, 0.22, 0.25))
+
+
+# ------------------------------------------------------------------ etiqueta amarela de contexto (topo da tela; só visual)
+def etiqueta(base, texto, cx, cy, dt, tam=58, rot=-2.5, fundo=(255, 214, 10), cor=TINTA):
+    """plaquinha amarela com borda preta e sombra dura, entra com um 'pop'. Conta a história sem narração."""
+    if dt < 0:
+        return
+    f = _f(tam)
+    larg = f.getlength(texto) + 70
+    alt = tam * 1.25 + 34
+    lay = Image.new("RGBA", (int(larg) + 14, int(alt) + 14), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    d.rounded_rectangle([10, 10, larg + 10, alt + 10], radius=16, fill=(20, 20, 24, 255))          # sombra dura
+    d.rounded_rectangle([2, 2, larg, alt], radius=16, fill=fundo + (255,), outline=(20, 20, 24, 255), width=7)
+    d.text((larg / 2 + 1, alt / 2 + 3), texto, font=f, fill=cor + (255,) if len(cor) == 3 else cor, anchor="mm")
+    _colar_escala(base, lay, cx, cy, _pop(dt), rot)
