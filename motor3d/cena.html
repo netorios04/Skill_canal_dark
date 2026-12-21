@@ -263,6 +263,7 @@ function fazCarro(cor, conv = false) {
   const corpo = box(1.85, 0.75, 4.3, mat(cor, { roughness: 0.45, metalness: 0.1 }), 0.3); corpo.position.y = 0.72; g.add(corpo);
   if (!conv) {
     const cab = box(1.6, 0.62, 2.2, mat(cor, { roughness: 0.45 }), 0.25); cab.position.set(0, 1.32, 0.25); g.add(cab);
+    g.userData.corMats = [corpo.material, cab.material]; g.userData.corOrig = cor;
     const tr = box(1.5, 0.45, 0.08, VIDRO, 0.03); tr.position.set(0, 1.32, 1.34); tr.rotation.x = 0.45; g.add(tr);
     for (const s of [-1, 1]) { const j = box(0.06, 0.42, 1.7, VIDRO, 0.02); j.position.set(s * 0.81, 1.34, 0.25); g.add(j); }
   } else {
@@ -1380,6 +1381,7 @@ window.draw = (s) => {
   (s.cars || []).forEach((st, i) => {
     const c = carroPool(i); c.visible = true; c.position.set(st.x, st.y || 0, st.z); c.rotation.set(0, st.yaw || 0, st.roll || 0);
     setPisca(c, st.pisca, st.on); for (const sp of c.userData.farolSp) sp.material.opacity = 0;
+    if (c.userData.corMats) c.userData.corMats.forEach(m => m.color.set(st.cor || c.userData.corOrig));
     for (const q of c.userData.freioSp || []) { q.fr.material.opacity = st.freio ? 1 : 0; q.m.emissiveIntensity = st.freio ? 4 : 0.8; }
   });
   cavalos.forEach(cv => cv.visible = false);
