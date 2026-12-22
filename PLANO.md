@@ -107,3 +107,10 @@ Base: PESQUISA.md. Mudanças:
 - O loop fica: o fim emenda no começo (a última frase é a pergunta curta e a imagem volta pro quadro 0). É bom pra retenção.
 - Nada de parágrafo extra gravado só pra cortar (gastava crédito do ElevenLabs). Só a frase curta final do loop, que entra no vídeo.
 - Gancho: a pergunta vem antes da resposta; a resposta ("Não freia", "Não pega") só depois do "comenta aí".
+
+## Plano do usuário pros vídeos longos (22/12)
+- Até 04/01: 1 Short por dia (voz do ElevenLabs, a voz goiana criada no Voice Design + vilão fixo).
+- Primeiro longo lá pro dia 6 ou 7/01. Depois, a meta é 1 longo por dia, gravado com a voz do próprio usuário (não dá crédito de ElevenLabs pra longo). É o caminho escolhido pra monetizar (4.000 h), mesmo que passe de 01/02.
+- Antes disso (umas 2 semanas): busca profunda de temas de longo, inclusive fora do nicho de carro (ex.: canais de documentário feitos com IA que estão crescendo), pra achar o que está bombando e faz sentido.
+- Ideias iniciais (brainstorm de 22/12): dia com o pior motorista do Brasil (vilão, contar infrações), prova do Detran em quiz, 12 emergências no carro, mitos do trânsito, bati o carro passo a passo, golpes no trânsito.
+- Conta: ~20 longos até 01/02 precisariam de ~200 h cada (ex.: 8 min, 3 min de média assistida, ~4 mil views). Possível, não garantido.
