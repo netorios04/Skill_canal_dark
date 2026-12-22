@@ -82,3 +82,23 @@ Vídeo em inglês de um criador que comparou Shorts de 47 canais (parece canal d
 - Histórias de caminhoneiro (ficção narrada, 1 mi+), música pra caminhoneiro: fora da marca.
 - Notícia de CNH/lei nova: precisa atualizar sempre, risco de erro jurídico.
 - "Erros que destroem o carro" (CVT 242 mil, câmbio automático 684 mil): funciona, mas é mecânica, não trânsito.
+
+## Vídeo "How I Monetized This YouTube Channel in 7 Days" (analisado em 22/12)
+Canal de animação 3D com bonequinhos de bloco feita com IA (Claude + voz de IA), igual ao nosso modo de produção. 600 mil views em 2 semanas, monetizado em 7 dias, recusado por "conteúdo reutilizado" e aceito 3 h depois do recurso.
+
+**O que vale pra gente:**
+- **O revisor da monetização olha (lista publicada pelo YouTube):** tema principal, vídeos mais vistos, mais novos, os que dão mais tempo de exibição, títulos/capas/descrições e a seção "Sobre". Antes de pedir: abrir o canal como um estranho.
+- **Recurso se recusar (21 dias):** vídeo não listado de até 5 min no próprio canal mostrando como o conteúdo é feito. Ele mostrou o processo passo a passo, os comentários do público e a "marca humana". Preparar o nosso com antecedência (código do 3D, roteiro escrito por nós, decisões de câmera, ElevenLabs, revisão).
+- **Regras de IA do YouTube:** permitido personagem e história inventados por você e IA ajudando no roteiro. Proibido: template genérico com cara de produção em massa, sem ideia ou ponto de vista próprio, e clipes aleatórios colados pra chocar.
+- **Semantic ID (pesquisa do Google, real):** vídeo novo ganha um "CEP" de tema e é mostrado primeiro pra quem gostou de vídeos com CEP parecido. Daí: ficar numa raia só (a nossa é trânsito, ok) e não ser cópia do que já existe.
+- **A métrica que importa:** "ficaram pra assistir × deslizaram" (Studio). Se é baixa, o primeiro segundo falhou (abrir no perigo, mostrado e não só falado). Se a % média assistida é baixa, o roteiro não segura (algo novo a cada 10–15 s).
+- **"Prisões" de views:** 0 (conteúdo reutilizado/spam), 1–10 mil (gancho e retenção), ~30 mil (parecido demais com todo mundo: precisa ser reconhecível pela voz, efeitos, ganchos, jeito de falar). Nossa mediana (~20 mil) está entre a 2ª e a 3ª.
+- **A mesma ideia fez 357 mil num canal e menos de 2 mil em outro:** não matar um tema por um resultado ruim.
+- **Mitos (fontes do próprio YouTube):** horário não importa (só pra notícia); postar mais não ajuda ("qualidade acima de quantidade"); hashtag pesa pouco (o que pesa é título + capa + descrição juntos); pausa não pune; um vídeo ruim não derruba o canal (cada vídeo é avaliado sozinho). Apagar e repostar pode parecer spam.
+- **Título de tema buscado:** usar no título e falar no vídeo exatamente o que a pessoa digitaria na busca.
+
+**Críticas:**
+- É funil de venda (comunidade de US$ 12/mês + sorteio de Claude Pro com "curte, inscreve e comenta"). O "7 dias" tem ajuda de canais anteriores (já teve canal de 200 mil aos 14 anos).
+- "Aquecimento" de conta nova (2–3 dias só assistindo) e as "3 prisões" são opinião dele, não fonte oficial. Pra gente não se aplica (canal já tem histórico).
+- Aceito em 3 h no recurso é caso isolado; o YouTube fala em cerca de 1 mês.
+- Sinal de alerta: o método dele (Claude fazendo animação 3D de bloco) vai gerar muitos canais parecidos. Isso aumenta o peso de ter identidade própria.
