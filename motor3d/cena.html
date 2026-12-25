@@ -1062,6 +1062,23 @@ function fazCachorro() {
   return g;
 }
 const cachorro = fazCachorro(); cachorro.visible = false; scene.add(cachorro);
+// ---------------------------------------------------------------- vilão fixo: conversível verde-limão com aerofólio; boné virado, bigode, óculos escuros
+function fazVilao() {
+  const g = fazCarro('#9bdc28', true);
+  const um = g.userData.mot;
+  um.mot.children[0].material = mat('#f97316');                       // regata laranja
+  const bone = new THREE.Group(); um.cabG.add(bone);
+  const copa = new THREE.Mesh(new THREE.SphereGeometry(0.215, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat('#dc2626')); copa.position.y = 0.05; bone.add(copa);
+  const aba = box(0.3, 0.03, 0.2, mat('#dc2626'), 0.01); aba.position.set(0, 0.07, 0.24); bone.add(aba);   // aba pra trás (+z)
+  const cordao = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.018, 6, 20), mat('#f5c518', { metalness: 0.8, roughness: 0.25 })); cordao.position.set(0, 0.5, -0.12); cordao.rotation.x = 1.25; um.mot.add(cordao);
+  const sm = mat('#1f2328');
+  for (const sx of [-0.6, 0.6]) { const p = box(0.07, 0.35, 0.07, sm, 0.02); p.position.set(sx, 1.2, 1.95); g.add(p); }
+  const asa = box(1.7, 0.07, 0.36, sm, 0.03); asa.position.set(0, 1.4, 2.0); g.add(asa);
+  const faixa = box(0.3, 0.02, 4.32, mat('#111'), 0.01); faixa.position.set(0, 1.105, 0); g.add(faixa);
+  return g;
+}
+const vilao = fazVilao(); vilao.visible = false; scene.add(vilao);
+
 
 // ---------------------------------------------------------------- bairro (vídeo da árvore): rua residencial em z, calçadas, casas, árvores
 function mundoBairro() {
@@ -1375,6 +1392,17 @@ function texCara(k) {
   else if (k === 'sono') { olho(L, Y, 30, 0); olho(R, Y, 30, 0); x.lineWidth = 12; x.beginPath(); x.moveTo(236, Y + 100); x.lineTo(276, Y + 100); x.stroke(); }
   else if (k === 'nervoso') { sob(L, Y - 60, 10); sob(R, Y - 60, -10); olho(L, Y, 30, 1); olho(R, Y, 30, 1); x.lineWidth = 12; x.beginPath(); for (let i = 0; i <= 6; i++) x.lineTo(206 + i * 17, Y + 110 + (i % 2 ? 12 : -12)); x.stroke();
     x.fillStyle = '#7cc8ff'; x.beginPath(); x.ellipse(360, Y - 70, 14, 22, 0, 0, 7); x.fill(); }
+  else if (k.startsWith('vilao')) {
+    const oculos = () => { x.fillStyle = '#111'; for (const cx of [L, R]) { x.beginPath(); x.roundRect(cx - 50, Y - 34, 100, 62, 18); x.fill(); }
+      x.lineWidth = 12; x.beginPath(); x.moveTo(L + 46, Y - 18); x.lineTo(R - 46, Y - 18); x.stroke();
+      x.fillStyle = 'rgba(255,255,255,0.55)'; for (const cx of [L, R]) { x.beginPath(); x.ellipse(cx - 18, Y - 14, 12, 7, -0.5, 0, 7); x.fill(); } x.fillStyle = '#1b130e'; };
+    const bigode = () => { x.fillStyle = '#3a2416'; x.beginPath(); x.moveTo(256, Y + 62); x.bezierCurveTo(220, Y + 50, 180, Y + 60, 166, Y + 92); x.bezierCurveTo(200, Y + 82, 230, Y + 86, 256, Y + 78);
+      x.bezierCurveTo(282, Y + 86, 312, Y + 82, 346, Y + 92); x.bezierCurveTo(332, Y + 60, 292, Y + 50, 256, Y + 62); x.fill(); x.fillStyle = '#1b130e'; };
+    if (k === 'vilao_susto') { sob(L, Y - 78, 0); sob(R, Y - 78, 0); oculos(); bigode(); x.beginPath(); x.ellipse(256, Y + 128, 26, 34, 0, 0, 7); x.fill(); }
+    else if (k === 'vilao_murcho') { sob(L, Y - 62, 14); sob(R, Y - 62, -14); oculos(); bigode(); x.lineWidth = 13; x.beginPath(); x.arc(256, Y + 150, 34, 1.15 * Math.PI, 1.85 * Math.PI); x.stroke(); }
+    else if (k === 'vilao_ri') { sob(L, Y - 70, -8); sob(R, Y - 70, 8); oculos(); bigode(); x.beginPath(); x.moveTo(206, Y + 104); x.quadraticCurveTo(256, Y + 170, 306, Y + 104); x.closePath(); x.fill(); }
+    else { sob(L, Y - 56, -6); sob(R, Y - 74, 10); oculos(); bigode(); x.lineWidth = 13; x.beginPath(); x.moveTo(222, Y + 116); x.quadraticCurveTo(270, Y + 130, 304, Y + 100); x.stroke(); }
+  }
   else { sob(L, Y - 58, 0); sob(R, Y - 58, 0); olho(L, Y, 26, 1); olho(R, Y, 26, 1); x.lineWidth = 13; x.beginPath(); x.arc(256, Y + 80, 38, 0.2 * Math.PI, 0.8 * Math.PI); x.stroke(); }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; return (_caras[k] = t);
 }
@@ -1501,6 +1529,18 @@ window.draw = (s) => {
   marcas.forEach((m, i) => { m.visible = !!s.freada; if (s.freada) { const fr = s.freada, len = Math.max(0.01, fr.z0 - fr.z1); m.position.set(fr.x + (i ? 0.85 : -0.85), 0.055, (fr.z0 + fr.z1) / 2); m.scale.set(1, len, 1); } });
   celular.visible = !!(s.car && s.car.cel);
   semaforos.forEach((sm, i) => { const st = (s.semaforos || [])[i]; sm.visible = !!st; if (st) { sm.position.set(st.x, 0, st.z); sm.rotation.y = st.yaw || 0; sm.userData.set(st.cor); } });
+  vilao.visible = !!s.vilao;
+  if (s.vilao) {
+    const v = s.vilao, um = vilao.userData.mot;
+    vilao.position.set(v.x, 0, v.z); vilao.rotation.set(0, v.yaw || 0, v.roll || 0);
+    setPisca(vilao, v.pisca, v.on); for (const sp of vilao.userData.farolSp) sp.material.opacity = 0;
+    for (const q of vilao.userData.freioSp || []) { q.fr.material.opacity = v.freio ? 1 : 0; q.m.emissiveIntensity = v.freio ? 4 : 0.8; }
+    const k = 'vilao' + (v.cara && v.cara !== 'normal' ? '_' + v.cara : ''); const tx = texCara(k);
+    um.rosto.visible = true; if (um.rosto.material.map !== tx) { um.rosto.material.map = tx; um.rosto.material.needsUpdate = true; }
+    um.cabG.rotation.set(-(v.cabeca || 0), v.olha || 0, 0);
+    um.bracos[0].rotation.set(-0.75, 0, 0); um.bracos[1].rotation.set(-0.75, 0, 0);
+    if (v.braco) { const b = um.bracos[0]; b.rotation.order = 'ZYX'; b.rotation.set(-0.3 + 0.25 * Math.sin(v.braco * 12), 1.3, 0.9); } else um.bracos[0].rotation.order = 'XYZ';
+  }
   voce.visible = !!s.voce;
   if (s.voce) {
     const v = s.voce, u = voce.userData, a = v.anda ?? 0, f = v.fase ?? 0, ag = v.agacha ?? 0, br = v.bracos ?? 0, rc = v.recua ?? 0;

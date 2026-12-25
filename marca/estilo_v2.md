@@ -64,3 +64,9 @@ Decisão do usuário (20/12):
 
 ### Resultado do teste (21/12)
 v31 viatura aprovado pelo usuário com: etiquetas amarelas no topo (`g2.etiqueta`, fatos curtos, só visual, fora das cenas com título/cards), closes colados e corte a cada ~1,5 s, viatura no motor 3D (`s.viat`). Vira padrão dos próximos (v32 em diante).
+
+## Vilão fixo (estreia no v35, 25/12)
+- No motor: `s.vilao = {x,z,yaw,roll,cara,freio,pisca,on,braco,cabeca,olha}` (cena.html, fazVilao).
+- Visual fixo: conversível verde-limão (#9bdc28) com aerofólio preto e faixa preta no capô; boné vermelho virado (aba pra trás), óculos escuros, bigode, regata laranja, cordão de ouro.
+- Caras: normal (meio sorriso de folgado), ri (gargalhada), susto, murcho (perdeu).
+- Papel varia por vídeo (nunca policial). Cor da palavra dele na legenda: verde-limão. Ele ganha um "UAI, SÔ!" verde-limão no momento da piada.
