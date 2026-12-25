@@ -114,3 +114,11 @@ Base: PESQUISA.md. Mudanças:
 - Antes disso (umas 2 semanas): busca profunda de temas de longo, inclusive fora do nicho de carro (ex.: canais de documentário feitos com IA que estão crescendo), pra achar o que está bombando e faz sentido.
 - Ideias iniciais (brainstorm de 22/12): dia com o pior motorista do Brasil (vilão, contar infrações), prova do Detran em quiz, 12 emergências no carro, mitos do trânsito, bati o carro passo a passo, golpes no trânsito.
 - Conta: ~20 longos até 01/02 precisariam de ~200 h cada (ex.: 8 min, 3 min de média assistida, ~4 mil views). Possível, não garantido.
+
+## Balanço do canal (API, 24/12)
+- 1.110 inscritos, 1,08 mi de views, 27 vídeos.
+- Viatura (v31): 237 mil em 75 h (maior começo do canal). Cerco (v32): 40 mil em 27 h. Seta do caminhão: 59 mil.
+- Padrão confirmado: o que estoura é "quem tá errado / quem paga" com conflito entre duas partes e resposta que surpreende, de preferência com veículo de autoridade ou situação que todo mundo vive (faixa de ônibus 243 mil, viatura 237 mil, ambulância 91 mil, ultrapassagem 69 mil). Dica técnica/curiosidade flopa (setinha da bomba 2,6 mil, poça 5,9 mil, fio 4,4 mil, carro na água 2,3 mil, roda 1,7 mil).
+- Busca de 24/12 (último mês lá fora): patrulha Te Fuiste 4,47 mi; "who has the right of way" (Drive Smart) 3,29 mi; "dormiu no volante e bateram" (EUA) 2,69 mi; "se te mete y frena" 2,0 mi; "abres paso a la ambulancia y te chocan" 1,13 mi; moto na troca de faixa 544 mil; fila dupla 297 mil; engavetamento (toca o da frente e batem atrás) 266 mil.
+- "Quem passa primeiro" já existe em português (Procondutor 2,87 mi em 11/2025): demanda provada no Brasil, mas não é lacuna. "Abriu caminho pra ambulância e bateram" não tem versão em português.
+- Próximo escolhido: v35 ambulância (continuação dos dois maiores sucessos de autoridade) com a estreia do vilão (ele é quem acelera pela direita e bate) e da voz goiana.
