@@ -1071,11 +1071,20 @@ function fazVilao() {
   um.cabG.children[0].material = PELE;
   um.cabG.children[1].visible = false;                                // cabelo some: o boné cobre
   for (const piv of um.bracos) { piv.children[0].material = PELE; piv.children[1].material = PELE; }   // braço de fora (regata)
-  const VERM = mat('#dc2626'), VESC = mat('#991b1b');
-  const copa = new THREE.Mesh(new THREE.SphereGeometry(0.214, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), VERM); copa.position.y = 0.105; copa.scale.y = 0.8; um.cabG.add(copa);
-  const faixa = new THREE.Mesh(new THREE.CylinderGeometry(0.216, 0.216, 0.05, 18, 1, true), VESC); faixa.position.y = 0.125; um.cabG.add(faixa);
-  const botao = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), VESC); botao.position.y = 0.27; um.cabG.add(botao);
-  const aba = box(0.3, 0.035, 0.2, VERM, 0.012); aba.position.set(0, 0.13, 0.27); aba.rotation.x = -0.12; um.cabG.add(aba);   // aba pra trás (+z)
+  {  // moicano verde-limão: crista de mechas do topo da testa até a nuca; laterais raspadas (pele)
+    const VM = mat('#7ed321', { roughness: 0.6 }), VE = mat('#4f9a12', { roughness: 0.6 });
+    const N = 9;
+    for (let k = 0; k < N; k++) {
+      const a = -0.75 + (1.7 * k) / (N - 1);                         // ângulo no plano yz: negativo = testa (-z), positivo = nuca (+z)
+      const h = 0.15 + 0.07 * Math.sin(Math.PI * (k + 0.5) / N);      // mais alto no meio
+      const mecha = new THREE.Mesh(new THREE.ConeGeometry(0.06, h, 4), k % 2 ? VE : VM);
+      mecha.scale.z = 0.55;
+      const r = 0.19 + h / 2 - 0.02;
+      mecha.position.set(0, r * Math.cos(a), r * Math.sin(a));
+      mecha.rotation.x = a - 0.18;                                    // aponta pra fora, levemente pra trás
+      um.cabG.add(mecha);
+    }
+  }
   const OURO = mat('#f5c518', { metalness: 0.7, roughness: 0.3, emissive: '#5a4300', emissiveIntensity: 0.4 });
   {  // cordão colado no corpo: sai de trás do pescoço, passa por cima dos ombros e desce em U na frente da regata
     const P = (x, y, z) => new THREE.Vector3(x, y, z);

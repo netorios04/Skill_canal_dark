@@ -67,6 +67,6 @@ v31 viatura aprovado pelo usuário com: etiquetas amarelas no topo (`g2.etiqueta
 
 ## Vilão fixo (estreia no v35, 25/12)
 - No motor: `s.vilao = {x,z,yaw,roll,cara,freio,pisca,on,braco,cabeca,olha}` (cena.html, fazVilao).
-- Visual fixo: conversível verde-limão (#9bdc28) com aerofólio preto e faixa preta no capô; boné vermelho virado (aba pra trás), óculos escuros, bigode, regata laranja, cordão de ouro.
+- Visual fixo: conversível verde-limão (#9bdc28) com aerofólio preto e faixa preta no capô; moicano verde-limão (laterais raspadas), óculos escuros, sobrancelha grossa franzida, bigode, regata laranja (braços de fora), cordão de ouro com pingente.
 - Caras: normal (meio sorriso de folgado), ri (gargalhada), susto, murcho (perdeu).
 - Papel varia por vídeo (nunca policial). Cor da palavra dele na legenda: verde-limão. Ele ganha um "UAI, SÔ!" verde-limão no momento da piada.
