@@ -70,3 +70,4 @@ v31 viatura aprovado pelo usuário com: etiquetas amarelas no topo (`g2.etiqueta
 - Visual fixo: conversível verde-limão (#9bdc28) com aerofólio preto e faixa preta no capô; moicano verde-limão (laterais raspadas), óculos escuros, sobrancelha grossa franzida, bigode, regata laranja (braços de fora), cordão de ouro com pingente.
 - Caras: normal (meio sorriso de folgado), ri (gargalhada), susto, murcho (perdeu).
 - Papel varia por vídeo (nunca policial). Cor da palavra dele na legenda: verde-limão. Ele ganha um "UAI, SÔ!" verde-limão no momento da piada.
+- Na narração ele é "o moicano" (descreve o que se vê, então funciona pra quem nunca viu o canal). Nome próprio: deixar o público escolher no comentário fixado e adotar o mais curtido.
