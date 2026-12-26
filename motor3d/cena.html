@@ -1114,7 +1114,14 @@ function fazTio() {
   const cac = box(1.8, 0.08, 1.9, mat('#3a3d42'), 0.02); cac.position.set(0, 1.36, 1.9); g.add(cac);
   for (const sx of [-0.95, 0.95]) { const w = box(0.08, 0.32, 1.9, PRATA, 0.02); w.position.set(sx, 1.5, 1.9); g.add(w); }
   const tamp = box(1.9, 0.32, 0.08, PRATA, 0.02); tamp.position.set(0, 1.5, 2.68); g.add(tamp);
-  const sb = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.05, 8, 20, Math.PI), CROMO); sb.position.set(0, 1.55, 1.15); g.add(sb);   // santo antônio
+  {  // santo antônio: dois tubos nas laterais da caçamba + travessa reta em cima + diagonais inclinadas pra trás
+    const R = 0.045, tubo = (a, b) => { const v = new THREE.Vector3().subVectors(b, a), m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, v.length(), 10), CROMO);
+      m.position.copy(a).addScaledVector(v, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.clone().normalize()); g.add(m); };
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    for (const sx of [-0.82, 0.82]) { tubo(V(sx, 1.38, 1.15), V(sx, 2.12, 1.15)); tubo(V(sx, 1.38, 1.95), V(sx, 2.0, 1.2)); }
+    tubo(V(-0.82, 2.12, 1.15), V(0.82, 2.12, 1.15));
+    for (const sx of [-0.82, 0.82]) { const j = new THREE.Mesh(new THREE.SphereGeometry(R * 1.15, 10, 8), CROMO); j.position.set(sx, 2.12, 1.15); g.add(j); }
+  }
   const grade = box(1.5, 0.4, 0.06, CROMO, 0.02); grade.position.set(0, 1.05, -2.72); g.add(grade);
   for (const z of [-2.75, 2.75]) { const pc = box(2.05, 0.22, 0.14, PRETO, 0.04); pc.position.set(0, 0.62, z); g.add(pc); }
   for (const [x, z] of [[-0.95, -1.75], [0.95, -1.75], [-0.95, 1.75], [0.95, 1.75]]) { const r = roda(0.48, 0.36); r.position.set(x, 0.48, z); g.add(r); }
