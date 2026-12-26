@@ -1077,7 +1077,13 @@ function fazVilao() {
   const botao = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), VESC); botao.position.y = 0.27; um.cabG.add(botao);
   const aba = box(0.3, 0.035, 0.2, VERM, 0.012); aba.position.set(0, 0.13, 0.27); aba.rotation.x = -0.12; um.cabG.add(aba);   // aba pra trás (+z)
   const OURO = mat('#f5c518', { metalness: 0.7, roughness: 0.3, emissive: '#5a4300', emissiveIntensity: 0.4 });
-  const cordao = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.022, 6, 24), OURO); cordao.position.set(0, 0.5, -0.1); cordao.rotation.x = Math.PI / 2 - 0.55; cordao.scale.set(1.1, 1.1, 1); um.mot.add(cordao);
+  {  // cordão colado no corpo: sai de trás do pescoço, passa por cima dos ombros e desce em U na frente da regata
+    const P = (x, y, z) => new THREE.Vector3(x, y, z);
+    const curva = new THREE.CatmullRomCurve3([P(-0.1, 0.585, 0.09), P(-0.135, 0.59, -0.02), P(-0.12, 0.565, -0.13), P(-0.085, 0.51, -0.172),
+      P(0, 0.455, -0.18), P(0.085, 0.51, -0.172), P(0.12, 0.565, -0.13), P(0.135, 0.59, -0.02), P(0.1, 0.585, 0.09)], true);
+    const cordao = new THREE.Mesh(new THREE.TubeGeometry(curva, 60, 0.017, 6, true), OURO); um.mot.add(cordao);
+    const ping = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.015, 12), OURO); ping.rotation.x = Math.PI / 2; ping.position.set(0, 0.415, -0.185); um.mot.add(ping);
+  }
   const sm = mat('#1f2328');
   for (const sx of [-0.6, 0.6]) { const p = box(0.07, 0.35, 0.07, sm, 0.02); p.position.set(sx, 1.2, 1.95); g.add(p); }
   const asa = box(1.7, 0.07, 0.36, sm, 0.03); asa.position.set(0, 1.4, 2.0); g.add(asa);
