@@ -821,7 +821,7 @@ function mundoOnibus() {
     const pl = new THREE.Group();
     const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 3.2, 8), mat('#9aa0a6', { metalness: 0.4 })); poste.position.y = 1.6; pl.add(poste);
     const pm = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.0, 0.05), [mat('#ddd'), mat('#ddd'), mat('#ddd'), mat('#ddd'), mat('#fff', { map: tp, emissive: '#fff', emissiveMap: tp, emissiveIntensity: 0.35 }), mat('#ddd')]);
-    pm.position.y = 3.4; pl.add(pm); pl.position.set(6.0, 0.16, z); g.add(pl);
+    pm.position.y = 3.4; pl.add(pm); pl.position.set(6.0, 0.16, z); g.add(pl); (g.userData_placas = g.userData_placas || []).push(pl);
   }
   // prédios
   let seed = 41; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -858,7 +858,7 @@ function mundoOnibus() {
     const cpp = new THREE.Mesh(new THREE.IcosahedronGeometry(1.2, 0), mat('#3f9a4a', { flatShading: true })); cpp.position.y = 2.5; cpp.castShadow = true; t.add(cpp);
     t.position.set(-7.6, 0.16, z - 12); g.add(t);
   }
-  g.userData = { pintaD, pintaC, letrD, letrC, corr };
+  g.userData = { pintaD, pintaC, letrD, letrC, corr, placas: g.userData_placas || [] };
   g.visible = false; return g;
 }
 const mOnibus = mundoOnibus(); scene.add(mOnibus);
@@ -1168,6 +1168,13 @@ function fazTio() {
   return g;
 }
 const tio = fazTio(); tio.visible = false; scene.add(tio);
+// poste de luz avulso (pode entortar na batida): s.poste = {x, z, tx, tz}
+const posteX = (() => { const p = new THREE.Group(), M = mat('#8a9097', { metalness: 0.4 });
+  const h = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 6.5, 10), M); h.position.y = 3.25; h.castShadow = true; p.add(h);
+  const b = box(1.6, 0.1, 0.12, M, 0.02); b.position.set(-0.75, 6.4, 0); p.add(b);
+  const l = box(0.5, 0.14, 0.3, mat('#fff', { emissive: '#fffbe0', emissiveIntensity: 0.6 }), 0.03); l.position.set(-1.4, 6.32, 0); p.add(l);
+  const base = box(0.4, 0.3, 0.4, M, 0.04); base.position.y = 0.15; p.add(base);
+  p.visible = false; scene.add(p); return p; })();
 
 
 
@@ -1618,8 +1625,9 @@ window.draw = (s) => {
   const mundo2 = s.mundo === 'cruz', mav = s.mundo === 'av';
   const m4 = s.mundo === 'cruz4';
   cruz.visible = mundo2; cruz4.visible = m4; avenida.visible = mav; const mon = s.mundo === 'onibus'; mOnibus.visible = mon;
-  if (mon) { const u = mOnibus.userData, c = !!s.corredor; u.pintaD.material.color.set(c ? '#4b4f58' : '#b8463b'); u.pintaC.visible = c; u.corr.visible = c;
-    u.letrD.forEach(m => m.visible = !c); u.letrC.forEach(m => m.visible = c); }
+  if (mon) { const u = mOnibus.userData, c = !!s.corredor, cm = !!s.comum; u.pintaD.material.color.set(c || cm ? '#4b4f58' : '#b8463b'); u.pintaC.visible = c; u.corr.visible = c;
+    u.letrD.forEach(m => m.visible = !c && !cm); u.letrC.forEach(m => m.visible = c); u.placas.forEach(m => m.visible = !cm); }
+  posteX.visible = !!s.poste; if (s.poste) { posteX.position.set(s.poste.x, 0.16, s.poste.z); posteX.rotation.set(s.poste.tx || 0, 0, s.poste.tz || 0); }
   onibus.visible = !!s.onibus; if (s.onibus) { onibus.position.set(s.onibus.x, 0, s.onibus.z); onibus.rotation.y = s.onibus.yaw || 0; } const rural = s.mundo === 'rural', mdeg = s.mundo === 'degrau'; blocos.forEach(b => b.visible = !mundo2 && !dupla && !mav && !m4 && !rural && !mdeg && s.mundo !== 'onibus' && s.mundo !== 'bairro' && s.mundo !== 'rio' && s.mundo !== 'serra' && s.mundo !== 'posto'); blocosG.forEach(b => b.visible = mdeg); blocosR.forEach(b => b.visible = rural); blocosD.forEach(b => b.visible = dupla);
   peds.forEach(p => p.visible = false);
   (s.peds || []).forEach((st, i) => {
