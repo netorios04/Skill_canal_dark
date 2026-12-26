@@ -71,3 +71,12 @@ v31 viatura aprovado pelo usuário com: etiquetas amarelas no topo (`g2.etiqueta
 - Caras: normal (meio sorriso de folgado), ri (gargalhada), susto, murcho (perdeu).
 - Papel varia por vídeo (nunca policial). Cor da palavra dele na legenda: verde-limão. Ele ganha um "UAI, SÔ!" verde-limão no momento da piada.
 - Na narração ele é "o moicano" (descreve o que se vê, então funciona pra quem nunca viu o canal). Nome próprio: deixar o público escolher no comentário fixado e adotar o mais curtido.
+
+## Vilão oficial: o tiozão da caminhonete (escolhido em 26/12, substitui o moicano)
+- Motivo: o público é mais velho; o moicano ficou com cara de desenho infantil. O tiozão é um tipo real que todo mundo reconhece ("meu sogro é igualzinho").
+- No motor: `s.tio = {x,z,yaw,roll,cara,freio,pisca,on,cabeca,olha}` (cena.html, fazTio). Caras: normal (sorrisinho de quem tem razão), ri, susto, murcho.
+- Visual: caminhonete prata cabine dupla com santo antônio cromado; careca em cima, grisalho dos lados; bigodão grisalho; óculos espelhados de armação dourada; camisa polo azul de gola branca; braço esquerdo pra fora da janela.
+- Na narração: "o tiozão da caminhonete" na primeira vez, depois "o tiozão". Nome próprio: o público escolhe no comentário fixado.
+- Regra: sempre o folgado confiante (infração, falta de educação, esperteza que dá errado). Nunca o velho atrapalhado, nunca criminoso, nunca policial.
+- Close dele: câmera pela frente, pelo para-brisa (a coluna lateral tapa de lado).
+- O moicano (s.vilao) fica no motor, mas não é mais usado.

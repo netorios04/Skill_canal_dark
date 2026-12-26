@@ -1103,7 +1103,7 @@ const vilao = fazVilao(); vilao.visible = false; scene.add(vilao);
 // ---------------------------------------------------------------- vilão alternativo: tiozão da caminhonete (prata, cabine dupla, braço pra fora)
 function fazTio() {
   const g = new THREE.Group();
-  const PRATA = mat('#b9bec5', { roughness: 0.35, metalness: 0.45 }), PRETO = mat('#1f2226'), CROMO = mat('#e8eaee', { metalness: 0.9, roughness: 0.2 });
+  const PRATA = mat('#b3b9c1', { roughness: 0.35, metalness: 0.2 }), PRETO = mat('#1f2226'), CROMO = mat('#e8eaee', { metalness: 0.9, roughness: 0.2 });
   const corpo = box(2.0, 0.8, 5.4, PRATA, 0.2); corpo.position.y = 0.95; g.add(corpo);
   const capo = box(1.9, 0.12, 1.7, PRATA, 0.05); capo.position.set(0, 1.38, -1.75); g.add(capo);
   const teto = box(1.86, 0.1, 2.3, PRATA, 0.05); teto.position.set(0, 2.22, -0.15); g.add(teto);
@@ -1136,7 +1136,17 @@ function fazTio() {
   const barriga = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), mat('#3f6fb5')); barriga.scale.set(1.1, 0.9, 0.75); barriga.position.set(0, 0.18, -0.12); mot.add(barriga);
   const cabG = new THREE.Group(); cabG.position.set(0, 0.82, -0.03); mot.add(cabG);
   const cabeca = new THREE.Mesh(new THREE.SphereGeometry(0.21, 16, 12), PELE); cabG.add(cabeca);
-  const gris = new THREE.Mesh(new THREE.SphereGeometry(0.218, 16, 10, 0, Math.PI * 2, Math.PI * 0.42, Math.PI * 0.28), mat('#a9a6a0')); gris.position.z = 0.03; cabG.add(gris);   // coroa grisalha, topo careca
+  {  // grisalho em ferradura (tufos low-poly nos lados e na nuca; topo careca, frente livre)
+    const GM = new THREE.MeshStandardMaterial({ color: '#c2bfb8', roughness: 0.95, flatShading: true });
+    let n = 0;
+    for (const [th, r0] of [[0.5, 0.205], [0.6, 0.2]]) for (let a = -0.25; a <= Math.PI + 0.25; a += 0.32) {
+      // a: 0 = lado direito (+x), π/2 = nuca (+z), π = lado esquerdo (-x)
+      const tf = new THREE.Mesh(new THREE.IcosahedronGeometry(0.05 + 0.012 * ((n++ * 7) % 3), 0), GM);
+      const st = Math.sin(th * Math.PI), ct = Math.cos(th * Math.PI);
+      tf.position.set(r0 * st * Math.cos(a), r0 * ct + 0.005, r0 * st * Math.sin(a) + 0.01);
+      tf.rotation.set(n, n * 2, 0); tf.scale.set(1, 0.8, 1); cabG.add(tf);
+    }
+  }
   const rosto = new THREE.Mesh(new THREE.SphereGeometry(0.214, 24, 16, Math.PI * 1.5 - 0.95, 1.9, Math.PI / 2 - 0.85, 1.7), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
   rosto.userData.outlineParameters = { visible: false }; cabG.add(rosto);
   const bE = new THREE.Group(); bE.position.set(-0.28, 0.5, -0.02); mot.add(bE);   // braço pra fora: ombro → janela, antebraço apoiado na porta
@@ -1145,8 +1155,8 @@ function fazTio() {
   const maoE = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), PELE); maoE.position.set(-0.42, -0.03, -0.46); bE.add(maoE);
   bE.rotation.z = 0.35;
   const bD = new THREE.Group(); bD.position.set(0.3, 0.5, 0); mot.add(bD);
-  const bd = box(0.14, 0.14, 0.6, PELE, 0.05); bd.position.set(0, 0, -0.3); bD.add(bd); bD.rotation.x = -0.7;
-  const volante = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.035, 6, 16), mat('#222')); volante.position.set(-0.45, 1.75, -0.85); volante.rotation.x = -1.1; g.add(volante);
+  const bd = box(0.14, 0.14, 0.6, PELE, 0.05); bd.position.set(0, 0, -0.3); bD.add(bd); bD.rotation.x = -1.05;
+  const volante = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.035, 6, 16), mat('#222')); volante.position.set(-0.45, 1.48, -0.78); volante.rotation.x = -1.25; g.add(volante);
   g.userData.mot = { mot, cabG, rosto, bE, bD };
   return g;
 }
