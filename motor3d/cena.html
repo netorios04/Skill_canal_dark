@@ -1066,15 +1066,22 @@ const cachorro = fazCachorro(); cachorro.visible = false; scene.add(cachorro);
 function fazVilao() {
   const g = fazCarro('#9bdc28', true);
   const um = g.userData.mot;
+  const PELE = mat('#c98a55');
   um.mot.children[0].material = mat('#f97316');                       // regata laranja
-  const bone = new THREE.Group(); um.cabG.add(bone);
-  const copa = new THREE.Mesh(new THREE.SphereGeometry(0.215, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat('#dc2626')); copa.position.y = 0.05; bone.add(copa);
-  const aba = box(0.3, 0.03, 0.2, mat('#dc2626'), 0.01); aba.position.set(0, 0.07, 0.24); bone.add(aba);   // aba pra trás (+z)
-  const cordao = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.018, 6, 20), mat('#f5c518', { metalness: 0.8, roughness: 0.25 })); cordao.position.set(0, 0.5, -0.12); cordao.rotation.x = 1.25; um.mot.add(cordao);
+  um.cabG.children[0].material = PELE;
+  um.cabG.children[1].visible = false;                                // cabelo some: o boné cobre
+  for (const piv of um.bracos) { piv.children[0].material = PELE; piv.children[1].material = PELE; }   // braço de fora (regata)
+  const VERM = mat('#dc2626'), VESC = mat('#991b1b');
+  const copa = new THREE.Mesh(new THREE.SphereGeometry(0.214, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5), VERM); copa.position.y = 0.105; copa.scale.y = 0.8; um.cabG.add(copa);
+  const faixa = new THREE.Mesh(new THREE.CylinderGeometry(0.216, 0.216, 0.05, 18, 1, true), VESC); faixa.position.y = 0.125; um.cabG.add(faixa);
+  const botao = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), VESC); botao.position.y = 0.27; um.cabG.add(botao);
+  const aba = box(0.3, 0.035, 0.2, VERM, 0.012); aba.position.set(0, 0.13, 0.27); aba.rotation.x = -0.12; um.cabG.add(aba);   // aba pra trás (+z)
+  const OURO = mat('#f5c518', { metalness: 0.7, roughness: 0.3, emissive: '#5a4300', emissiveIntensity: 0.4 });
+  const cordao = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.022, 6, 24), OURO); cordao.position.set(0, 0.5, -0.1); cordao.rotation.x = Math.PI / 2 - 0.55; cordao.scale.set(1.1, 1.1, 1); um.mot.add(cordao);
   const sm = mat('#1f2328');
   for (const sx of [-0.6, 0.6]) { const p = box(0.07, 0.35, 0.07, sm, 0.02); p.position.set(sx, 1.2, 1.95); g.add(p); }
   const asa = box(1.7, 0.07, 0.36, sm, 0.03); asa.position.set(0, 1.4, 2.0); g.add(asa);
-  const faixa = box(0.3, 0.02, 4.32, mat('#111'), 0.01); faixa.position.set(0, 1.105, 0); g.add(faixa);
+  const fx = box(0.3, 0.02, 4.32, mat('#111'), 0.01); fx.position.set(0, 1.105, 0); g.add(fx);
   return g;
 }
 const vilao = fazVilao(); vilao.visible = false; scene.add(vilao);
@@ -1393,15 +1400,16 @@ function texCara(k) {
   else if (k === 'nervoso') { sob(L, Y - 60, 10); sob(R, Y - 60, -10); olho(L, Y, 30, 1); olho(R, Y, 30, 1); x.lineWidth = 12; x.beginPath(); for (let i = 0; i <= 6; i++) x.lineTo(206 + i * 17, Y + 110 + (i % 2 ? 12 : -12)); x.stroke();
     x.fillStyle = '#7cc8ff'; x.beginPath(); x.ellipse(360, Y - 70, 14, 22, 0, 0, 7); x.fill(); }
   else if (k.startsWith('vilao')) {
+    const sobV = (dy, k) => { x.save(); x.lineWidth = 22; x.lineCap = 'round'; x.beginPath(); x.moveTo(L - 52, Y - 46 + dy); x.lineTo(L + 44, Y - 30 + dy + k); x.moveTo(R + 52, Y - 46 + dy); x.lineTo(R - 44, Y - 30 + dy + k); x.stroke(); x.restore(); };
     const oculos = () => { x.fillStyle = '#111'; for (const cx of [L, R]) { x.beginPath(); x.roundRect(cx - 50, Y - 34, 100, 62, 18); x.fill(); }
       x.lineWidth = 12; x.beginPath(); x.moveTo(L + 46, Y - 18); x.lineTo(R - 46, Y - 18); x.stroke();
       x.fillStyle = 'rgba(255,255,255,0.55)'; for (const cx of [L, R]) { x.beginPath(); x.ellipse(cx - 18, Y - 14, 12, 7, -0.5, 0, 7); x.fill(); } x.fillStyle = '#1b130e'; };
     const bigode = () => { x.fillStyle = '#3a2416'; x.beginPath(); x.moveTo(256, Y + 62); x.bezierCurveTo(220, Y + 50, 180, Y + 60, 166, Y + 92); x.bezierCurveTo(200, Y + 82, 230, Y + 86, 256, Y + 78);
       x.bezierCurveTo(282, Y + 86, 312, Y + 82, 346, Y + 92); x.bezierCurveTo(332, Y + 60, 292, Y + 50, 256, Y + 62); x.fill(); x.fillStyle = '#1b130e'; };
-    if (k === 'vilao_susto') { sob(L, Y - 78, 0); sob(R, Y - 78, 0); oculos(); bigode(); x.beginPath(); x.ellipse(256, Y + 128, 26, 34, 0, 0, 7); x.fill(); }
-    else if (k === 'vilao_murcho') { sob(L, Y - 62, 14); sob(R, Y - 62, -14); oculos(); bigode(); x.lineWidth = 13; x.beginPath(); x.arc(256, Y + 150, 34, 1.15 * Math.PI, 1.85 * Math.PI); x.stroke(); }
-    else if (k === 'vilao_ri') { sob(L, Y - 70, -8); sob(R, Y - 70, 8); oculos(); bigode(); x.beginPath(); x.moveTo(206, Y + 104); x.quadraticCurveTo(256, Y + 170, 306, Y + 104); x.closePath(); x.fill(); }
-    else { sob(L, Y - 56, -6); sob(R, Y - 74, 10); oculos(); bigode(); x.lineWidth = 13; x.beginPath(); x.moveTo(222, Y + 116); x.quadraticCurveTo(270, Y + 130, 304, Y + 100); x.stroke(); }
+    if (k === 'vilao_susto') { oculos(); sobV(-22, -14); bigode(); x.beginPath(); x.ellipse(256, Y + 128, 26, 34, 0, 0, 7); x.fill(); }
+    else if (k === 'vilao_murcho') { oculos(); sobV(0, -22); bigode(); x.lineWidth = 13; x.beginPath(); x.arc(256, Y + 150, 34, 1.15 * Math.PI, 1.85 * Math.PI); x.stroke(); }
+    else if (k === 'vilao_ri') { oculos(); sobV(-6, 10); bigode(); x.beginPath(); x.moveTo(206, Y + 104); x.quadraticCurveTo(256, Y + 170, 306, Y + 104); x.closePath(); x.fill(); }
+    else { oculos(); sobV(0, 14); bigode(); x.lineWidth = 13; x.beginPath(); x.moveTo(222, Y + 116); x.quadraticCurveTo(270, Y + 130, 304, Y + 100); x.stroke(); }
   }
   else { sob(L, Y - 58, 0); sob(R, Y - 58, 0); olho(L, Y, 26, 1); olho(R, Y, 26, 1); x.lineWidth = 13; x.beginPath(); x.arc(256, Y + 80, 38, 0.2 * Math.PI, 0.8 * Math.PI); x.stroke(); }
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; return (_caras[k] = t);
@@ -1646,7 +1654,7 @@ window.draw = (s) => {
   if (v2) sol.position.set(s.cam.x - 40, 42, s.cam.z + 6);
   else sol.position.set(s.cam.x + 25, 45, s.cam.z - 10);
   sol.target.position.set(s.cam.x, 0, s.cam.z - 22);
-  if (s.contorno) contorno.render(scene, camera); else renderer.render(scene, camera);
+  if (s.contorno) { scene.traverse(q => { if ((q.isSprite || q.isLine || q.isPoints) && !q.userData.outlineParameters) q.userData.outlineParameters = { visible: false }; }); contorno.render(scene, camera); } else renderer.render(scene, camera);
   window.ultimaProj = (s.proj || []).map(p => {
     const v = new THREE.Vector3(p[0], p[1], p[2]).project(camera);
     return [Math.round((v.x + 1) / 2 * W), Math.round((1 - v.y) / 2 * H), v.z < 1 ? 1 : 0];
