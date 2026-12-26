@@ -1100,6 +1100,58 @@ function fazVilao() {
   return g;
 }
 const vilao = fazVilao(); vilao.visible = false; scene.add(vilao);
+// ---------------------------------------------------------------- vilão alternativo: tiozão da caminhonete (prata, cabine dupla, braço pra fora)
+function fazTio() {
+  const g = new THREE.Group();
+  const PRATA = mat('#b9bec5', { roughness: 0.35, metalness: 0.45 }), PRETO = mat('#1f2226'), CROMO = mat('#e8eaee', { metalness: 0.9, roughness: 0.2 });
+  const corpo = box(2.0, 0.8, 5.4, PRATA, 0.2); corpo.position.y = 0.95; g.add(corpo);
+  const capo = box(1.9, 0.12, 1.7, PRATA, 0.05); capo.position.set(0, 1.38, -1.75); g.add(capo);
+  const teto = box(1.86, 0.1, 2.3, PRATA, 0.05); teto.position.set(0, 2.22, -0.15); g.add(teto);
+  for (const sx of [-0.88, 0.88]) for (const z of [-1.2, 0.95]) { const c = box(0.1, 0.85, 0.12, PRATA, 0.02); c.position.set(sx, 1.78, z); g.add(c); }
+  const VT = new THREE.MeshStandardMaterial({ color: '#bfe3f5', transparent: true, opacity: 0.22, roughness: 0.1, metalness: 0.2, depthWrite: false });
+  const pb = box(1.75, 0.78, 0.06, VT, 0.02); pb.userData.outlineParameters = { visible: false }; pb.position.set(0, 1.8, -1.3); pb.rotation.x = -0.35; g.add(pb);
+  const tras = box(1.75, 0.7, 0.06, VT, 0.02); tras.userData.outlineParameters = { visible: false }; tras.position.set(0, 1.8, 1.0); g.add(tras);
+  const cac = box(1.8, 0.08, 1.9, mat('#3a3d42'), 0.02); cac.position.set(0, 1.36, 1.9); g.add(cac);
+  for (const sx of [-0.95, 0.95]) { const w = box(0.08, 0.32, 1.9, PRATA, 0.02); w.position.set(sx, 1.5, 1.9); g.add(w); }
+  const tamp = box(1.9, 0.32, 0.08, PRATA, 0.02); tamp.position.set(0, 1.5, 2.68); g.add(tamp);
+  const sb = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.05, 8, 20, Math.PI), CROMO); sb.position.set(0, 1.55, 1.15); g.add(sb);   // santo antônio
+  const grade = box(1.5, 0.4, 0.06, CROMO, 0.02); grade.position.set(0, 1.05, -2.72); g.add(grade);
+  for (const z of [-2.75, 2.75]) { const pc = box(2.05, 0.22, 0.14, PRETO, 0.04); pc.position.set(0, 0.62, z); g.add(pc); }
+  for (const [x, z] of [[-0.95, -1.75], [0.95, -1.75], [-0.95, 1.75], [0.95, 1.75]]) { const r = roda(0.48, 0.36); r.position.set(x, 0.48, z); g.add(r); }
+  g.userData.pisca = {};
+  for (const [nome, x, z] of [['FE', -0.85, -2.72], ['FD', 0.85, -2.72], ['TE', -0.92, 2.72], ['TD', 0.92, 2.72]]) { const p = luzPisca(); p.position.set(x, 1.1, z); g.add(p); g.userData.pisca[nome] = p; }
+  g.userData.farolSp = [];
+  g.userData.freioSp = [];
+  for (const sx of [-1, 1]) {
+    const f = box(0.42, 0.16, 0.05, mat('#fff', { emissive: '#fff6d5', emissiveIntensity: 1.0 }), 0.02); f.position.set(sx * 0.72, 1.2, -2.73); g.add(f);
+    const l = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.42, 0.06), mat('#c11', { emissive: '#f11', emissiveIntensity: 0.8 })); l.position.set(sx * 0.9, 1.2, 2.72); g.add(l);
+    const fr = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('#ff2a2a'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); fr.scale.set(2.2, 2.2, 1); l.add(fr); g.userData.freioSp.push({ fr, m: l.material });
+  }
+  { const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.19), new THREE.MeshStandardMaterial({ map: texPlacaBR(), roughness: 0.5 })); pl.position.set(0, 0.78, 2.83); g.add(pl); }
+  // o tiozão (lado esquerdo), polo azul, careca em cima com grisalho dos lados, braço esquerdo pra fora da janela
+  const PELE = mat('#e0a77a');
+  const mot = new THREE.Group(); mot.position.set(-0.45, 1.02, -0.2); g.add(mot);
+  const tronco = box(0.56, 0.6, 0.36, mat('#3f6fb5'), 0.13); tronco.position.set(0, 0.32, 0); mot.add(tronco);
+  const gola = box(0.34, 0.06, 0.14, mat('#f2f2f2'), 0.02); gola.position.set(0, 0.62, -0.13); mot.add(gola);
+  const barriga = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), mat('#3f6fb5')); barriga.scale.set(1.1, 0.9, 0.75); barriga.position.set(0, 0.18, -0.12); mot.add(barriga);
+  const cabG = new THREE.Group(); cabG.position.set(0, 0.82, -0.03); mot.add(cabG);
+  const cabeca = new THREE.Mesh(new THREE.SphereGeometry(0.21, 16, 12), PELE); cabG.add(cabeca);
+  const gris = new THREE.Mesh(new THREE.SphereGeometry(0.218, 16, 10, 0, Math.PI * 2, Math.PI * 0.42, Math.PI * 0.28), mat('#a9a6a0')); gris.position.z = 0.03; cabG.add(gris);   // coroa grisalha, topo careca
+  const rosto = new THREE.Mesh(new THREE.SphereGeometry(0.214, 24, 16, Math.PI * 1.5 - 0.95, 1.9, Math.PI / 2 - 0.85, 1.7), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }));
+  rosto.userData.outlineParameters = { visible: false }; cabG.add(rosto);
+  const bE = new THREE.Group(); bE.position.set(-0.28, 0.5, -0.02); mot.add(bE);   // braço pra fora: ombro → janela, antebraço apoiado na porta
+  const sup = box(0.46, 0.15, 0.15, mat('#3f6fb5'), 0.05); sup.position.set(-0.2, 0, 0); bE.add(sup);
+  const ant = box(0.13, 0.13, 0.46, PELE, 0.05); ant.position.set(-0.42, -0.03, -0.2); bE.add(ant);
+  const maoE = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), PELE); maoE.position.set(-0.42, -0.03, -0.46); bE.add(maoE);
+  bE.rotation.z = 0.35;
+  const bD = new THREE.Group(); bD.position.set(0.3, 0.5, 0); mot.add(bD);
+  const bd = box(0.14, 0.14, 0.6, PELE, 0.05); bd.position.set(0, 0, -0.3); bD.add(bd); bD.rotation.x = -0.7;
+  const volante = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.035, 6, 16), mat('#222')); volante.position.set(-0.45, 1.75, -0.85); volante.rotation.x = -1.1; g.add(volante);
+  g.userData.mot = { mot, cabG, rosto, bE, bD };
+  return g;
+}
+const tio = fazTio(); tio.visible = false; scene.add(tio);
+
 
 
 // ---------------------------------------------------------------- bairro (vídeo da árvore): rua residencial em z, calçadas, casas, árvores
@@ -1414,6 +1466,18 @@ function texCara(k) {
   else if (k === 'sono') { olho(L, Y, 30, 0); olho(R, Y, 30, 0); x.lineWidth = 12; x.beginPath(); x.moveTo(236, Y + 100); x.lineTo(276, Y + 100); x.stroke(); }
   else if (k === 'nervoso') { sob(L, Y - 60, 10); sob(R, Y - 60, -10); olho(L, Y, 30, 1); olho(R, Y, 30, 1); x.lineWidth = 12; x.beginPath(); for (let i = 0; i <= 6; i++) x.lineTo(206 + i * 17, Y + 110 + (i % 2 ? 12 : -12)); x.stroke();
     x.fillStyle = '#7cc8ff'; x.beginPath(); x.ellipse(360, Y - 70, 14, 22, 0, 0, 7); x.fill(); }
+  else if (k.startsWith('tio')) {
+    const lentes = () => { for (const cx of [L, R]) { const gr = x.createLinearGradient(cx - 50, Y - 34, cx + 50, Y + 28); gr.addColorStop(0, '#dfe8ef'); gr.addColorStop(0.45, '#7d97ab'); gr.addColorStop(1, '#2a3c4b');
+        x.fillStyle = gr; x.beginPath(); x.roundRect(cx - 52, Y - 32, 104, 58, 26); x.fill(); x.lineWidth = 7; x.strokeStyle = '#c9a43a'; x.stroke(); }
+      x.strokeStyle = '#c9a43a'; x.lineWidth = 7; x.beginPath(); x.moveTo(L + 50, Y - 14); x.lineTo(R - 50, Y - 14); x.stroke(); x.strokeStyle = '#1b130e'; x.fillStyle = '#1b130e'; };
+    const sobT = (dy, k) => { x.save(); x.strokeStyle = '#8f8d88'; x.lineWidth = 20; x.lineCap = 'round'; x.beginPath(); x.moveTo(L - 50, Y - 50 + dy); x.lineTo(L + 42, Y - 44 + dy + k); x.moveTo(R + 50, Y - 50 + dy); x.lineTo(R - 42, Y - 44 + dy + k); x.stroke(); x.restore(); };
+    const bigodao = () => { x.fillStyle = '#9b9893'; x.beginPath(); x.moveTo(256, Y + 58); x.bezierCurveTo(214, Y + 44, 168, Y + 56, 154, Y + 104); x.bezierCurveTo(196, Y + 86, 228, Y + 88, 256, Y + 80);
+      x.bezierCurveTo(284, Y + 88, 316, Y + 86, 358, Y + 104); x.bezierCurveTo(344, Y + 56, 298, Y + 44, 256, Y + 58); x.fill(); x.fillStyle = '#1b130e'; };
+    if (k === 'tio_susto') { sobT(-24, -4); lentes(); bigodao(); x.beginPath(); x.ellipse(256, Y + 132, 24, 30, 0, 0, 7); x.fill(); }
+    else if (k === 'tio_murcho') { sobT(0, -18); lentes(); bigodao(); x.lineWidth = 12; x.beginPath(); x.arc(256, Y + 152, 32, 1.15 * Math.PI, 1.85 * Math.PI); x.stroke(); }
+    else if (k === 'tio_ri') { sobT(-8, 8); lentes(); bigodao(); x.beginPath(); x.moveTo(210, Y + 108); x.quadraticCurveTo(256, Y + 166, 302, Y + 108); x.closePath(); x.fill(); }
+    else { sobT(0, 12); lentes(); bigodao(); x.lineWidth = 12; x.beginPath(); x.moveTo(226, Y + 122); x.quadraticCurveTo(268, Y + 128, 300, Y + 106); x.stroke(); }
+  }
   else if (k.startsWith('vilao')) {
     const sobV = (dy, k) => { x.save(); x.lineWidth = 22; x.lineCap = 'round'; x.beginPath(); x.moveTo(L - 52, Y - 46 + dy); x.lineTo(L + 44, Y - 30 + dy + k); x.moveTo(R + 52, Y - 46 + dy); x.lineTo(R - 44, Y - 30 + dy + k); x.stroke(); x.restore(); };
     const oculos = () => { x.fillStyle = '#111'; for (const cx of [L, R]) { x.beginPath(); x.roundRect(cx - 50, Y - 34, 100, 62, 18); x.fill(); }
@@ -1552,6 +1616,15 @@ window.draw = (s) => {
   marcas.forEach((m, i) => { m.visible = !!s.freada; if (s.freada) { const fr = s.freada, len = Math.max(0.01, fr.z0 - fr.z1); m.position.set(fr.x + (i ? 0.85 : -0.85), 0.055, (fr.z0 + fr.z1) / 2); m.scale.set(1, len, 1); } });
   celular.visible = !!(s.car && s.car.cel);
   semaforos.forEach((sm, i) => { const st = (s.semaforos || [])[i]; sm.visible = !!st; if (st) { sm.position.set(st.x, 0, st.z); sm.rotation.y = st.yaw || 0; sm.userData.set(st.cor); } });
+  tio.visible = !!s.tio;
+  if (s.tio) {
+    const v = s.tio, um = tio.userData.mot;
+    tio.position.set(v.x, 0, v.z); tio.rotation.set(0, v.yaw || 0, v.roll || 0); setPisca(tio, v.pisca, v.on);
+    for (const q of tio.userData.freioSp) { q.fr.material.opacity = v.freio ? 1 : 0; q.m.emissiveIntensity = v.freio ? 4 : 0.8; }
+    const tx = texCara('tio' + (v.cara && v.cara !== 'normal' ? '_' + v.cara : ''));
+    if (um.rosto.material.map !== tx) { um.rosto.material.map = tx; um.rosto.material.needsUpdate = true; }
+    um.cabG.rotation.set(-(v.cabeca || 0), v.olha || 0, 0);
+  }
   vilao.visible = !!s.vilao;
   if (s.vilao) {
     const v = s.vilao, um = vilao.userData.mot;
