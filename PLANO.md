@@ -122,3 +122,10 @@ Base: PESQUISA.md. Mudanças:
 - Busca de 24/12 (último mês lá fora): patrulha Te Fuiste 4,47 mi; "who has the right of way" (Drive Smart) 3,29 mi; "dormiu no volante e bateram" (EUA) 2,69 mi; "se te mete y frena" 2,0 mi; "abres paso a la ambulancia y te chocan" 1,13 mi; moto na troca de faixa 544 mil; fila dupla 297 mil; engavetamento (toca o da frente e batem atrás) 266 mil.
 - "Quem passa primeiro" já existe em português (Procondutor 2,87 mi em 11/2025): demanda provada no Brasil, mas não é lacuna. "Abriu caminho pra ambulância e bateram" não tem versão em português.
 - Próximo escolhido: v35 ambulância (continuação dos dois maiores sucessos de autoridade) com a estreia do vilão (ele é quem acelera pela direita e bate) e da voz goiana.
+
+## Aprendizados até 27/12 (v35 ambulância 11,5 mil em 40 h; v38 tiozão 3,1 mil em 20 h, 0 comentários)
+- Funciona: autoridade ou tensão forte, perigo visível no quadro 0, resposta que vira a crença comum (viatura 257 mil, faixa de ônibus 243 mil).
+- Fraco: situação comum sem susto, começo calmo (dois carros andando), título longo que conta a história.
+- A cena tem que concordar com a resposta (lição do comentário da ambulância).
+- Vilão (tiozão) entra como coadjuvante, não como o motivo do vídeo. Esperando prints do Studio (ficaram pra assistir / % assistido) pra separar gancho de tema.
+- Próximo: v39 cruzamento sem sinalização, quem paga (demanda provada no Brasil: Procondutor 2,9 mi em 11/2025; EUA 3,3 mi em 11/2026). Quadro 0: os dois carros em rota de colisão.
