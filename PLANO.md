@@ -129,3 +129,9 @@ Base: PESQUISA.md. Mudanças:
 - A cena tem que concordar com a resposta (lição do comentário da ambulância).
 - Vilão (tiozão) entra como coadjuvante, não como o motivo do vídeo. Esperando prints do Studio (ficaram pra assistir / % assistido) pra separar gancho de tema.
 - Próximo: v39 cruzamento sem sinalização, quem paga (demanda provada no Brasil: Procondutor 2,9 mi em 11/2025; EUA 3,3 mi em 11/2026). Quadro 0: os dois carros em rota de colisão.
+
+## Selo de IA (decisão 27/12)
+- Marcar SIM em todos os vídeos: YouTube ("Conteúdo alterado" = Sim) e TikTok ("Conteúdo gerado por IA" ligado).
+- Motivo: animação + voz sintética genérica provavelmente nem exige, mas marcar não afeta alcance nem monetização, e deixar de marcar quando era exigido pode dar punição. Na dúvida, SIM.
+- Selo ≠ revisão de monetização (conteúdo inautêntico/em série): são regras separadas.
+- Retroativo no YouTube: Studio > Conteúdo > vídeo > Detalhes > Conteúdo alterado > Sim (começar pelos principais).

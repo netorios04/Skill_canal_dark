@@ -11,3 +11,5 @@ Mas preferência não é passar rasgando (art. 44): se você entrou correndo, a 
 **Comentário fixado:** Quem paga essa? 👇 Muita gente jura que a preferência é de quem tá na rua maior… você achava isso também?
 
 **Legenda TikTok:** Cruzamento sem placa e sem semáforo. Vocês chegaram juntos e bateram: quem paga? 🚗💥 Comenta aí 👇 #transito #cruzamento #carro #cnh #fyp
+
+**Selo de IA:** SIM (YouTube "Conteúdo alterado"; TikTok "Conteúdo gerado por IA").

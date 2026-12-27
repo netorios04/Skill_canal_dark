@@ -11,3 +11,5 @@ E se você vinha rápido demais ou colado, a culpa pode ser dividida.
 **Comentário fixado:** Quem paga essa? 👇 E esse tiozão da caminhonete precisa de um nome… qual vocês dão pra ele?
 
 **Legenda TikTok:** O tiozão te fechou, você desviou e bateu no poste. Ele nem encostou: quem paga? 🛻 Comenta aí 👇 #transito #batida #carro #cnh #fyp
+
+**Selo de IA:** SIM (YouTube "Conteúdo alterado"; TikTok "Conteúdo gerado por IA").
