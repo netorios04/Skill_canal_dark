@@ -161,15 +161,26 @@ function mundoCruz(quatro = false) {
   calc(157, 3, LANE + 3 + 78.5, A + 1.5);
   calc(157, 3, LANE + 3 + 78.5, B - 1.5);
   // linhas: amarela tracejada no centro, brancas nas bordas
-  const amarelo = mat('#ffc61a', { emissive: '#3a2a00' }), branco = mat('#f2f2ee');
+  const amarelo = mat('#ffc61a', { emissive: '#3a2a00' }), branco = mat('#f2f2ee'), sinais = [], tracoD = [];
   for (let z = Z0; z > Z1; z -= 9) if (z > A + 2 || z < B - 2) { const d = plano(0.2, 4.5, '#ffc61a', 0, 0.045, z, { emissive: '#3a2a00' }); g.add(d); }
-  for (let x = LANE + 6; x < 160; x += 9) { const d = plano(4.5, 0.2, '#ffc61a', x, 0.045, ZC, { emissive: '#3a2a00' }); g.add(d); }
+  for (let x = LANE + 6; x < 160; x += 9) { const d = plano(4.5, 0.2, '#ffc61a', x, 0.045, ZC, { emissive: '#3a2a00' }); g.add(d); tracoD.push(d); }
   if (quatro) { g.add(plano(0.18, Z0 - A, '#f2f2ee', -(LANE - 0.25), 0.04, (Z0 + A) / 2)); g.add(plano(0.18, B - Z1, '#f2f2ee', -(LANE - 0.25), 0.04, (B + Z1) / 2)); }
   else g.add(plano(0.18, Z0 - Z1, '#f2f2ee', -(LANE - 0.25), 0.04, (Z0 + Z1) / 2));
   g.add(plano(0.18, Z0 - A, '#f2f2ee', LANE - 0.25, 0.04, (Z0 + A) / 2));
   g.add(plano(0.18, B - Z1, '#f2f2ee', LANE - 0.25, 0.04, (B + Z1) / 2));
   // faixa de pedestre na boca da rua lateral
-  for (let i = 0; i < 8; i++) g.add(plano(2.6, 0.5, '#f2f2ee', LANE + 3.5, 0.045, B + 0.6 + i * 0.85));
+  for (let i = 0; i < 8; i++) { const zb = plano(2.6, 0.5, '#f2f2ee', LANE + 3.5, 0.045, B + 0.6 + i * 0.85); g.add(zb); sinais.push(zb); }
+  // rua estreita de paralelepípedo à direita (s.estreita): calçadas mais largas + pavimento claro
+  const estreita = new THREE.Group();
+  { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d');
+    x.fillStyle = '#6f6a62'; x.fillRect(0, 0, 128, 128);
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 5; c++) { const o = (r % 2) * 13; const v = 128 + ((r * 7 + c * 13) % 5) * 9;
+      x.fillStyle = `rgb(${v},${v - 6},${v - 16})`; x.fillRect(c * 26 + o - 26 + 2, r * 16 + 2, 22, 12); x.fillRect(c * 26 + o + 2, r * 16 + 2, 22, 12); }
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(160 / 3, LANE * 2 / 3);
+    const pv = new THREE.Mesh(new THREE.PlaneGeometry(160, LANE * 2), new THREE.MeshStandardMaterial({ map: t, roughness: 1 }));
+    pv.rotation.x = -Math.PI / 2; pv.position.set(LANE + 80, 0.036, ZC); pv.receiveShadow = true; estreita.add(pv);
+    for (const sz of [1, -1]) { const c = box(160 - 0.0, 0.16, 1.3, mat('#c9c5bb'), 0.02); c.position.set(LANE + 80, 0.08, ZC + sz * (LANE - 0.65)); c.receiveShadow = true; estreita.add(c); } }
+  estreita.visible = false; g.add(estreita);
   // casas e prédios low-poly
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const cores = ['#f2c14e', '#e76f51', '#8ecae6', '#f4a261', '#cdb4db', '#90be6d', '#f7f3e3', '#ffafcc'];
@@ -205,15 +216,15 @@ function mundoCruz(quatro = false) {
     g.add(plano(160, LANE * 2, '#4b4f58', -LANE - 80, 0.031, ZC, { roughness: 0.95 }));
     calc(157, 3, -LANE - 3 - 78.5, A + 1.5); calc(157, 3, -LANE - 3 - 78.5, B - 1.5);
     for (let x = -LANE - 6; x > -160; x -= 9) g.add(plano(4.5, 0.2, '#ffc61a', x, 0.045, ZC, { emissive: '#3a2a00' }));
-    for (let i = 0; i < 8; i++) g.add(plano(2.6, 0.5, '#f2f2ee', -LANE - 3.5, 0.045, B + 0.6 + i * 0.85));
-    for (const zz of [A + 3.5, B - 3.5]) for (let x = -LANE + 0.5; x < LANE; x += 0.9) g.add(plano(0.45, 2.6, '#f7f7f2', x, 0.046, zz));   // zebras na principal
-    g.add(plano(LANE - 0.3, 0.4, '#f7f7f2', LANE / 2, 0.047, A + 5.2));                     // linha de retenção (mão -z)
-    g.add(plano(LANE - 0.3, 0.4, '#f7f7f2', -LANE / 2, 0.047, B - 5.2));
+    for (let i = 0; i < 8; i++) { const zb = plano(2.6, 0.5, '#f2f2ee', -LANE - 3.5, 0.045, B + 0.6 + i * 0.85); g.add(zb); sinais.push(zb); }
+    for (const zz of [A + 3.5, B - 3.5]) for (let x = -LANE + 0.5; x < LANE; x += 0.9) { const zb = plano(0.45, 2.6, '#f7f7f2', x, 0.046, zz); g.add(zb); sinais.push(zb); }   // zebras na principal
+    { const r1 = plano(LANE - 0.3, 0.4, '#f7f7f2', LANE / 2, 0.047, A + 5.2), r2 = plano(LANE - 0.3, 0.4, '#f7f7f2', -LANE / 2, 0.047, B - 5.2); g.add(r1, r2); sinais.push(r1, r2); }
     for (let x = -LANE - 12; x > -150; x -= 10 + rnd() * 4) {
       const d = 6 + rnd() * 3, h = rnd() < 0.25 ? 9 + rnd() * 8 : 3.5 + rnd() * 2;
       for (const lado of [-1, 1]) casa(x, ZC + lado * (LANE + 3 + 2.5 + d / 2), 6 + rnd() * 2, d, h);
     }
   }
+  g.userData = { sinais, tracoD, estreita };
   g.visible = false; return g;
 }
 
@@ -1624,7 +1635,8 @@ window.draw = (s) => {
   }
   const mundo2 = s.mundo === 'cruz', mav = s.mundo === 'av';
   const m4 = s.mundo === 'cruz4';
-  cruz.visible = mundo2; cruz4.visible = m4; avenida.visible = mav; const mon = s.mundo === 'onibus'; mOnibus.visible = mon;
+  cruz.visible = mundo2; cruz4.visible = m4;
+  for (const w of [cruz, cruz4]) { const u = w.userData; u.sinais.forEach(m => m.visible = !s.semSinal); u.tracoD.forEach(m => m.visible = !s.estreita); u.estreita.visible = !!s.estreita; } avenida.visible = mav; const mon = s.mundo === 'onibus'; mOnibus.visible = mon;
   if (mon) { const u = mOnibus.userData, c = !!s.corredor, cm = !!s.comum; u.pintaD.material.color.set(c || cm ? '#4b4f58' : '#b8463b'); u.pintaC.visible = c; u.corr.visible = c;
     u.letrD.forEach(m => m.visible = !c && !cm); u.letrC.forEach(m => m.visible = c); u.placas.forEach(m => m.visible = !cm); }
   posteX.visible = !!s.poste; if (s.poste) { posteX.position.set(s.poste.x, 0.16, s.poste.z); posteX.rotation.set(s.poste.tx || 0, 0, s.poste.tz || 0); }
