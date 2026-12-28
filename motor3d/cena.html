@@ -942,6 +942,52 @@ function fazSemaforo() {
   return g;
 }
 const semaforos = [fazSemaforo(), fazSemaforo()];
+// agente de trânsito (s.agente = {x, z, yaw, aceno: fase, falso}) e radar de avanço de sinal (s.radar = {x, z, yaw, flash})
+function fazAgente() {
+  const g = new THREE.Group(), u = {}, pele = '#c68642';
+  const corpo = new THREE.Group(); g.add(corpo);
+  for (const sx of [-1, 1]) {
+    const perna = box(0.18, 0.86, 0.2, mat('#1f2a44'), 0.06); perna.position.set(sx * 0.11, 0.45, 0); corpo.add(perna);
+    const pe = box(0.19, 0.1, 0.32, mat('#111'), 0.04); pe.position.set(sx * 0.11, 0.05, -0.05); corpo.add(pe);
+    const ombro = new THREE.Group(); ombro.position.set(sx * 0.3, 1.45, 0); corpo.add(ombro);
+    const braco = box(0.13, 0.62, 0.14, mat('#7fb3e0'), 0.05); braco.position.y = -0.29; ombro.add(braco);
+    const luva = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), mat('#f5f5f5')); luva.position.y = -0.64; ombro.add(luva);
+    u[sx < 0 ? 'bE' : 'bD'] = ombro;
+  }
+  const tronco = box(0.48, 0.64, 0.28, mat('#7fb3e0'), 0.1); tronco.position.y = 1.2; corpo.add(tronco);
+  const colete = box(0.52, 0.5, 0.31, mat('#c8f020', { emissive: '#3a4a00', emissiveIntensity: 0.4 }), 0.08); colete.position.y = 1.22; corpo.add(colete);
+  for (const y of [1.08, 1.3]) { const f = box(0.535, 0.05, 0.32, mat('#e8e8e8', { metalness: 0.6, roughness: 0.2, emissive: '#666' }), 0.01); f.position.y = y; corpo.add(f); }
+  u.colete = colete; u.tronco = tronco; u.bracos = [];
+  const cab = new THREE.Group(); cab.position.y = 1.7; corpo.add(cab); u.cab = cab;
+  const hd = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), mat(pele)); cab.add(hd);
+  for (const sx of [-1, 1]) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), mat('#111')); o.position.set(sx * 0.055, 0.02, -0.145); cab.add(o); }
+  const big = box(0.13, 0.03, 0.03, mat('#2a1a10'), 0.01); big.position.set(0, -0.05, -0.155); cab.add(big);
+  const bone = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.1, 16), mat('#f4f4f4')); bone.position.y = 0.11; cab.add(bone); u.bone = bone;
+  const topo = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat('#f4f4f4')); topo.position.y = 0.14; topo.scale.y = 0.5; cab.add(topo); u.topo = topo;
+  const aba = box(0.26, 0.025, 0.16, mat('#111'), 0.01); aba.position.set(0, 0.08, -0.19); cab.add(aba); u.aba = aba;
+  const apito = box(0.05, 0.04, 0.09, mat('#c0c4c8', { metalness: 0.7, roughness: 0.25 }), 0.01); apito.position.set(0.02, -0.08, -0.19); cab.add(apito); u.apito = apito;
+  g.userData = u; g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+const agente = fazAgente(); agente.visible = false; scene.add(agente);
+function fazRadar() {
+  const g = new THREE.Group(), M = mat('#9aa0a6', { metalness: 0.4 });
+  const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 4.6, 10), M); poste.position.y = 2.3; poste.castShadow = true; g.add(poste);
+  const braco = box(0.12, 0.12, 1.4, M, 0.02); braco.position.set(0, 4.5, -0.6); g.add(braco);
+  const cx = box(0.5, 0.45, 0.75, mat('#eceff1'), 0.06); cx.position.set(0, 4.25, -1.25); g.add(cx);
+  const lente = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 16), mat('#0b0f14', { metalness: 0.8, roughness: 0.15 })); lente.rotation.x = Math.PI / 2; lente.position.set(0, 4.25, -1.65); g.add(lente);
+  const fl = box(0.36, 0.14, 0.05, mat('#ffffff', { emissive: '#ffffff', emissiveIntensity: 0 }), 0.01); fl.position.set(0, 4.55, -1.64); g.add(fl);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('#ffffff'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); sp.scale.set(2.6, 2.6, 1); sp.position.set(0, 4.35, -1.75); g.add(sp);
+  const placa = box(0.9, 0.6, 0.05, mat('#ffffff'), 0.02); placa.position.set(0, 2.6, -0.1); g.add(placa);
+  { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 170; const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 170);
+    x.strokeStyle = '#111'; x.lineWidth = 8; x.strokeRect(6, 6, 244, 158); x.fillStyle = '#111'; x.font = 'bold 34px sans-serif'; x.textAlign = 'center';
+    x.fillText('FISCALIZAÇÃO', 128, 62); x.fillText('ELETRÔNICA', 128, 112); x.font = 'bold 22px sans-serif'; x.fillText('AVANÇO DE SINAL', 128, 150);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+    const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.57), new THREE.MeshBasicMaterial({ map: t })); pm.position.set(0, 2.6, -0.13); pm.rotation.y = Math.PI; g.add(pm); }
+  g.userData = { fl, sp };
+  return g;
+}
+const radar = fazRadar(); radar.visible = false; scene.add(radar);
 semaforos.forEach(s => { s.visible = false; scene.add(s); });
 function texAmb() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
@@ -1652,6 +1698,16 @@ window.draw = (s) => {
   });
   marcas.forEach((m, i) => { m.visible = !!s.freada; if (s.freada) { const fr = s.freada, len = Math.max(0.01, fr.z0 - fr.z1); m.position.set(fr.x + (i ? 0.85 : -0.85), 0.055, (fr.z0 + fr.z1) / 2); m.scale.set(1, len, 1); } });
   celular.visible = !!(s.car && s.car.cel);
+  agente.visible = !!s.agente;
+  if (s.agente) { const a = s.agente, u = agente.userData, f = a.aceno || 0; agente.position.set(a.x, 0.16 * (a.calc ? 1 : 0), a.z); agente.rotation.y = a.yaw || 0;
+    const fake = !!a.falso; u.colete.visible = !fake; u.bone.visible = u.topo.visible = u.aba.visible = u.apito.visible = !fake;
+    u.tronco.material.color.set(fake ? '#e76f51' : '#7fb3e0');
+    // braço direito acenando "vem": levantado à frente, balançando pro lado
+    u.bD.rotation.set(0, 0.45 + 0.75 * Math.sin(f * 7), 1.4);
+    u.bE.rotation.set(a.pare ? -1.55 : 0, 0, a.pare ? 0.1 : 0.12); u.cab.rotation.y = a.olha || 0; }
+  radar.visible = !!s.radar;
+  if (s.radar) { const r = s.radar, u = radar.userData, k = r.flash || 0; radar.position.set(r.x, 0, r.z); radar.rotation.y = r.yaw || 0;
+    u.fl.material.emissiveIntensity = 4 * k; u.sp.material.opacity = k; }
   semaforos.forEach((sm, i) => { const st = (s.semaforos || [])[i]; sm.visible = !!st; if (st) { sm.position.set(st.x, 0, st.z); sm.rotation.y = st.yaw || 0; sm.userData.set(st.cor); } });
   tio.visible = !!s.tio;
   if (s.tio) {
