@@ -82,9 +82,14 @@ function bloco(dupla = false, cerca = false, deg = false) {
     const l = new THREE.Mesh(new THREE.PlaneGeometry(0.18, COMPR), mat('#f2f2ee'));
     l.rotation.x = -Math.PI / 2; l.position.set(s * (LANE - 0.25), Y0 + 0.01 + (deg ? 0 : 0.03), 0); g.add(l);
   }
+  g.userData.tracos = [];
   for (let z = -COMPR / 2; z < COMPR / 2; z += 9) {
     const d = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 4.5), dupla ? mat('#f2f2ee') : mat('#ffc61a', { emissive: '#3a2a00' }));
-    d.rotation.x = -Math.PI / 2; d.position.set(0, Y0 + 0.015 + (deg ? 0 : 0.03), z); g.add(d);
+    d.rotation.x = -Math.PI / 2; d.position.set(0, Y0 + 0.015 + (deg ? 0 : 0.03), z); g.add(d); g.userData.tracos.push(d);
+  }
+  if (cerca) {                          // linha amarela contínua (s.linha = 'continua' | 'mista': contínua do lado oposto, tracejada do seu lado)
+    const c = new THREE.Mesh(new THREE.PlaneGeometry(0.2, COMPR), mat('#ffc61a', { emissive: '#3a2a00' }));
+    c.rotation.x = -Math.PI / 2; c.position.set(0, 0.046, 0); c.visible = false; g.add(c); g.userData.cont = c;
   }
   if (dupla) {
     // acostamento largo à direita (asfalto mais claro) e mureta de concreto à esquerda
@@ -970,6 +975,46 @@ function fazAgente() {
   return g;
 }
 const agente = fazAgente(); agente.visible = false; scene.add(agente);
+// trator (s.trator = {x, z, yaw, aceno, roda}) — frente em -z, tratorista com chapéu de palha
+function fazTrator() {
+  const g = new THREE.Group(), VERDE = mat('#3f8f3a', { roughness: 0.6 }), AMAR = mat('#f2c230'), PRETO = mat('#1c1c1c', { roughness: 0.9 });
+  const capo = box(1.0, 0.9, 2.2, VERDE, 0.12); capo.position.set(0, 1.15, -0.9); g.add(capo);
+  const grade = box(0.9, 0.7, 0.06, mat('#2a2a2a'), 0.02); grade.position.set(0, 1.15, -2.02); g.add(grade);
+  const chas = box(0.8, 0.4, 3.0, mat('#2f6e2b'), 0.06); chas.position.set(0, 0.7, -0.4); g.add(chas);
+  const esc = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.2, 8), mat('#555', { metalness: 0.6 })); esc.position.set(0.3, 2.0, -1.3); g.add(esc);
+  const banco = box(0.6, 0.2, 0.55, PRETO, 0.05); banco.position.set(0, 1.45, 0.55); g.add(banco);
+  const enc = box(0.6, 0.6, 0.12, PRETO, 0.04); enc.position.set(0, 1.8, 0.85); g.add(enc);
+  for (const sx of [-1, 1]) { const pa = box(0.7, 0.12, 1.4, VERDE, 0.04); pa.position.set(sx * 0.95, 1.95, 0.55); g.add(pa); }   // para-lamas
+  for (const sx of [-1, 1]) for (const zz of [0.0, 1.1]) { const c = box(0.06, 1.5, 0.06, PRETO, 0.01); c.position.set(sx * 0.62, 2.55, zz); g.add(c); }
+  const teto = box(1.5, 0.08, 1.4, AMAR, 0.03); teto.position.set(0, 3.32, 0.55); g.add(teto);
+  const volante = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.03, 6, 16), PRETO); volante.position.set(0, 1.95, -0.05); volante.rotation.x = -1.0; g.add(volante);
+  const rodas = [];
+  const roda = (r, w, x, z) => { const rg = new THREE.Group(); const pn = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 18), PRETO); pn.rotation.z = Math.PI / 2; rg.add(pn);
+    const ar = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.55, r * 0.55, w + 0.02, 14), AMAR); ar.rotation.z = Math.PI / 2; rg.add(ar);
+    for (let k = 0; k < 10; k++) { const gr = box(w + 0.04, 0.1, 0.16, PRETO, 0.01); const a = k / 10 * Math.PI * 2; gr.position.set(0, Math.cos(a) * r, Math.sin(a) * r); gr.rotation.x = -a; rg.add(gr); }
+    rg.position.set(x, r, z); g.add(rg); rodas.push(rg); };
+  roda(0.85, 0.5, -0.95, 0.55); roda(0.85, 0.5, 0.95, 0.55); roda(0.48, 0.3, -0.7, -1.55); roda(0.48, 0.3, 0.7, -1.55);
+  const tri = new THREE.Group(); tri.position.set(0, 1.0, 1.4);          // triângulo laranja de veículo lento
+  { const sh = new THREE.Shape(); sh.moveTo(-0.28, 0); sh.lineTo(0.28, 0); sh.lineTo(0, 0.48); sh.lineTo(-0.28, 0);
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({ color: '#ff7a00', emissive: '#a03c00', emissiveIntensity: 0.6, side: THREE.DoubleSide })); m.position.z = 0.02; tri.add(m); }
+  g.add(tri);
+  // tratorista
+  const mot = new THREE.Group(); mot.position.set(0, 1.55, 0.5); g.add(mot);
+  const tr = box(0.44, 0.58, 0.26, mat('#c94f3d'), 0.08); tr.position.y = 0.3; mot.add(tr);
+  const hd = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), mat('#d39a6a')); hd.position.y = 0.75; mot.add(hd);
+  for (const sx of [-1, 1]) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), mat('#111')); o.position.set(sx * 0.05, 0.77, -0.14); mot.add(o); }
+  const aba = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.03, 18), mat('#e3c77a')); aba.position.y = 0.86; mot.add(aba);
+  const copa = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.17, 0.16, 14), mat('#e3c77a')); copa.position.y = 0.95; mot.add(copa);
+  const bD = new THREE.Group(); bD.position.set(0.27, 0.52, 0); mot.add(bD);
+  { const b = box(0.11, 0.55, 0.12, mat('#c94f3d'), 0.04); b.position.y = -0.26; bD.add(b); const mo = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 6), mat('#d39a6a')); mo.position.y = -0.56; bD.add(mo); }
+  const bE = new THREE.Group(); bE.position.set(-0.27, 0.52, 0); mot.add(bE);
+  { const b = box(0.11, 0.55, 0.12, mat('#c94f3d'), 0.04); b.position.y = -0.26; bE.add(b); }
+  bE.rotation.x = -1.1; bD.rotation.x = -1.1;
+  g.userData = { rodas, bD };
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+const trator = fazTrator(); trator.visible = false; scene.add(trator);
 function fazRadar() {
   const g = new THREE.Group(), M = mat('#9aa0a6', { metalness: 0.4 });
   const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 4.6, 10), M); poste.position.y = 2.3; poste.castShadow = true; g.add(poste);
@@ -1698,6 +1743,10 @@ window.draw = (s) => {
   });
   marcas.forEach((m, i) => { m.visible = !!s.freada; if (s.freada) { const fr = s.freada, len = Math.max(0.01, fr.z0 - fr.z1); m.position.set(fr.x + (i ? 0.85 : -0.85), 0.055, (fr.z0 + fr.z1) / 2); m.scale.set(1, len, 1); } });
   celular.visible = !!(s.car && s.car.cel);
+  trator.visible = !!s.trator;
+  if (s.trator) { const t = s.trator, u = trator.userData; trator.position.set(t.x, 0, t.z); trator.rotation.y = t.yaw || 0;
+    u.rodas.forEach((r, i) => r.rotation.x = -(t.roda || 0) / (i < 2 ? 0.85 : 0.48));
+    if (t.aceno != null) u.bD.rotation.set(0, 0, 1.3 + 0.35 * Math.sin(t.aceno * 8)); else u.bD.rotation.set(-1.1, 0, 0); }
   agente.visible = !!s.agente;
   if (s.agente) { const a = s.agente, u = agente.userData, f = a.aceno || 0; agente.position.set(a.x, 0.16 * (a.calc ? 1 : 0), a.z); agente.rotation.y = a.yaw || 0;
     const fake = !!a.falso; u.colete.visible = !fake; u.bone.visible = u.topo.visible = u.aba.visible = u.apito.visible = !fake;
@@ -1828,7 +1877,9 @@ window.draw = (s) => {
   for (const b of blocosD) for (const t of b.userData.arvs || []) {   // árvores não atravessam o posto
     t.visible = !(s.posto && t.position.x > 5 && t.position.x < 30 && Math.abs(b.position.z + t.position.z - s.posto.z) < 38);
   }
-  blocosR.forEach((b, i) => b.position.z = base + (i - 1) * COMPR);
+  blocosR.forEach((b, i) => { b.position.z = base + (i - 1) * COMPR; const L = s.linha || 'tracejada', u = b.userData;
+    u.cont.visible = L !== 'tracejada'; u.cont.position.x = L === 'mista' ? -0.17 : 0;
+    u.tracos.forEach(d => { d.visible = L !== 'continua'; d.position.x = L === 'mista' ? 0.17 : 0; }); });
   blocosG.forEach((b, i) => b.position.z = base + (i - 1) * COMPR);
   camera.position.set(s.cam.x, s.cam.y, s.cam.z);
   camera.lookAt(s.cam.lx, s.cam.ly, s.cam.lz);
