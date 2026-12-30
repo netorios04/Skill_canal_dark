@@ -141,3 +141,4 @@ Base: PESQUISA.md. Mudanças:
 - Todo Short do canal pega ~200 views nos primeiros 10 min. O v40 ficou com 21 views em 2 h. Configurações iguais às do v38/v39 (kids=não, 44 s, HD, categoria 2, mesmo horário). A única diferença é o selo.
 - Plano: esperar ~24 h. Se continuar travado, desmarcar o selo só no v40 e ver se destrava.
 - Se ficar provado: Shorts sem selo (animação não realista + voz genérica, sem pessoa real, provavelmente não exigem). TikTok à parte.
+- 30/12: decisão do usuário: NÃO desmarcar o v40 (medo de bugar mais). Daqui pra frente, todos os vídeos com selo = SIM, aceitando um possível limite de alcance. Acompanhar se os próximos Shorts com selo também começam devagar.
