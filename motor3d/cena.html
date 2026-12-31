@@ -907,11 +907,12 @@ function fazPedestre(i) {
     const pe = box(0.18, 0.1, 0.3, mat('#f2f2f2'), 0.04); pe.position.set(0, -0.86, -0.05); piv.add(pe);
     u[s < 0 ? 'pE' : 'pD'] = piv;
     const ombro = new THREE.Group(); ombro.position.set(s * 0.29, 1.44, 0); corpo.add(ombro);
-    const braco = box(0.12, 0.6, 0.13, mat(cam), 0.05); braco.position.y = -0.28; ombro.add(braco);
+    const braco = box(0.12, 0.6, 0.13, mat(cam), 0.05); braco.position.y = -0.28; ombro.add(braco); (u.camisa = u.camisa || []).push(braco.material);
     const mao = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), mat(pele)); mao.position.y = -0.62; ombro.add(mao);
     u[s < 0 ? 'bE' : 'bD'] = ombro;
+    if (s > 0) { const cel = box(0.08, 0.16, 0.025, mat('#111', { emissive: '#7fd0ff', emissiveIntensity: 0.5 }), 0.01); cel.position.set(-0.05, -0.66, -0.04); cel.visible = false; ombro.add(cel); u.cel = cel; }
   }
-  const tronco = box(0.46, 0.62, 0.26, mat(cam), 0.1); tronco.position.y = 1.2; corpo.add(tronco);
+  const tronco = box(0.46, 0.62, 0.26, mat(cam), 0.1); tronco.position.y = 1.2; corpo.add(tronco); u.camisa.push(tronco.material); u.camOrig = cam;
   const cabeca = new THREE.Group(); cabeca.position.y = 1.66; corpo.add(cabeca); u.cabeca = cabeca;
   const hd = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), mat(pele)); hd.castShadow = true; cabeca.add(hd);
   const ca = new THREE.Mesh(new THREE.SphereGeometry(0.158, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(cab)); ca.position.set(0, 0.03, 0.02); cabeca.add(ca);
@@ -1015,6 +1016,27 @@ function fazTrator() {
   return g;
 }
 const trator = fazTrator(); trator.visible = false; scene.add(trator);
+// marco quilométrico e placa-escudo da BR (s.marco = {x, z, yaw}, s.escudo = {x, z, yaw}); a face olha pra +z (pra quem vem)
+function texCanvasPlaca(w, h, desenha) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; desenha(cv.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const marcoKm = (() => { const g = new THREE.Group();
+  const p = box(0.1, 1.1, 0.1, mat('#d9d9d9'), 0.02); p.position.y = 0.55; g.add(p);
+  const t = texCanvasPlaca(128, 192, (x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.strokeStyle = '#111'; x.lineWidth = 8; x.strokeRect(4, 4, w - 8, h - 8);
+    x.fillStyle = '#111'; x.textAlign = 'center'; x.font = 'bold 44px sans-serif'; x.fillText('KM', w / 2, 70); x.font = 'bold 66px sans-serif'; x.fillText('347', w / 2, 150); });
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.63), new THREE.MeshStandardMaterial({ map: t, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.35 }));
+  pl.position.set(0, 1.35, 0.06); g.add(pl);
+  const tras = box(0.44, 0.65, 0.04, mat('#bdbdbd'), 0.01); tras.position.set(0, 1.35, 0.02); g.add(tras);
+  g.visible = false; scene.add(g); return g; })();
+const escudoBR = (() => { const g = new THREE.Group();
+  for (const sx of [-0.55, 0.55]) { const p = box(0.1, 2.6, 0.1, mat('#9aa0a6', { metalness: 0.4 }), 0.02); p.position.set(sx, 1.3, -0.05); g.add(p); }
+  const t = texCanvasPlaca(256, 300, (x, w, h) => { x.clearRect(0, 0, w, h);
+    const esc = () => { x.beginPath(); x.moveTo(16, 16); x.lineTo(w - 16, 16); x.lineTo(w - 16, 170); x.quadraticCurveTo(w - 30, 250, w / 2, h - 12); x.quadraticCurveTo(30, 250, 16, 170); x.closePath(); };
+    esc(); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 12; x.strokeStyle = '#111'; x.stroke();
+    x.beginPath(); x.moveTo(28, 92); x.lineTo(w - 28, 92); x.lineWidth = 6; x.stroke();
+    x.fillStyle = '#111'; x.textAlign = 'center'; x.font = 'bold 64px sans-serif'; x.fillText('BR', w / 2, 80); x.font = 'bold 96px sans-serif'; x.fillText('116', w / 2, 200); });
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.76), new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.5, emissive: '#ffffff', emissiveMap: t, emissiveIntensity: 0.35 }));
+  pl.position.set(0, 2.6, 0.02); g.add(pl);
+  g.visible = false; scene.add(g); return g; })();
 function fazRadar() {
   const g = new THREE.Group(), M = mat('#9aa0a6', { metalness: 0.4 });
   const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 4.6, 10), M); poste.position.y = 2.3; poste.castShadow = true; g.add(poste);
@@ -1685,7 +1707,7 @@ window.draw = (s) => {
   pool.forEach(c => c.visible = false);
   (s.cars || []).forEach((st, i) => {
     const c = carroPool(i); c.visible = true; c.position.set(st.x, st.y || 0, st.z); c.rotation.set(0, st.yaw || 0, st.roll || 0);
-    setPisca(c, st.pisca, st.on); for (const sp of c.userData.farolSp) sp.material.opacity = 0;
+    setPisca(c, st.pisca, st.on); for (const sp of c.userData.farolSp) sp.material.opacity = st.farol ? 1 : 0;
     if (c.userData.corMats) c.userData.corMats.forEach(m => m.color.set(st.cor || c.userData.corOrig));
     for (const q of c.userData.freioSp || []) { q.fr.material.opacity = st.freio ? 1 : 0; q.m.emissiveIntensity = st.freio ? 4 : 0.8; }
   });
@@ -1740,7 +1762,11 @@ window.draw = (s) => {
     u.bE.rotation.set(-Math.sin(f) * 0.5 * a * (1 - k) - 2.5 * k, 0, -0.5 * k); u.bD.rotation.set(Math.sin(f) * 0.5 * a * (1 - k) - 2.5 * k, 0, 0.5 * k);
     u.corpo.rotation.x = 0.18 * k; u.cabeca.rotation.y = (st.olha ?? 0);
     if (st.mao) u.bD.rotation.set(-1.45 * st.mao, 0, 0.15 * st.mao);
+    u.cel.visible = !!st.cel; if (st.cel) u.bD.rotation.set(-1.25, 0, 0.35);
+    u.camisa.forEach(m => m.color.set(st.camisa || u.camOrig));
   });
+  marcoKm.visible = !!s.marco; if (s.marco) { marcoKm.position.set(s.marco.x, 0, s.marco.z); marcoKm.rotation.y = s.marco.yaw || 0; }
+  escudoBR.visible = !!s.escudo; if (s.escudo) { escudoBR.position.set(s.escudo.x, 0, s.escudo.z); escudoBR.rotation.y = s.escudo.yaw || 0; }
   marcas.forEach((m, i) => { m.visible = !!s.freada; if (s.freada) { const fr = s.freada, len = Math.max(0.01, fr.z0 - fr.z1); m.position.set(fr.x + (i ? 0.85 : -0.85), 0.055, (fr.z0 + fr.z1) / 2); m.scale.set(1, len, 1); } });
   celular.visible = !!(s.car && s.car.cel);
   trator.visible = !!s.trator;
