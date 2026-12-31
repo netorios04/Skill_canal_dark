@@ -12,4 +12,4 @@ Só pode ultrapassar quando a linha do seu lado é tracejada.
 
 **Legenda TikTok:** Linha contínua e um trator a 20 por hora na sua frente. Você ultrapassa? 🚜 Comenta aí 👇 #transito #ultrapassagem #cnh #carro #fyp
 
-**Selo de IA:** SIM (YouTube "Conteúdo alterado"; TikTok "Conteúdo gerado por IA").
+**Selo de IA:** postado SEM selo (31/12).

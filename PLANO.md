@@ -142,3 +142,5 @@ Base: PESQUISA.md. Mudanças:
 - Plano: esperar ~24 h. Se continuar travado, desmarcar o selo só no v40 e ver se destrava.
 - Se ficar provado: Shorts sem selo (animação não realista + voz genérica, sem pessoa real, provavelmente não exigem). TikTok à parte.
 - 30/12: decisão do usuário: NÃO desmarcar o v40 (medo de bugar mais). Daqui pra frente, todos os vídeos com selo = SIM, aceitando um possível limite de alcance. Acompanhar se os próximos Shorts com selo também começam devagar.
+- 31/12: o usuário postou o v41 (trator) SEM selo. Resultado: 6,4 mil views, 147 curtidas e 7 comentários em 16,6 h. O v40 (com selo) tem 665 views em 68 h. Fortíssimo indício de que o selo segura a entrega dos Shorts.
+  Regra a partir daqui: Shorts sem selo (animação claramente não realista + voz genérica não clonada: fora dos casos em que o YouTube exige). Nunca usar IA realista (pessoa real, lugar/evento real, voz clonada) sem selo.
