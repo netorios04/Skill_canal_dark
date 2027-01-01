@@ -916,6 +916,8 @@ function fazPedestre(i) {
   const cabeca = new THREE.Group(); cabeca.position.y = 1.66; corpo.add(cabeca); u.cabeca = cabeca;
   const hd = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 10), mat(pele)); hd.castShadow = true; cabeca.add(hd);
   const ca = new THREE.Mesh(new THREE.SphereGeometry(0.158, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), mat(cab)); ca.position.set(0, 0.03, 0.02); cabeca.add(ca);
+  u.cabelo = ca.material; u.cabOrig = cab;
+  { const bg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.95, 6), mat('#6b4423')); bg.position.set(0, -1.05, -0.05); bg.visible = false; u.bE.add(bg); u.bengala = bg; }
   const pesc = box(0.1, 0.08, 0.1, mat(pele), 0.02); pesc.position.y = 1.52; corpo.add(pesc);
   g.userData = u; g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return g;
@@ -1539,6 +1541,67 @@ function mundoPosto() {
   return g;
 }
 const mPosto = mundoPosto(); mPosto.visible = false; scene.add(mPosto);
+// estacionamento de mercado: fachada em z=-30; fileira A (frente da loja) vagas z -25.2..-20; corredor; fileira B z -13..-7.8
+// vagas de 2,6 m em x = -26..26 (centros em x = ±1.3, ±3.9 ...); vaga de IDOSO na fileira A, centro x = 1.3
+function mundoMercado() {
+  const g = new THREE.Group(); let sd = 77; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  g.add(plano(400, 400, '#86c86a', 0, -0.02, 0));
+  g.add(plano(70, 44, '#55585e', 0, 0.01, -8));
+  const calc = box(70, 0.18, 4, mat('#cfccc4'), 0.04); calc.position.set(0, 0.09, -28); g.add(calc);
+  const linha = (x, z, w, d, c = '#f4f4f4') => g.add(plano(w, d, c, x, 0.02, z));
+  for (let i = -10; i <= 10; i++) { const x = i * 2.6; linha(x, -22.6, 0.12, 5.2); linha(x, -10.4, 0.12, 5.2); }
+  linha(0, -20, 52, 0.12); linha(0, -13, 52, 0.12);
+  // vaga de idoso (centro x = 1.3, fileira A): palavra IDOSO pintada no chão
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 512; const x = cv.getContext('2d');
+  x.fillStyle = '#ffffff'; x.font = 'bold 96px sans-serif'; x.textAlign = 'center'; x.save(); x.translate(128, 256); x.rotate(-Math.PI / 2); x.fillText('IDOSO', 0, 34); x.restore();
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  const txt = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 4.4), new THREE.MeshStandardMaterial({ map: tx, transparent: true, depthWrite: false }));
+  txt.rotation.x = -Math.PI / 2; txt.position.set(1.3, 0.025, -22.6); g.add(txt);
+  // placa da vaga (na calçada, na cabeceira)
+  const pl = new THREE.Group(); pl.position.set(1.3, 0.18, -26.2); g.add(pl);
+  const po = box(0.08, 2.3, 0.08, mat('#9aa0a6', { metalness: 0.4 }), 0.02); po.position.y = 1.15; pl.add(po);
+  const c2 = document.createElement('canvas'); c2.width = 256; c2.height = 360; const y = c2.getContext('2d');
+  y.fillStyle = '#fff'; y.fillRect(0, 0, 256, 360); y.strokeStyle = '#111'; y.lineWidth = 8; y.strokeRect(4, 4, 248, 352);
+  y.beginPath(); y.arc(128, 120, 92, 0, Math.PI * 2); y.lineWidth = 22; y.strokeStyle = '#d62828'; y.stroke();
+  y.fillStyle = '#111'; y.font = 'bold 120px sans-serif'; y.textAlign = 'center'; y.fillText('E', 128, 163);
+  y.font = 'bold 66px sans-serif'; y.fillText('IDOSO', 128, 310);
+  const t2 = new THREE.CanvasTexture(c2); t2.colorSpace = THREE.SRGBColorSpace;
+  const pf = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 1.05), new THREE.MeshStandardMaterial({ map: t2 })); pf.position.set(0, 2.2, 0.05); pl.add(pf);
+  const pt = box(0.77, 1.07, 0.03, mat('#bdbdbd'), 0.01); pt.position.set(0, 2.2, 0.02); pl.add(pt);
+  // loja
+  const loja = box(56, 7, 14, mat('#f3efe6'), 0.1); loja.position.set(0, 3.5, -37); g.add(loja);
+  const faixa = box(56.2, 1.6, 14.2, mat('#2e8b57'), 0.05); faixa.position.set(0, 6.4, -37); g.add(faixa);
+  const vid = box(14, 3.2, 0.1, mat('#8fc7e8', { roughness: 0.2 }), 0.02); vid.position.set(0, 1.8, -29.95); g.add(vid);
+  const c3 = document.createElement('canvas'); c3.width = 1024; c3.height = 200; const z = c3.getContext('2d');
+  z.fillStyle = '#2e8b57'; z.fillRect(0, 0, 1024, 200); z.fillStyle = '#fff'; z.font = 'bold 150px sans-serif'; z.textAlign = 'center'; z.fillText('MERCADO', 512, 158);
+  const t3 = new THREE.CanvasTexture(c3); t3.colorSpace = THREE.SRGBColorSpace;
+  const let_ = new THREE.Mesh(new THREE.PlaneGeometry(12, 2.3), new THREE.MeshStandardMaterial({ map: t3 })); let_.position.set(0, 6.4, -29.85); g.add(let_);
+  for (let i = 0; i < 30; i++) { const t = new THREE.Group(); const xx = (r() < 0.5 ? -1 : 1) * (38 + r() * 30), zz = (r() - 0.5) * 100;
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, 1.8, 6), mat('#7a5233')); tr.position.y = 0.9; t.add(tr);
+    const cp = new THREE.Mesh(new THREE.IcosahedronGeometry(1.4 + r(), 0), mat(['#3f9a4a', '#4fae4f', '#2f8a45'][i % 3], { flatShading: true })); cp.position.y = 2.8; t.add(cp);
+    t.position.set(xx, 0, zz); g.add(t); }
+  return g;
+}
+const mMercado = mundoMercado(); mMercado.visible = false; scene.add(mMercado);
+function fazGuincho() {
+  const g = new THREE.Group(), u = {};
+  const cab = box(2.3, 2.2, 2.2, mat('#f4f4f0'), 0.15); cab.position.set(0, 1.55, -2.6); g.add(cab);
+  const vid = box(2.0, 0.8, 0.05, mat('#20384a', { roughness: 0.2 }), 0.02); vid.position.set(0, 2.1, -3.72); g.add(vid);
+  const chassi = box(2.2, 0.5, 7.2, mat('#2b2d31'), 0.05); chassi.position.set(0, 0.75, 0); g.add(chassi);
+  const plat = box(2.4, 0.18, 5.0, mat('#f2c230'), 0.04); plat.position.set(0, 1.15, 1.2); g.add(plat);
+  for (const sx of [-1.2, 1.2]) { const gd = box(0.08, 0.3, 5.0, mat('#d9a21b'), 0.02); gd.position.set(sx, 1.35, 1.2); g.add(gd); }
+  const barra = box(1.6, 0.18, 0.35, mat('#ff9f1a', { emissive: '#ff8a00', emissiveIntensity: 1.2 }), 0.05); barra.position.set(0, 2.75, -2.6); g.add(barra); u.barra = barra.material;
+  const rodas = [];
+  for (const [x, z] of [[-1.05, -2.6], [1.05, -2.6], [-1.05, 1.8], [1.05, 1.8], [-1.05, 2.9], [1.05, 2.9]]) {
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.35, 14), mat('#1c1c1e')); w.rotation.z = Math.PI / 2; w.position.set(x, 0.5, z); g.add(w); rodas.push(w); }
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d');
+  x.fillStyle = '#f4f4f0'; x.fillRect(0, 0, 512, 128); x.fillStyle = '#d62828'; x.font = 'bold 96px sans-serif'; x.textAlign = 'center'; x.fillText('GUINCHO', 256, 98);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  for (const sx of [-1, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.48), new THREE.MeshStandardMaterial({ map: t })); m.rotation.y = sx * Math.PI / 2; m.position.set(sx * 1.16, 1.75, -2.6); g.add(m); }
+  g.userData = u; g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+const guincho = fazGuincho(); guincho.visible = false; scene.add(guincho);
 { const tg = new THREE.Group(); tg.position.set(-0.985, 0.86, 1.15); carroConv.add(tg);                     // tampa do tanque (lado esquerdo, atrás)
   const aro = box(0.03, 0.26, 0.3, mat('#2b2d31'), 0.02); tg.add(aro);
   const piv = new THREE.Group(); piv.position.set(-0.02, 0, -0.15); tg.add(piv);
@@ -1753,7 +1816,7 @@ window.draw = (s) => {
   if (mon) { const u = mOnibus.userData, c = !!s.corredor, cm = !!s.comum; u.pintaD.material.color.set(c || cm ? '#4b4f58' : '#b8463b'); u.pintaC.visible = c; u.corr.visible = c;
     u.letrD.forEach(m => m.visible = !c && !cm); u.letrC.forEach(m => m.visible = c); u.placas.forEach(m => m.visible = !cm); }
   posteX.visible = !!s.poste; if (s.poste) { posteX.position.set(s.poste.x, 0.16, s.poste.z); posteX.rotation.set(s.poste.tx || 0, 0, s.poste.tz || 0); }
-  onibus.visible = !!s.onibus; if (s.onibus) { onibus.position.set(s.onibus.x, 0, s.onibus.z); onibus.rotation.y = s.onibus.yaw || 0; } const rural = s.mundo === 'rural', mdeg = s.mundo === 'degrau'; blocos.forEach(b => b.visible = !mundo2 && !dupla && !mav && !m4 && !rural && !mdeg && s.mundo !== 'onibus' && s.mundo !== 'bairro' && s.mundo !== 'rio' && s.mundo !== 'serra' && s.mundo !== 'posto'); blocosG.forEach(b => b.visible = mdeg); blocosR.forEach(b => b.visible = rural); blocosD.forEach(b => b.visible = dupla);
+  onibus.visible = !!s.onibus; if (s.onibus) { onibus.position.set(s.onibus.x, 0, s.onibus.z); onibus.rotation.y = s.onibus.yaw || 0; } const rural = s.mundo === 'rural', mdeg = s.mundo === 'degrau'; blocos.forEach(b => b.visible = !mundo2 && !dupla && !mav && !m4 && !rural && !mdeg && s.mundo !== 'onibus' && s.mundo !== 'bairro' && s.mundo !== 'rio' && s.mundo !== 'serra' && s.mundo !== 'posto' && s.mundo !== 'mercado'); blocosG.forEach(b => b.visible = mdeg); blocosR.forEach(b => b.visible = rural); blocosD.forEach(b => b.visible = dupla);
   peds.forEach(p => p.visible = false);
   (s.peds || []).forEach((st, i) => {
     const p = pedPool(i), u = p.userData, a = st.anda ?? 0, f = st.fase ?? 0, k = st.susto ?? 0;
@@ -1764,6 +1827,8 @@ window.draw = (s) => {
     if (st.mao) u.bD.rotation.set(-1.45 * st.mao, 0, 0.15 * st.mao);
     u.cel.visible = !!st.cel; if (st.cel) u.bD.rotation.set(-1.25, 0, 0.35);
     u.camisa.forEach(m => m.color.set(st.camisa || u.camOrig));
+    u.cabelo.color.set(st.velho ? '#e8e8e8' : u.cabOrig); u.bengala.visible = !!st.velho;
+    if (st.velho) { u.corpo.rotation.x = 0.22; u.bE.rotation.set(-0.35 + 0.1 * Math.sin(f), 0, 0); }
   });
   marcoKm.visible = !!s.marco; if (s.marco) { marcoKm.position.set(s.marco.x, 0, s.marco.z); marcoKm.rotation.y = s.marco.yaw || 0; }
   escudoBR.visible = !!s.escudo; if (s.escudo) { escudoBR.position.set(s.escudo.x, 0, s.escudo.z); escudoBR.rotation.y = s.escudo.yaw || 0; }
@@ -1885,6 +1950,8 @@ window.draw = (s) => {
     desenhaCabo(s); desenhaFaiscas(s); desenhaFogo(s);
     mRio.visible = s.mundo === 'rio';
     mSerra.visible = s.mundo === 'serra'; mSerra.rotation.x = -(s.serraInc || 0);
+    mMercado.visible = s.mundo === 'mercado';
+    guincho.visible = !!s.guincho; if (s.guincho) { const q = s.guincho; guincho.position.set(q.x, 0, q.z); guincho.rotation.y = q.yaw || 0; guincho.userData.barra.emissiveIntensity = q.luz ? 2.5 : 0.6; }
     mPosto.visible = s.mundo === 'posto'; if (mPosto.visible) mPosto.userData.teto.visible = s.cam.y < 5.0;
     { const ut = carroConv.userData.tampa, cc = s.car || {}; ut.tg.position.x = cc.tampaLado === 'dir' ? 0.985 : -0.985; ut.tg.rotation.y = cc.tampaLado === 'dir' ? Math.PI : 0;
       ut.piv.rotation.y = -1.6 * (cc.tampa || 0); }
